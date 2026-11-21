@@ -24,6 +24,10 @@ class ChatroomSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            BotSeeder::class,
+        ]);
+
         Chatroom::query()->upsert([
             [
                 'name' => 'General',

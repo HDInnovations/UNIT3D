@@ -17,7 +17,6 @@ declare(strict_types=1);
 use App\Models\Bot;
 use App\Models\Chatroom;
 use App\Models\User;
-use Database\Seeders\ChatroomSeeder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Event;
 
@@ -25,18 +24,9 @@ use function Pest\Laravel\assertDatabaseHas;
 
 test('newly registered user is greeted in chat room', function (): void {
     $this->seed(UserSeeder::class);
-    $this->seed(ChatroomSeeder::class);
     $user = User::factory()->create();
-    $bot = Bot::factory()->create([
-        'command' => 'Systembot',
-    ]);
-    $chatroom = Chatroom::query()
-        ->when(
-            \is_int(config('chat.system_chatroom')),
-            fn ($query) => $query->where('id', '=', config('chat.system_chatroom')),
-            fn ($query) => $query->where('name', '=', config('chat.system_chatroom')),
-        )
-        ->sole();
+    $chatroom = Chatroom::systemChatroom();
+    $bot = Bot::query()->where('command', '=', 'SystemBot')->sole();
 
     Event::dispatch(new Registered($user));
 

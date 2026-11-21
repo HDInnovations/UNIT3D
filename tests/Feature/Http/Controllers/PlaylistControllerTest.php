@@ -17,8 +17,6 @@ declare(strict_types=1);
 use App\Models\Playlist;
 use App\Models\PlaylistCategory;
 use App\Models\User;
-use Database\Seeders\BotSeeder;
-use Database\Seeders\ChatroomSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Http\UploadedFile;
 
@@ -111,8 +109,6 @@ test('show aborts with a 403', function (): void {
 
 test('store returns an ok response', function (): void {
     $this->seed(UserSeeder::class);
-    $this->seed(ChatroomSeeder::class);
-    $this->seed(BotSeeder::class);
 
     $user = User::factory()->create();
     $playlist = Playlist::factory()->make();

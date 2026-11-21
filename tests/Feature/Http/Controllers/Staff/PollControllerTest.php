@@ -24,9 +24,6 @@ use Database\Seeders\UserSeeder;
 test('store a poll returns an ok response', function (): void {
     // Poll chat announcements needs a system user, a bot and a chatroom
     $this->seed(UserSeeder::class);
-    $bot = Bot::factory()->create([
-        'command' => 'Systembot',
-    ]);
 
     $pollTitle = 'Test Poll Title';
     $pollOption1 = 'Option 1';
@@ -58,9 +55,6 @@ test('store a poll returns an ok response', function (): void {
 test('store a poll with expiration date returns an ok response', function (): void {
     // Poll chat announcements needs a system user, a bot and a chatroom
     $this->seed(UserSeeder::class);
-    $bot = Bot::factory()->create([
-        'command' => 'Systembot',
-    ]);
 
     $pollTitle = 'Test Poll Title';
     $pollUntil = now()->addDays(1);

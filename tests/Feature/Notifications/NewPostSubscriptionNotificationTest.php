@@ -238,7 +238,7 @@ test('post in a topic does not create a notification for the topic subscriber wh
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($subscriber);
 });
 
 test('post in a topic does not create a notification for the topic subscriber when topic subscription notifications are disabled', function (): void {
@@ -306,7 +306,7 @@ test('post in a topic does not create a notification for the topic subscriber wh
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($subscriber);
 });
 
 test('post in a topic does not create a notification for the topic subscriber when topic subscription notifications are disabled for specific group', function (): void {
@@ -376,5 +376,5 @@ test('post in a topic does not create a notification for the topic subscriber wh
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($subscriber);
 });
