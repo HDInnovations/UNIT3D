@@ -39,7 +39,8 @@ class Game
      *     },
      *     artworks?: list<array{
      *         id: int,
-     *         image_id: string
+     *         image_id: string,
+     *         width?: int,
      *     }>,
      *     genres?: list<array{
      *         id: int,
@@ -86,8 +87,8 @@ class Game
 
         if (!$accessToken) {
             $response = Http::withQueryParameters([
-                'client_id'     => config('igdb.credentials.client_id'),
-                'client_secret' => config('igdb.credentials.client_secret'),
+                'client_id'     => config('services.igdb.client_id'),
+                'client_secret' => config('services.igdb.client_secret'),
                 'grant_type'    => 'client_credentials',
             ])
                 ->post('https://id.twitch.tv/oauth2/token')
@@ -115,7 +116,7 @@ class Game
         // when the job is dispatched in sync for the FetchMeta.php command.
         $response = Http::acceptJson()
             ->withHeaders([
-                'Client-ID' => config('igdb.credentials.client_id'),
+                'Client-ID' => config('services.igdb.client_id'),
             ])
             ->withToken($accessToken)
             ->retry(
@@ -134,6 +135,7 @@ class Game
                     'rating_count',
                     'cover.image_id',
                     'artworks.image_id',
+                    'artworks.width',
                     'genres.id',
                     'genres.name',
                     'videos.video_id',

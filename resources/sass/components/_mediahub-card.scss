@@ -56,3 +56,21 @@
     max-width: 300px;
     width: auto;
 }
+
+.mediahub-disclaimer__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 0;
+    padding: 12px 16px;
+    list-style: none;
+    background-color: #0d253f;
+    border-radius: 8px;
+}
+
+.mediahub-disclaimer__logos img {
+    display: block;
+    height: 20px;
+}

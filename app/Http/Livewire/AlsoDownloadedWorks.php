@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace App\Http\Livewire;
 
+use App\Models\DiscogsRelease;
 use App\Models\History;
 use App\Models\IgdbGame;
 use App\Models\TmdbMovie;
@@ -30,13 +31,13 @@ use Livewire\Component;
 #[Lazy]
 class AlsoDownloadedWorks extends Component
 {
-    public TmdbMovie|TmdbTv|IgdbGame $work;
+    public TmdbMovie|TmdbTv|IgdbGame|DiscogsRelease $work;
 
     #[Locked]
     public int $categoryId;
 
     /**
-     * @var Collection<int, TmdbMovie>|Collection<int, TmdbTv>|Collection<int, IgdbGame>
+     * @var Collection<int, TmdbMovie>|Collection<int, TmdbTv>|Collection<int, IgdbGame>|Collection<int, DiscogsRelease>
      */
     final protected Collection $alsoDownloadedWorks {
         get => match ($this->work::class) {
@@ -135,6 +136,39 @@ class AlsoDownloadedWorks extends Component
                             ->limit(30),
                         'also_downloaded',
                         fn ($join) => $join->on('igdb_games.id', '=', 'also_downloaded.igdb')
+                    )
+                    ->orderByDesc('total')
+                    ->get()
+            ),
+            DiscogsRelease::class => cache()->flexible(
+                'also-downloaded:by-discogs-release-id:'.$this->work->id,
+                [3600 * 12, 3600 * 24 * 14],
+                fn () => DiscogsRelease::query()
+                    ->withMin('torrents', 'category_id')
+                    ->addSelect('total')
+                    ->joinSub(
+                        Torrent::query()
+                            ->select('discogs_id', DB::raw('COUNT(DISTINCT history.user_id) AS total'))
+                            ->join('history', 'torrents.id', '=', 'history.torrent_id')
+                            ->whereIn(
+                                'history.user_id',
+                                History::query()
+                                    ->select('user_id')
+                                    ->whereIn(
+                                        'torrent_id',
+                                        Torrent::query()
+                                            ->select('id')
+                                            ->where('discogs_id', '=', $this->work->id)
+                                            ->whereRaw('history.created_at > torrents.created_at + INTERVAL 30 MINUTE')
+                                    )
+                            )
+                            ->where('discogs_id', '!=', $this->work->id)
+                            ->whereRaw('history.created_at > torrents.created_at + INTERVAL 30 MINUTE')
+                            ->groupBy('discogs_id')
+                            ->orderByDesc('total')
+                            ->limit(30),
+                        'also_downloaded',
+                        fn ($join) => $join->on('discogs_releases.id', '=', 'also_downloaded.discogs_id')
                     )
                     ->orderByDesc('total')
                     ->get()

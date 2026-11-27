@@ -18,12 +18,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\Occupation;
 use App\Models\Category;
+use App\Models\DiscogsRelease;
 use App\Models\IgdbGame;
 use App\Models\PersonalFreeleech;
 use App\Models\TmdbMovie;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
 use App\Models\TmdbTv;
+use App\Services\Discogs\DiscogsScraper;
 use App\Services\Igdb\IgdbScraper;
 use App\Services\Tmdb\TMDBScraper;
 
@@ -89,6 +91,28 @@ class SimilarTorrentController extends Controller
                 $igdb = $tmdbId;
 
                 break;
+            case $category->music_meta:
+                $hasTorrents = Torrent::query()->where('category_id', '=', $categoryId)->where('discogs_id', '=', $tmdbId)->exists();
+
+                abort_unless($hasTorrents, 404, 'No Similar Torrents Found');
+
+                $meta = DiscogsRelease::query()
+                    ->with([
+                        'artists',
+                        'extraartists',
+                        'labels',
+                        'genres',
+                        'styles',
+                        'companies',
+                        'tracks',
+                        'formats',
+                        'videos',
+                    ])
+                    ->findOrFail($tmdbId);
+
+                $discogs = $tmdbId;
+
+                break;
             default:
                 abort(404, 'No Similar Torrents Found');
         }
@@ -101,12 +125,13 @@ class SimilarTorrentController extends Controller
             'category'           => $category,
             'tmdb'               => $tmdb ?? null,
             'igdb'               => $igdb ?? null,
+            'discogs_id'         => $discogs ?? null,
         ]);
     }
 
     public function update(Category $category, int $metaId): \Illuminate\Http\RedirectResponse
     {
-        if (!($category->movie_meta || $category->tv_meta || $category->game_meta)) {
+        if (!($category->movie_meta || $category->tv_meta || $category->game_meta || $category->music_meta)) {
             return to_route('torrents.similar', ['category_id' => $category->id, 'tmdb' => $metaId])
                 ->withErrors('This meta type can not be updated.');
         }
@@ -128,6 +153,11 @@ class SimilarTorrentController extends Controller
                 && Torrent::query()->where('category_id', '=', $category->id)->where('igdb', '=', $metaId)->doesntExist()
                 && TorrentRequest::query()->where('category_id', '=', $category->id)->where('igdb', '=', $metaId)->doesntExist()
             )
+            || (
+                $category->music_meta
+                && Torrent::query()->where('category_id', '=', $category->id)->where('discogs_id', '=', $metaId)->doesntExist()
+                && TorrentRequest::query()->where('category_id', '=', $category->id)->where('discogs_id', '=', $metaId)->doesntExist()
+            )
         ) {
             return to_route('torrents.similar', ['category_id' => $category->id, 'tmdb' => $metaId])
                 ->withErrors('There exists no torrent with this tmdb.');
@@ -138,6 +168,7 @@ class SimilarTorrentController extends Controller
             $category->movie_meta => new TMDBScraper()->movie($metaId),
             $category->tv_meta    => new TMDBScraper()->tv($metaId),
             $category->game_meta  => new IgdbScraper()->game($metaId),
+            $category->music_meta => new DiscogsScraper()->album($metaId),
         };
 
         return back()->with('success', 'Metadata update queued successfully.');

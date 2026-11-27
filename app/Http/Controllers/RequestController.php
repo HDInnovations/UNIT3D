@@ -27,6 +27,7 @@ use App\Models\TorrentRequestBounty;
 use App\Models\Type;
 use App\Models\User;
 use App\Notifications\Chatbox\RequestCreate;
+use App\Services\Discogs\DiscogsScraper;
 use App\Services\Igdb\IgdbScraper;
 use App\Services\Tmdb\TMDBScraper;
 use Illuminate\Http\Request;
@@ -68,6 +69,17 @@ class RequestController extends Controller
                         ->with(['person:id,still,name', 'occupation']),
                     'companies',
                     'collections.movies'
+                ],
+                'music' => [
+                    'artists',
+                    'extraartists',
+                    'labels',
+                    'genres',
+                    'styles',
+                    'companies',
+                    'tracks',
+                    'formats',
+                    'videos',
                 ],
                 'resolution',
                 'torrent',
@@ -123,6 +135,7 @@ class RequestController extends Controller
             'mal'         => $request->integer('mal') ?: null,
             'tvdb'        => $request->integer('tvdb') ?: null,
             'igdb'        => $request->integer('igdb') ?: null,
+            'discogs_id'  => $request->integer('discogs_id') ?: null,
         ]);
     }
 
@@ -152,6 +165,7 @@ class RequestController extends Controller
             $torrentRequest->tmdb_tv_id !== null    => new TMDBScraper()->tv($torrentRequest->tmdb_tv_id),
             $torrentRequest->tmdb_movie_id !== null => new TMDBScraper()->movie($torrentRequest->tmdb_movie_id),
             $torrentRequest->igdb !== null          => new IgdbScraper()->game($torrentRequest->igdb),
+            $torrentRequest->discogs_id !== null    => new DiscogsScraper()->album($torrentRequest->discogs_id),
             default                                 => null,
         };
 
@@ -215,6 +229,7 @@ class RequestController extends Controller
             $torrentRequest->tmdb_tv_id !== null    => new TMDBScraper()->tv($torrentRequest->tmdb_tv_id),
             $torrentRequest->tmdb_movie_id !== null => new TMDBScraper()->movie($torrentRequest->tmdb_movie_id),
             $torrentRequest->igdb !== null          => new IgdbScraper()->game($torrentRequest->igdb),
+            $torrentRequest->discogs_id !== null    => new DiscogsScraper()->album($torrentRequest->discogs_id),
             default                                 => null,
         };
 

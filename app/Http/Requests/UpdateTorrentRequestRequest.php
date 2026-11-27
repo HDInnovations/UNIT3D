@@ -47,6 +47,8 @@ class UpdateTorrentRequestRequest extends Data
         #[Min(0)]
         public ?int $igdb,
         #[Min(0)]
+        public ?int $discogsId,
+        #[Min(0)]
         public ?int $seasonNumber,
         #[Min(0)]
         public ?int $episodeNumber,
@@ -75,6 +77,7 @@ class UpdateTorrentRequestRequest extends Data
         $properties['tvdb'] = \array_key_exists('tv_exists_on_tvdb', $properties) ? ($properties['tvdb'] ?: null) : null;
         $properties['mal'] = \array_key_exists('anime_exists_on_mal', $properties) ? ($properties['mal'] ?: null) : null;
         $properties['igdb'] = \array_key_exists('game_exists_on_igdb', $properties) ? ($properties['igdb'] ?: null) : null;
+        $properties['discogs_id'] = \array_key_exists('album_exists_on_discogs', $properties) ? ($properties['discogs_id'] ?: null) : null;
 
         return $properties;
     }
@@ -156,6 +159,14 @@ class UpdateTorrentRequestRequest extends Data
                     'required_with:game_exists_on_igdb',
                 ]),
                 Rule::when(!$category->game_meta, [
+                    $mustBeNull,
+                ]),
+            ],
+            'discogs_id' => [
+                Rule::when($category->music_meta, [
+                    'required_with:album_exists_on_discogs',
+                ]),
+                Rule::when(!$category->music_meta, [
                     $mustBeNull,
                 ]),
             ],

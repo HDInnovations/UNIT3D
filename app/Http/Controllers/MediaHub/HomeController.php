@@ -18,6 +18,10 @@ namespace App\Http\Controllers\MediaHub;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\DiscogsArtist;
+use App\Models\DiscogsLabel;
+use App\Models\DiscogsRelease;
+use App\Models\IgdbGame;
 use App\Models\TmdbCollection;
 use App\Models\TmdbCompany;
 use App\Models\TmdbGenre;
@@ -38,11 +42,17 @@ class HomeController extends Controller
             'movies'           => TmdbMovie::query()->count(),
             'movieCategoryIds' => Category::query()->where('movie_meta', '=', 1)->pluck('id')->toArray(),
             'tvCategoryIds'    => Category::query()->where('tv_meta', '=', 1)->pluck('id')->toArray(),
+            'musicCategoryIds' => Category::query()->where('music_meta', '=', 1)->pluck('id')->toArray(),
+            'gameCategoryIds'  => Category::query()->where('game_meta', '=', 1)->pluck('id')->toArray(),
+            'music'            => DiscogsRelease::query()->count(),
+            'games'            => IgdbGame::query()->count(),
             'collections'      => TmdbCollection::query()->count(),
             'persons'          => TmdbPerson::query()->count(),
             'genres'           => TmdbGenre::query()->count(),
             'networks'         => TmdbNetwork::query()->count(),
             'companies'        => TmdbCompany::query()->count(),
+            'artists'          => DiscogsArtist::query()->count(),
+            'labels'           => DiscogsLabel::query()->count(),
         ]);
     }
 }

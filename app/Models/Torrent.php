@@ -58,6 +58,7 @@ use Override;
  * @property int|null                        $tmdb_tv_id
  * @property int                             $mal
  * @property int|null                        $igdb
+ * @property int|null                        $discogs_id
  * @property int|null                        $season_number
  * @property int|null                        $episode_number
  * @property int                             $free
@@ -104,6 +105,7 @@ final class Torrent extends Model
      *     tmdb_movie_id: 'int',
      *     tmdb_tv_id: 'int',
      *     igdb: 'int',
+     *     discogs_id: 'int',
      *     status: class-string<ModerationStatus>,
      *     bumped_at: 'datetime',
      *     fl_until: 'datetime',
@@ -123,6 +125,7 @@ final class Torrent extends Model
             'tmdb_movie_id'    => 'int',
             'tmdb_tv_id'       => 'int',
             'igdb'             => 'int',
+            'discogs_id'       => 'int',
             'bumped_at'        => 'datetime',
             'fl_until'         => 'datetime',
             'du_until'         => 'datetime',
@@ -174,6 +177,7 @@ final class Torrent extends Model
             torrents.tmdb_tv_id,
             torrents.mal,
             torrents.igdb,
+            torrents.discogs_id,
             torrents.season_number,
             torrents.episode_number,
             torrents.free,
@@ -318,6 +322,11 @@ final class Torrent extends Model
                 FROM torrent_trumps
                 WHERE torrents.id = torrent_trumps.torrent_id
             ) AS trumpable,
+            (
+                SELECT master_id
+                FROM discogs_releases
+                WHERE torrents.discogs_id = discogs_releases.id
+            ) AS discogs_master_id,
             EXISTS(
                 SELECT *
                 FROM featured_torrents
@@ -600,6 +609,16 @@ final class Torrent extends Model
     }
 
     /**
+     * Get the music release associated with the torrent.
+     *
+     * @return BelongsTo<DiscogsRelease, $this>
+     */
+    public function music(): BelongsTo
+    {
+        return $this->belongsTo(DiscogsRelease::class, 'discogs_id');
+    }
+
+    /**
      * Get the playlists that belong to the torrent.
      *
      * @return BelongsToMany<Playlist, $this, PlaylistTorrent>
@@ -870,6 +889,7 @@ final class Torrent extends Model
             'tmdb_tv_id',
             'mal',
             'igdb',
+            'discogs_id',
             'season_number',
             'episode_number',
             'free',
@@ -887,6 +907,7 @@ final class Torrent extends Model
             'personal_release',
             'info_hash',
             'trumpable',
+            'discogs_master_id',
             'rating',
             'json_user',
             'json_type',
@@ -943,6 +964,7 @@ final class Torrent extends Model
             'tmdb_tv_id'              => $torrent->tmdb_tv_id,
             'mal'                     => $torrent->mal,
             'igdb'                    => $torrent->igdb,
+            'discogs_id'              => $torrent->discogs_id,
             'season_number'           => $torrent->season_number,
             'episode_number'          => $torrent->episode_number,
             'free'                    => $torrent->free,
@@ -980,6 +1002,14 @@ final class Torrent extends Model
             'history_inactive'        => json_decode($torrent->json_history_inactive ?? '[]'),
             'history_complete'        => json_decode($torrent->json_history_complete ?? '[]'),
             'history_incomplete'      => json_decode($torrent->json_history_incomplete ?? '[]'),
+            'group_key'               => match (true) {
+                $torrent->tmdb_movie_id !== null     => "tmdb-movie:{$torrent->tmdb_movie_id}",
+                $torrent->tmdb_tv_id !== null        => "tmdb-tv:{$torrent->tmdb_tv_id}",
+                $torrent->igdb !== null              => "igdb:{$torrent->igdb}",
+                $torrent->discogs_master_id !== null => "discogs-master:{$torrent->discogs_master_id}", /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+                $torrent->discogs_id !== null        => "discogs:{$torrent->discogs_id}",
+                default                              => null,
+            },
         ];
     }
 

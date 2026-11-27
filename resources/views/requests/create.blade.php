@@ -133,7 +133,7 @@
                     </div>
                     <div
                         class="form__group--horizontal"
-                        x-show="cats[cat].type === 'movie' || cats[cat].type === 'tv' || cats[cat].type === 'game'"
+                        x-show="cats[cat].type === 'movie' || cats[cat].type === 'tv' || cats[cat].type === 'game' || cats[cat].type === 'music'"
                     >
                         <div class="form__group--vertical" x-show="cats[cat].type === 'movie'">
                             <p class="form__group">
@@ -358,6 +358,42 @@
                                 </label>
                             </p>
                         </div>
+                        <div class="form__group--vertical" x-show="cats[cat].type === 'music'">
+                            <p class="form__group">
+                                <input
+                                    type="checkbox"
+                                    class="form__checkbox"
+                                    id="album_exists_on_discogs"
+                                    name="album_exists_on_discogs"
+                                    value="1"
+                                    @checked(old('album_exists_on_discogs', true))
+                                    x-model="discogs_album_exists"
+                                />
+                                <label class="form__label" for="album_exists_on_discogs">
+                                    This album exists on Discogs
+                                </label>
+                            </p>
+                            <p class="form__group" x-show="discogs_album_exists">
+                                <input
+                                    id="discogs_id"
+                                    class="form__text"
+                                    inputmode="numeric"
+                                    name="discogs_id"
+                                    pattern="[0-9]*"
+                                    placeholder=" "
+                                    type="text"
+                                    x-bind:value="
+                                        cats[cat].type === 'music' && discogs_album_exists
+                                            ? {{ Js::from(old('discogs_id', $discogs_id)) }}
+                                            : ''
+                                    "
+                                    x-bind:required="cats[cat].type === 'music' && discogs_album_exists"
+                                />
+                                <label class="form__label form__label--floating" for="discogs_id">
+                                    Discogs Release ID ({{ __('request.required') }} for music)
+                                </label>
+                            </p>
+                        </div>
                     </div>
                     @livewire('bbcode-input', [
                         'name' => 'description',
@@ -408,6 +444,7 @@
                         tvdb_tv_exists: true,
                         mal_anime_exists: true,
                         igdb_game_exists: true,
+                        discogs_album_exists: true,
                     }));
                 });
             </script>

@@ -60,7 +60,7 @@ class Collection
             ->retry([1000, 5000, 15000])
             ->withUrlParameters(['id' => $id])
             ->get('https://api.TheMovieDB.org/3/collection/{id}', [
-                'api_key'            => config('api-keys.tmdb'),
+                'api_key'            => config('services.tmdb.key'),
                 'language'           => config('app.meta_locale'),
                 'append_to_response' => 'videos,images,credits',
             ])

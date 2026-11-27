@@ -47,6 +47,7 @@ class TorrentRequestResource extends JsonResource
             'tvdb'           => $this->tvdb,
             'mal'            => $this->mal,
             'igdb'           => $this->igdb,
+            'discogs_id'     => $this->discogs_id,
             'season_number'  => $this->whenNotNull($this->season_number),
             'episode_number' => $this->whenNotNull($this->episode_number),
             'bounty'         => $this->whenAggregated('bounties', 'seedbonus', 'sum'),

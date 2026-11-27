@@ -40,6 +40,10 @@
             @include('torrent.partials.game-meta', ['category' => $torrent->category, 'meta' => $torrent->game, 'igdb' => $torrent->igdb])
 
             @break
+        @case($torrent->category->music_meta)
+            @include('torrent.partials.music-meta', ['category' => $torrent->category, 'meta' => $torrent->music, 'discogs_id' => $torrent->discogs_id])
+
+            @break
         @default
             @include('torrent.partials.no-meta', ['category' => $torrent->category])
 

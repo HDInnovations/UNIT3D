@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * NOTICE OF LICENSE.
  *
@@ -13,15 +14,22 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
-return [
-    /*
-    |--------------------------------------------------------------------------
-    | TheMovieDB (Movies/TV)
-    |--------------------------------------------------------------------------
-    |
-    | TMDB API Key
-    |
-    */
+namespace App\Services\Discogs;
 
-    'tmdb' => env('TMDB_API_KEY', ''),
-];
+use App\Jobs\ProcessDiscogsReleaseJob;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\SerializesModels;
+
+class DiscogsScraper implements ShouldQueue
+{
+    use SerializesModels;
+
+    public function __construct()
+    {
+    }
+
+    public function album(int $id): void
+    {
+        ProcessDiscogsReleaseJob::dispatch($id);
+    }
+}

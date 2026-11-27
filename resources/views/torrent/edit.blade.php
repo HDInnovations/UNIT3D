@@ -499,6 +499,44 @@
                             </label>
                         </p>
                     </div>
+                    <div class="form__group--vertical" x-show="cats[cat].type === 'music'">
+                        <p class="form__group">
+                            <input
+                                type="checkbox"
+                                class="form__checkbox"
+                                id="album_exists_on_discogs"
+                                name="album_exists_on_discogs"
+                                value="1"
+                                @checked(old('album_exists_on_discogs', true))
+                                x-model="discogs_album_exists"
+                            />
+                            <label class="form__label" for="album_exists_on_discogs">
+                                This album exists on Discogs
+                            </label>
+                        </p>
+                        <p class="form__group" x-show="discogs_album_exists">
+                            <input type="hidden" name="discogs_id" value="0" />
+                            <input
+                                id="discogs_id"
+                                class="form__text"
+                                name="discogs_id"
+                                type="text"
+                                value="{{ old('discogs_id', $torrent->discogs_id) }}"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
+                                placeholder=" "
+                                x-bind:value="
+                                    cats[cat].type === 'music' && discogs_album_exists
+                                        ? {{ Js::from(old('discogs_id', $torrent->discogs_id)) }}
+                                        : ''
+                                "
+                                x-bind:required="cats[cat].type === 'music' && discogs_album_exists"
+                            />
+                            <label class="form__label form__label--floating" for="discogs_id">
+                                Discogs Release ID
+                            </label>
+                        </p>
+                    </div>
                 </div>
                 <p class="form__group">
                     <input
@@ -617,6 +655,8 @@
                         {{ Js::from(old('anime_exists_on_mal', $torrent->mal) !== null) }},
                     igdb_game_exists:
                         {{ Js::from(old('game_exists_on_igdb', $torrent->igdb) !== null) }},
+                    discogs_album_exists:
+                        {{ Js::from(old('album_exists_on_discogs', $torrent->discogs_id) !== null) }},
                     typeSelect: {
                         ['x-on:change']() {
                             this.types[this.type].name = this.types[this.$event.target.value].name;

@@ -390,6 +390,10 @@ Route::middleware(SetLanguage::class)->group(function (): void {
             Route::get('/persons/{id}', [App\Http\Controllers\MediaHub\TmdbPersonController::class, 'show'])->name('mediahub.persons.show')->whereNumber('id');
             Route::get('/collections', [App\Http\Controllers\MediaHub\TmdbCollectionController::class, 'index'])->name('mediahub.collections.index');
             Route::get('/collections/{id}', [App\Http\Controllers\MediaHub\TmdbCollectionController::class, 'show'])->name('mediahub.collections.show')->whereNumber('id');
+            Route::get('/artists', [App\Http\Controllers\MediaHub\DiscogsArtistController::class, 'index'])->name('mediahub.artists.index');
+            Route::get('/artists/{id}', [App\Http\Controllers\MediaHub\DiscogsArtistController::class, 'show'])->name('mediahub.artists.show')->whereNumber('id');
+            Route::get('/labels', [App\Http\Controllers\MediaHub\DiscogsLabelController::class, 'index'])->name('mediahub.labels.index');
+            Route::get('/labels/{id}', [App\Http\Controllers\MediaHub\DiscogsLabelController::class, 'show'])->name('mediahub.labels.show')->whereNumber('id');
         });
 
         // Forums

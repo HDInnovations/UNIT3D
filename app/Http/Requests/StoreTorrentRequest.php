@@ -87,6 +87,8 @@ class StoreTorrentRequest extends Data
         #[Min(0)]
         public ?int $igdb = null,
         #[Min(0)]
+        public ?int $discogsId = null,
+        #[Min(0)]
         public ?int $seasonNumber = null,
         #[Min(0)]
         public ?int $episodeNumber = null,
@@ -121,6 +123,7 @@ class StoreTorrentRequest extends Data
         $properties['tvdb'] = \array_key_exists('tv_exists_on_tvdb', $properties) ? (($properties['tvdb'] ?? 0) ?: null) : null;
         $properties['mal'] = \array_key_exists('anime_exists_on_mal', $properties) ? (($properties['mal'] ?? 0) ?: null) : null;
         $properties['igdb'] = \array_key_exists('game_exists_on_igdb', $properties) ? (($properties['igdb'] ?? 0) ?: null) : null;
+        $properties['discogs_id'] = \array_key_exists('album_exists_on_discogs', $properties) ? (($properties['discogs_id'] ?? 0) ?: null) : null;
 
         return $properties;
     }
@@ -234,6 +237,17 @@ class StoreTorrentRequest extends Data
                     'required_with:game_exists_on_igdb',
                 ]),
                 LaravelRule::when(!$category->game_meta, [
+                    $mustBeNull,
+                ]),
+            ],
+            'discogs_id' => [
+                LaravelRule::when($category->music_meta, [
+                    'required_with:album_exists_on_discogs',
+                    'nullable',
+                    'decimal:0',
+                    'min:0',
+                ]),
+                LaravelRule::when(!$category->music_meta, [
                     $mustBeNull,
                 ]),
             ],

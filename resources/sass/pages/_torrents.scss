@@ -544,6 +544,10 @@
         padding-bottom: 8px;
         padding-left: 16px;
 
+        &::-webkit-details-marker {
+            display: none;
+        }
+
         &::before {
             content: '\f105';
             font-family: 'Font Awesome\ 5 Pro', sans-serif;

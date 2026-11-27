@@ -32,6 +32,7 @@ use App\Enums\ModerationStatus;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Chatroom;
+use App\Models\DiscogsRelease;
 use App\Models\IgdbGame;
 use App\Models\TmdbCollection;
 use App\Models\TmdbMovie;
@@ -58,7 +59,7 @@ class Comments extends Component
 
     public ?User $user;
 
-    public null|Article|IgdbGame|Playlist|Ticket|TmdbCollection|TmdbMovie|TmdbTv|Torrent|TorrentRequest $model;
+    public null|Article|DiscogsRelease|IgdbGame|Playlist|Ticket|TmdbCollection|TmdbMovie|TmdbTv|Torrent|TorrentRequest $model;
 
     public ?Category $category = null;
 

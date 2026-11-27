@@ -3,15 +3,17 @@
 @section('title')
     <title>
         {{ __('common.similar') }} - {{ $meta->title ?? $meta->name }}
-        ({{ substr($meta->release_date ?? $meta->first_air_date, 0, 4) }}) -
-        {{ config('other.title') }}
+        @if ($meta->release_date ?? ($meta->first_air_date ?? ($meta->year ?? null)))
+        ({{ substr($meta->release_date ?? ($meta->first_air_date ?? (string) $meta->year), 0, 4) }})
+        @endif
+        - {{ config('other.title') }}
     </title>
 @endsection
 
 @section('meta')
     <meta
         name="description"
-        content="{{ __('common.similar') }} - {{ $meta->title ?? $meta->name }} ({{ substr($meta->release_date ?? $meta->first_air_date, 0, 4) }})"
+        content="{{ __('common.similar') }} - {{ $meta->title ?? $meta->name }}"
     />
 @endsection
 
@@ -23,7 +25,9 @@
     </li>
     <li class="breadcrumb--active">
         {{ __('common.similar') }} - {{ $meta->title ?? $meta->name }}
-        ({{ \substr($meta->release_date ?? $meta->first_air_date, 0, 4) }})
+        @if ($meta->release_date ?? ($meta->first_air_date ?? ($meta->year ?? null)))
+                ({{ \substr($meta->release_date ?? ($meta->first_air_date ?? (string) $meta->year), 0, 4) }})
+        @endif
     </li>
 @endsection
 
@@ -43,11 +47,15 @@
             @include('torrent.partials.game-meta')
 
             @break
+        @case($category->music_meta)
+            @include('torrent.partials.music-meta')
+
+            @break
         @default
             @include('torrent.partials.no-meta')
 
             @break
     @endswitch
-    @livewire('similar-torrent', ['category' => $category, 'tmdbId' => $tmdb, 'igdbId' => $igdb, 'work' => $meta])
+    @livewire('similar-torrent', ['category' => $category, 'tmdbId' => $tmdb, 'igdbId' => $igdb, 'discogsId' => $discogs_id ?? null, 'work' => $meta])
     <livewire:comments :model="$meta" :category="$category" />
 @endsection

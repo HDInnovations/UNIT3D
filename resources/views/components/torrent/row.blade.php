@@ -34,6 +34,7 @@
                         $torrent->tmdb_movie_id !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->tmdb_movie_id]),
                         $torrent->tmdb_tv_id !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->tmdb_tv_id]),
                         $torrent->igdb !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->igdb]),
+                        $torrent->discogs_id !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->discogs_id]),
                         default => '#',
                     }
                 }}"
@@ -56,15 +57,17 @@
                         loading="lazy"
                         alt="{{ __('torrent.similar') }}"
                     />
+                    @include('torrent.partials.meta-popup', ['meta' => $meta])
                 @endif
 
                 @if ($torrent->category->music_meta)
                     <img
-                        src="{{ url('img/poster-placeholder.svg') }}"
+                        src="{{ $meta->cover_image ?? url('img/poster-placeholder.svg') }}"
                         class="torrent-search--list__poster-img"
                         loading="lazy"
                         alt="{{ __('torrent.similar') }}"
                     />
+                    @include('torrent.partials.meta-popup', ['meta' => $meta])
                 @endif
 
                 @if ($torrent->category->no_meta)
