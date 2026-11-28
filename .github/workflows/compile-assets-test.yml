@@ -1,21 +1,40 @@
 name: Compile Assets (Vite)
+
 on:
   push:
   pull_request:
+
 permissions:
   contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     name: Vite production build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/actions/setup-bun
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: ./.github/actions/setup-php
+
+      - name: Setup Pun
+        uses: ./.github/actions/setup-pun
+
+      - name: Install PHP dependencies and prepare Laravel
+        uses: ./.github/actions/setup-laravel
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
       - name: Install locked frontend dependencies
         run: bun install --frozen-lockfile
+
       - name: Build assets
         run: bun run build

@@ -1,10 +1,12 @@
 name: Setup PHP
 description: Configure the PHP runtime and required extensions.
+
 inputs:
   php-version:
     description: PHP version
     required: false
     default: '8.5'
+
 runs:
   using: composite
   steps:
@@ -15,4 +17,3 @@ runs:
         extensions: curl, dom, gd, libxml, mbstring, zip, mysql, xml, intl, bcmath, redis, opcache
         ini-values: error_reporting=E_ALL
         coverage: pcov
-        tools: composer:v2
