@@ -43,9 +43,6 @@ _ide_helper.php
 supervisor.ini
 /.cspell.cache/
 /.phpunit.cache/
-/.phpstan.cache/
-/.pint.cache/
-/.prettier.cache/
 /caddy
 frankenphp
 frankenphp-worker.php

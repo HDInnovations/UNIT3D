@@ -1,0 +1,14 @@
+name: Setup Laravel
+description: Install locked PHP dependencies with Pun and bootstrap Laravel for CI.
+runs:
+  using: composite
+  steps:
+    - name: Install locked PHP dependencies
+      shell: bash
+      run: pun install
+    - name: Prepare Laravel environment
+      shell: bash
+      run: |
+        cp .env.example .env
+        php artisan key:generate --force
+        php artisan clear:all_cache

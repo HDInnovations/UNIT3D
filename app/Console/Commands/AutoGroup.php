@@ -82,7 +82,7 @@ class AutoGroup extends Command
                     && ($group->min_age === null || $timestamp - $user->created_at->timestamp >= $group->min_age)
                     && ($group->min_avg_seedtime === null || $user->avg_seedtime >= $group->min_avg_seedtime)
                     && ($group->min_seedsize === null || $user->seedsize >= $group->min_seedsize)
-                    // @phpstan-ignore property.notFound ($user->avg_seed_size is a custom selector in withAvg)
+                    // @pun-ignore analyse/undefined/property -- $user->avg_seed_size is a custom selector in withAvg
                     && ($group->min_avg_seedsize === null || $user->avg_seed_size >= $group->min_avg_seedsize)
                     && ($group->min_uploads === null || $user->uploads >= $group->min_uploads)
                 ) {

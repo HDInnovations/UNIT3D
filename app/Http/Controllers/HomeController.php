@@ -161,7 +161,7 @@ class HomeController extends Controller
                     $games = IgdbGame::query()->with('genres')->whereIntegerInRaw('id', $gameIds)->get()->keyBy('id');
 
                     return $featured->map(static function ($feature) use ($movies, $tv, $games) {
-                        /** @phpstan-ignore property.notFound (We set this custom SQL property above) */
+                        /** @pun-ignore analyse/undefined/property -- We set this custom SQL property above */
                         $feature->torrent->setAttribute('meta', match ($feature->torrent->meta) {
                             'movie' => $movies[$feature->torrent->tmdb_movie_id] ?? null,
                             'tv'    => $tv[$feature->torrent->tmdb_tv_id] ?? null,

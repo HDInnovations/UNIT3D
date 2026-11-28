@@ -1,24 +1,21 @@
 name: Compile Assets (Vite)
-on: [ push, pull_request ]
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-    build-assets:
-        strategy:
-            matrix:
-                operating-system:
-                    - ubuntu-24.04
-                php-version:
-                    - '8.5'
-        name: php ${{ matrix.php-version }} on ${{ matrix.operating-system }}
-        runs-on: ${{ matrix.operating-system }}
-        steps:
-            # 1. Checkout
-            -   name: Checkout
-                uses: actions/checkout@v6
-                with:
-                    fetch-depth: 0
-
-            # 2. Setup
-            -   uses: ./.github/actions/setup
-                with:
-                    php-version: ${{ matrix.php-version }}
-                    operating-system: ${{ matrix.operating-system }}
+  build:
+    name: Vite production build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
+      - name: Install locked frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Build assets
+        run: bun run build

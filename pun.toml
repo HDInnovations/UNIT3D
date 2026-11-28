@@ -1,0 +1,250 @@
+
+# UNIT3D — Pun configuration
+
+# ---------------------------------------------------------------------------
+# PHP
+# ---------------------------------------------------------------------------
+
+[php]
+version = "8.5"
+
+# ---------------------------------------------------------------------------
+# Extensions
+# ---------------------------------------------------------------------------
+
+[extensions]
+laravel = "on"
+pest = "on"
+phpunit = "on"
+carbon = "on"
+mockery = "on"
+type-coverage = "off"
+
+
+# ---------------------------------------------------------------------------
+# Files
+# ---------------------------------------------------------------------------
+
+[files]
+exclude = [
+    "app/Helpers/Markdown.php",
+    "app/Helpers/MarkdownExtra.php",
+    "bootstrap/cache",
+    "lang",
+    "tests"
+]
+
+# ---------------------------------------------------------------------------
+# Formatting
+# ---------------------------------------------------------------------------
+
+[format]
+preset = "psr12"
+blade = "native"
+
+
+[format.rules]
+
+# Comments
+"comments/align-multiline" = true
+"comments/multiline-delimiters" = true
+"comments/no-empty" = true
+
+# Arrays
+"arrays/indentation" = true
+"arrays/syntax" = true
+
+# Imports
+"imports/blank-line-after-namespace" = true
+"imports/fully-qualified-strict-types" = true
+"imports/global-namespace" = true
+
+# Statements
+"tags/blank-line-after-opening" = true
+"statements/blank-line-before" = { statements = [
+    "break",
+    "continue",
+    "declare",
+    "do",
+    "exit",
+    "for",
+    "foreach",
+    "goto",
+    "if",
+    "include",
+    "include_once",
+    "phpdoc",
+    "require",
+    "require_once",
+    "return",
+    "switch",
+    "throw",
+    "try",
+    "while",
+    "yield",
+    "yield-from",
+] }
+"statements/declare-parentheses" = true
+
+# Operators
+"operators/binary-spacing" = { operators = { "=>" = "align-single-space-minimal" } }
+"operators/concat-spacing" = true
+"operators/not-with-space" = false
+
+# Types and casts
+"casts/spacing" = true
+"types/declaration-spacing" = ["function"]
+
+# Strings
+"strings/explicit-variable" = true
+
+# Functions
+"functions/chain-indentation" = true
+"functions/backtick-to-shell-exec" = true
+
+# PHPDoc
+"phpdoc/align" = true
+"phpdoc/no-blank-line-after" = true
+"phpdoc/order" = true
+"phpdoc/scalar" = true
+"phpdoc/summary" = true
+"phpdoc/trim" = true
+
+# Whitespace
+"whitespace/no-extra-blank-lines" = { tokens = [
+    "attribute",
+    "break",
+    "case",
+    "curly-brace-block",
+    "default",
+    "extra",
+    "parenthesis-brace-block",
+    "return",
+    "square-brace-block",
+    "switch",
+    "use",
+] }
+
+# ---------------------------------------------------------------------------
+# Lint
+# ---------------------------------------------------------------------------
+
+[lint]
+baseline = "pun-lint-baseline.toml"
+
+[lint.rules]
+
+# Control flow
+"control-flow/prefer-combined-isset" = "error"
+"control-flow/prefer-combined-unset" = "error"
+"control-flow/no-superfluous-elseif" = "error"
+"control-flow/no-useless-else" = "error"
+"control-flow/prefer-bool-return" = "error"
+"control-flow/prefer-bare-return" = "error"
+
+# Imports
+"imports/no-unused" = "error"
+
+# Functions
+"functions/no-unused-closure-use" = "error"
+"style/prefer-arrow-function" = "error"
+
+# Classes and traits
+"classes/require-member-order" = { order = ["use_trait"] }
+"style/require-ordered-traits" = "error"
+
+# Operators and language constructs
+"operators/no-and-or-keywords" = "error"
+"operators/prefer-coalesce" = "error"
+
+# Style
+"style/no-is-null" = "error"
+"style/prefer-str-contains" = "error"
+"style/no-useless-sprintf" = "error"
+
+# Strict typing
+"statements/require-strict-types" = "error"
+"types/add-void-return-type" = "error"
+
+# Native PHP functions
+"performance/require-qualified-native-function" = "error"
+
+# PHPStan-derived checks
+# Disabled globally and enabled only in the original analysis scope.
+"complexity/no-redundant-nullsafe" = "off"
+"dead-code/no-duplicate-array-key" = "off"
+"dead-code/no-unreachable-code" = "off"
+"dead-code/no-unused-constructor-param" = "off"
+"dead-code/no-unused-expression" = "off"
+"dead-code/no-unused-private-constant" = "off"
+"dead-code/no-unused-private-method" = "off"
+
+# Enable PHPStan-derived checks in application directories.
+[[lint.overrides]]
+files = ["app", "bootstrap", "config", "database", "lang", "public", "resources", "routes"]
+rules = { "complexity/no-redundant-nullsafe" = "error", "dead-code/no-duplicate-array-key" = "error", "dead-code/no-unreachable-code" = "error", "dead-code/no-unused-constructor-param" = "error", "dead-code/no-unused-expression" = "error", "dead-code/no-unused-private-constant" = "error", "dead-code/no-unused-private-method" = "error" }
+
+# Preserve existing exceptions and exclude generated cache files.
+[[lint.overrides]]
+files = ["app/Helpers/Markdown.php", "app/Helpers/MarkdownExtra.php", "bootstrap/cache"]
+rules = { "complexity/no-redundant-nullsafe" = "off", "dead-code/no-duplicate-array-key" = "off", "dead-code/no-unreachable-code" = "off", "dead-code/no-unused-constructor-param" = "off", "dead-code/no-unused-expression" = "off", "dead-code/no-unused-private-constant" = "off", "dead-code/no-unused-private-method" = "off" }
+
+# ---------------------------------------------------------------------------
+# Static analysis
+# ---------------------------------------------------------------------------
+
+[analyse]
+preset = "phpstan/level_7"
+
+paths = [
+    "app",
+    "bootstrap",
+    "config",
+    "database",
+    "lang",
+    "public",
+    "resources",
+    "routes",
+]
+
+exclude = [
+    "app/Helpers/Markdown.php",
+    "app/Helpers/MarkdownExtra.php",
+    "bootstrap/cache",
+]
+
+baseline = "pun-baseline.toml"
+
+# ---------------------------------------------------------------------------
+# Analysis Rules
+# ---------------------------------------------------------------------------
+
+[analyse.rules]
+
+# Prevent direct property access on Laravel Request instances.
+# Prefer explicit APIs such as input(), query(), user(), and route().
+"disallowed/property" = { properties = [{ class = "Illuminate\\Http\\Request", property = "*" }] }
+"laravel/octane-compatibility" = "on"
+
+
+# ---------------------------------------------------------------------------
+# Analysis Ignores
+# ---------------------------------------------------------------------------
+
+# Laravel Scout's searchable() method is dynamically provided.
+# Ignore the corresponding unresolved method findings for Torrent models.
+
+[[analyse.ignore]]
+rule = "undefined/method"
+identifier = "method.notFound"
+message = '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Torrent\>\:\:searchable\(\)\.$#'
+
+[[analyse.ignore]]
+rule = "undefined/method"
+identifier = "method.notFound"
+message = '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Torrent, [a-zA-Z0-9\\_\\\\, ]+\>\:\:searchable\(\)\.$#'
+
+[[analyse.ignore]]
+rule = "undefined/method"
+identifier = "method.notFound"
+message = '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Torrent, [a-zA-Z0-9\\_]+\>\:\:searchable\(\)\.$#'

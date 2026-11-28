@@ -171,18 +171,18 @@ trait TorrentMeta
 
                     if ($season == 0) {
                         if ($episode == 0) {
-                            /** @phpstan-ignore offsetAccess.nonOffsetAccessible (Phpstan is incorrectly treating the array shape as a general array) */
+                            /** @pun-ignore analyse/undefined/offset -- Phpstan is incorrectly treating the array shape as a general array */
                             $groupedTorrents['tv'][$tmdb]['Complete Pack'][$type][] = $torrent;
                         } else {
-                            /** @phpstan-ignore offsetAccess.nonOffsetAccessible (Phpstan is incorrectly treating the array shape as a general array) */
+                            /** @pun-ignore analyse/undefined/offset -- Phpstan is incorrectly treating the array shape as a general array */
                             $groupedTorrents['tv'][$tmdb]['Specials']["Special {$episode}"][$type][] = $torrent;
                         }
                     } else {
                         if ($episode == 0) {
-                            /** @phpstan-ignore offsetAccess.nonOffsetAccessible (Phpstan is incorrectly treating the array shape as a general array) */
+                            /** @pun-ignore analyse/undefined/offset -- Phpstan is incorrectly treating the array shape as a general array */
                             $groupedTorrents['tv'][$tmdb]['Seasons']["Season {$season}"]['Season Pack'][$type][] = $torrent;
                         } else {
-                            /** @phpstan-ignore offsetAccess.nonOffsetAccessible (Phpstan is incorrectly treating the array shape as a general array) */
+                            /** @pun-ignore analyse/undefined/offset -- Phpstan is incorrectly treating the array shape as a general array */
                             $groupedTorrents['tv'][$tmdb]['Seasons']["Season {$season}"]['Episodes']["Episode {$episode}"][$type][] = $torrent;
                         }
                     }
@@ -212,41 +212,41 @@ trait TorrentMeta
                         foreach ($tvTorrents as $packOrSpecialOrSeasonsType => &$packOrSpecialOrSeasons) {
                             switch ($packOrSpecialOrSeasonsType) {
                                 case 'Complete Pack':
-                                    /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                    /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                     self::sortTorrentTypes($packOrSpecialOrSeasons);
 
                                     break;
                                 case 'Specials':
-                                    /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                    /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                     krsort($packOrSpecialOrSeasons, SORT_NATURAL);
 
-                                    /** @phpstan-ignore foreach.nonIterable (Phpstan is incorrectly treating the array shape as a general array) */
+                                    /** @pun-ignore analyse/types/foreach-non-iterable -- Phpstan is incorrectly treating the array shape as a general array */
                                     foreach ($packOrSpecialOrSeasons as &$specialTorrents) {
-                                        /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                        /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                         self::sortTorrentTypes($specialTorrents);
                                     }
 
                                     break;
                                 case 'Seasons':
-                                    /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                    /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                     krsort($packOrSpecialOrSeasons, SORT_NATURAL);
 
-                                    /** @phpstan-ignore foreach.nonIterable (Phpstan is incorrectly treating the array shape as a general array) */
+                                    /** @pun-ignore analyse/types/foreach-non-iterable -- Phpstan is incorrectly treating the array shape as a general array */
                                     foreach ($packOrSpecialOrSeasons as &$season) {
                                         foreach ($season as $packOrEpisodesType => &$packOrEpisodes) {
                                             switch ($packOrEpisodesType) {
                                                 case 'Season Pack':
-                                                    /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                                    /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                                     self::sortTorrentTypes($packOrEpisodes);
 
                                                     break;
                                                 case 'Episodes':
-                                                    /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                                    /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                                     krsort($packOrEpisodes, SORT_NATURAL);
 
-                                                    /** @phpstan-ignore foreach.nonIterable (Phpstan is incorrectly treating the array shape as a general array) */
+                                                    /** @pun-ignore analyse/types/foreach-non-iterable -- Phpstan is incorrectly treating the array shape as a general array */
                                                     foreach ($packOrEpisodes as &$episodeTorrents) {
-                                                        /** @phpstan-ignore argument.type (Phpstan is incorrectly treating the array shape as a general array) */
+                                                        /** @pun-ignore analyse/types/argument -- Phpstan is incorrectly treating the array shape as a general array */
                                                         self::sortTorrentTypes($episodeTorrents);
                                                     }
 
@@ -260,7 +260,7 @@ trait TorrentMeta
             }
         }
 
-        /** @phpstan-ignore return.type (The nested array shapes confuse phpstan and cause it to simplify it incorrectly) */
+        /** @pun-ignore analyse/types/return -- The nested array shapes confuse phpstan and cause it to simplify it incorrectly */
         return $groupedTorrents;
     }
 

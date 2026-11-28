@@ -1,0 +1,49 @@
+
+name: Setup Pun
+description: Install the pinned Pun runtime and restore its package and tool caches.
+
+inputs:
+  version:
+    description: Exact Pun release version
+    required: false
+    default: 'v0.4.5'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Pun
+      shell: bash
+      env:
+        PUN_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+
+        curl -fsSL https://punphp.com/install | sh -s -- "$PUN_VERSION"
+
+        if ! command -v pun >/dev/null 2>&1; then
+          echo "::error::Pun was not found after installation."
+          exit 1
+        fi
+
+        PUN_BIN="$(command -v pun)"
+        PUN_DIR="$(dirname "$PUN_BIN")"
+
+        echo "$PUN_DIR" >> "$GITHUB_PATH"
+
+        EXPECTED_VERSION="${PUN_VERSION#v}"
+        ACTUAL_VERSION="$(pun --version)"
+
+        if [[ "$ACTUAL_VERSION" != *"$EXPECTED_VERSION"* ]]; then
+          echo "::error::Expected Pun $EXPECTED_VERSION, got $ACTUAL_VERSION"
+          exit 1
+        fi
+
+        pun --version
+
+    - name: Restore Pun cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pun
+        key: unit3d-pun-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ hashFiles('composer.lock', 'pun.toml') }}
+        restore-keys: |
+          unit3d-pun-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-

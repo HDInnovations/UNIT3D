@@ -52,8 +52,8 @@ class TorrentRequestResource extends JsonResource
             'bounty'         => $this->whenAggregated('bounties', 'seedbonus', 'sum'),
             'status'         => $this->filled_by !== null ? ($this->approved_by !== null ? 'filled' : 'pending') : ($this->claim ? 'claimed' : 'unfilled'),
             'claimed'        => $this->claim !== null,
-            'claimed_by'     => $this->when($this->claim !== null, $this->claim?->anon ? 'anonymous' : ($this->claim?->user?->username ?? null)),
-            'filled_by'      => $this->when($this->filled_by !== null, $this->filled_anon ? 'anonymous' : ($this->filler?->username ?? null)),
+            'claimed_by'     => $this->when($this->claim !== null, $this->claim?->anon ? 'anonymous' : ($this->claim?->user->username ?? null)),
+            'filled_by'      => $this->when($this->filled_by !== null, $this->filled_anon ? 'anonymous' : ($this->filler->username ?? null)),
             'created'        => $this->created_at->toIso8601String(),
             'updated_at'     => $this->updated_at->toIso8601String(),
         ];

@@ -93,7 +93,7 @@ class AutoRewardUploadContestPrize extends Command
                     'upload_contest_id' => $activeUploadContest->id,
                     'user_id'           => $winner->user->id,
                     'place_number'      => $i + 1,
-                    /** @phpstan-ignore property.notFound (Uploads is not part of the torrents table.) */
+                    /** @pun-ignore analyse/undefined/property -- Uploads is not part of the torrents table. */
                     'uploads' => $winner->uploads,
                 ]);
 

@@ -133,7 +133,7 @@ class SimilarTorrentController extends Controller
                 ->withErrors('There exists no torrent with this tmdb.');
         }
 
-        /** @phpstan-ignore match.unhandled (The first line of this method ensures that at least one of these are true) */
+        /** @pun-ignore analyse/control-flow/unhandled-match -- The first line of this method ensures that at least one of these are true */
         match (true) {
             $category->movie_meta => new TMDBScraper()->movie($metaId),
             $category->tv_meta    => new TMDBScraper()->tv($metaId),

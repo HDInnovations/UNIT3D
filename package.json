@@ -3,7 +3,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check"
   },
   "dependencies": {
     "axios": "^1.21.1",
@@ -17,8 +19,6 @@
   },
   "devDependencies": {
     "laravel-vite-plugin": "^3.2.1",
-    "prettier": "3.8.1",
-    "prettier-plugin-blade": "2.0.0",
     "sass": "^1.108.2",
     "vite": "^8.3.8",
     "vite-plugin-static-copy": "^4.1.1"

@@ -121,7 +121,7 @@ class Trending extends Component
 
     /**
      * @var Collection<int|string, Collection<int, Torrent>>
-     * @phpstan-ignore generics.notSubtype (I can't figure out the correct return type to silence this error)
+     * @pun-ignore analyse/types/invalid-class-generics -- I can't figure out the correct return type to silence this error
      */
     final protected Collection $weekly {
         get {
@@ -170,7 +170,7 @@ class Trending extends Component
 
     /**
      * @var Collection<int|string, Collection<int, Torrent>>
-     * @phpstan-ignore generics.notSubtype (I can't figure out the correct return type to silence this error)
+     * @pun-ignore analyse/types/invalid-class-generics -- I can't figure out the correct return type to silence this error
      */
     final protected Collection $monthly {
         get {
@@ -216,7 +216,7 @@ class Trending extends Component
 
     /**
      * @var Collection<int|string, Collection<int, Torrent>>
-     * @phpstan-ignore generics.notSubtype (I can't figure out the correct return type to silence this error)
+     * @pun-ignore analyse/types/invalid-class-generics -- I can't figure out the correct return type to silence this error
      */
     final protected Collection $releaseYear {
         get {

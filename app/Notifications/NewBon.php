@@ -63,7 +63,7 @@ class NewBon extends Notification implements ShouldQueue
 
         // If the sender's group ID is found in the "Block all notifications from the selected groups" array,
         // the expression will return false.
-        return ! \in_array($this->gift->sender->group_id, $notifiable->notification?->json_bon_groups ?? [], true);
+        return ! \in_array($this->gift->sender->group_id, $notifiable->notification->json_bon_groups ?? [], true);
     }
 
     /**

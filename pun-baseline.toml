@@ -1,0 +1,1450 @@
+# Pun's analyse baseline: errors `pun analyse` doesn't report. Regenerate it with
+# `pun analyse --generate-baseline`.
+
+variant = "loose"
+
+[[issues]]
+file = "app/Bots/SystemBot.php"
+code = "analyse/types/argument"
+message = 'Parameter #2 $amount of method App\Bots\SystemBot::putGift() expects numeric-string, string|null given.'
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/AutoGroup.php"
+code = "analyse/types/invalid-comparison"
+message = 'Binary operation "-" between float|int|string and float|int|string results in an error.'
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/AutoGroup.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Models\User::$can_download (bool) does not accept int.'
+count = 2
+
+[[issues]]
+file = "app/Console/Commands/AutoGroup.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\User::$actual_uploaded.'
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/AutoGroup.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\User::$avg_seedtime.'
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/AutoGroup.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\User::$seedsize.'
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/AutoGroup.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\User::$uploads.'
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/GitUpdater.php"
+code = "analyse/classes/invalid-method-callable"
+message = "Cannot call method getPathname() on SplFileInfo|string."
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/GitUpdater.php"
+code = "analyse/classes/invalid-method-callable"
+message = "Cannot call method isDir() on SplFileInfo|string."
+count = 1
+
+[[issues]]
+file = "app/Console/Commands/GitUpdater.php"
+code = "analyse/types/argument"
+message = "Parameter #2 $callback of function array_filter expects (callable(string): bool)|null, 'strlen' given."
+count = 2
+
+[[issues]]
+file = "app/Console/Commands/GitUpdater.php"
+code = "analyse/types/property-assign"
+message = 'Property Illuminate\Console\Command::$output (Illuminate\Console\OutputStyle) does not accept Symfony\Component\Console\Output\ConsoleOutput.'
+count = 1
+
+[[issues]]
+file = "app/DTO/TorrentSearchFiltersDTO.php"
+code = "analyse/types/property-assign"
+message = 'Property App\DTO\TorrentSearchFiltersDTO::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Exceptions/TrackerException.php"
+code = "analyse/types/missing-constant-type"
+message = 'Method App\Exceptions\TrackerException::__construct() has parameter $replace with no value type specified in iterable type array.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-constant-type"
+message = 'Method App\Helpers\Bencode::get_meta() return type has no value type specified in iterable type array.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::bdecode() has parameter $pos with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::bdecode() has parameter $s with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::bdecode_file() has parameter $filename with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::bencode() has parameter $d with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::get_infohash() has parameter $t with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::get_meta() has parameter $t with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::get_name() has parameter $t with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::is_v2_or_hybrid() has parameter $t with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::parse_integer() has parameter $pos with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::parse_integer() has parameter $s with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::parse_string() has parameter $pos with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Helpers\Bencode::parse_string() has parameter $s with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-return-type"
+message = 'Method App\Helpers\Bencode::bdecode() has no return type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-return-type"
+message = 'Method App\Helpers\Bencode::bdecode_file() has no return type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-return-type"
+message = 'Method App\Helpers\Bencode::bencode() has no return type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-return-type"
+message = 'Method App\Helpers\Bencode::parse_integer() has no return type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/Bencode.php"
+code = "analyse/types/missing-return-type"
+message = 'Method App\Helpers\Bencode::parse_string() has no return type specified.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/CacheUser.php"
+code = "analyse/types/return"
+message = 'Method App\Helpers\CacheUser::user() should return App\Models\User|null but returns App\Models\User|Illuminate\Database\Eloquent\Collection<int, App\Models\User>|null.'
+count = 1
+
+[[issues]]
+file = "app/Helpers/HiddenCaptcha.php"
+code = "analyse/types/invalid-offset"
+message = "Possibly invalid array key type bool|float|int|string."
+count = 1
+
+[[issues]]
+file = "app/Helpers/TorrentTools.php"
+code = "analyse/types/return"
+message = 'Method App\Helpers\TorrentTools::getTorrentFiles() should return array<int, array{name: string, size: int}> but returns array<array{name: mixed, size?: mixed}>.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/BaseController.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Http\Controllers\API\BaseController::sendError() has parameter $code with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/BaseController.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Http\Controllers\API\BaseController::sendError() has parameter $error with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/BaseController.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Http\Controllers\API\BaseController::sendError() has parameter $errorMessages with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/BaseController.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Http\Controllers\API\BaseController::sendResponse() has parameter $message with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/BaseController.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Http\Controllers\API\BaseController::sendResponse() has parameter $result with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/BookmarkController.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::bookmarks().'
+count = 2
+
+[[issues]]
+file = "app/Http/Controllers/API/DislikeController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/LikeController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/TorrentController.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::load().'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/TorrentController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$passkey.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/API/TorrentController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$rsskey.'
+count = 3
+
+[[issues]]
+file = "app/Http/Controllers/API/UserController.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::loadCount().'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/AnnounceController.php"
+code = "analyse/classes/incompatible-property-override"
+message = 'Access to protected property App\Models\Peer::$visible.'
+count = 3
+
+[[issues]]
+file = "app/Http/Controllers/AnnounceController.php"
+code = "analyse/dead-code/impossible-type-check"
+message = "Call to function in_array() with arguments numeric-string, array{8080, 8081, 1214, 3389, 4662, 6346, 6347, 6699} and true will always evaluate to false."
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/AnnounceController.php"
+code = "lint/dead-code/no-unused-return-type"
+message = 'Method App\Http\Controllers\AnnounceController::index() never returns null so it can be removed from the return type.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/Auth/ConfirmableTwoFactorController.php"
+code = "analyse/types/argument"
+message = "Unable to resolve the template type TKey in call to function collect"
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/Auth/ConfirmableTwoFactorController.php"
+code = "analyse/types/argument"
+message = "Unable to resolve the template type TValue in call to function collect"
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/DonationController.php"
+code = "analyse/types/missing-return-type"
+message = 'Method App\Http\Controllers\DonationController::store() has no return type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/ForumController.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\User, App\Models\Forum>|Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Forum, App\Models\ForumCategory>::authorized().'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/ForumController.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\User, App\Models\Forum>|Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Forum, App\Models\ForumCategory>::withTrashed().'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/HomeController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group_id.'
+count = 2
+
+[[issues]]
+file = "app/Http/Controllers/PlaylistZipController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/PlaylistZipController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/PlaylistZipController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$passkey.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/PlaylistZipController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$username.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/RequestController.php"
+code = "analyse/types/argument"
+message = '''Parameter #1 $relations of method Illuminate\Database\Eloquent\Model::load() expects array<'game'|'movie'|'tv'|int, array<int|string, string>|(Closure(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\IgdbGame, App\Models\TorrentRequest>|Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\TmdbMovie, App\Models\TorrentRequest>|Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\TmdbTv, App\Models\TorrentRequest>): mixed)|string>|string, array{0: 'bounties.user.group', 1: 'category', 2: 'claim.user.group', game: array{'genres', 'companies', 'platforms'}, movie: array{0: 'genres', credits: Closure(mixed): mixed, 1: 'companies', 2: 'collections.movies'}, 3: 'resolution', 4: 'torrent', tv: array{0: 'genres', credits: Closure(mixed): mixed, 1: 'companies', 2: 'networks'}, ...} given.'''
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/Staff/DonationController.php"
+code = "analyse/types/invalid-comparison"
+message = 'Binary operation "+=" between string and int results in an error.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/Staff/ModerationController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 2
+
+[[issues]]
+file = "app/Http/Controllers/Staff/ModerationController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 6
+
+[[issues]]
+file = "app/Http/Controllers/Staff/ModerationController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$username.'
+count = 4
+
+[[issues]]
+file = "app/Http/Controllers/TopicController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\Post::$post_count.'
+count = 2
+
+[[issues]]
+file = "app/Http/Controllers/TorrentController.php"
+code = "analyse/types/argument"
+message = '''Parameter #1 $relations of method Illuminate\Database\Eloquent\Builder<App\Models\Torrent>::with() expects 'game'|'history'|'movie'|'tv'|array<'game'|'history'|'movie'|'tv'|int, array<int|string, string>|(Closure(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\IgdbGame, App\Models\Torrent>|Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\TmdbMovie, App\Models\Torrent>|Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\TmdbTv, App\Models\Torrent>|Illuminate\Database\Eloquent\Relations\HasMany<App\Models\History, App\Models\Torrent>): mixed)|string>, array{0: 'user.group', 1: 'comments', 2: 'category', 3: 'featured', game: array{'genres', 'companies', 'platforms'}, history: Closure(mixed): (Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\IgdbGame, App\Models\Torrent>|Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\TmdbMovie, App\Models\Torrent>|Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\TmdbTv, App\Models\Torrent>|Illuminate\Database\Eloquent\Relations\HasMany<App\Models\History, App\Models\Torrent>), 4: 'keywords', movie: array{0: 'genres', credits: Closure(mixed): mixed, 1: 'companies', 'collections.movies': Closure(mixed): mixed, recommendedMovies: Closure(mixed): mixed}, ...} given.'''
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/User/PostController.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::isNot().'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/User/PostController.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Controllers/User/TopicController.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $related of method Illuminate\Database\Eloquent\Builder<App\Models\TopicRead>::whereBelongsTo() expects Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>|Illuminate\Database\Eloquent\Model, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/AlsoDownloadedWorks.php"
+code = "analyse/types/return"
+message = 'Get hook for property App\Http\Livewire\AlsoDownloadedWorks::$alsoDownloadedWorks should return Illuminate\Database\Eloquent\Collection<int, App\Models\TmdbMovie> but returns Illuminate\Database\Eloquent\Collection<int, App\Models\IgdbGame>|Illuminate\Database\Eloquent\Collection<int, App\Models\TmdbMovie>|Illuminate\Database\Eloquent\Collection<int, App\Models\TmdbTv>.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/ApplicationSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/AttachmentUpload.php"
+code = "analyse/types/missing-property-type"
+message = 'Property App\Http\Livewire\AttachmentUpload::$attachment has no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/AttachmentUpload.php"
+code = "analyse/types/missing-property-type"
+message = 'Property App\Http\Livewire\AttachmentUpload::$storedImage has no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/AttachmentUpload.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\AttachmentUpload::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/AuditLogSearch.php"
+code = "analyse/types/argument"
+message = "Parameter #1 $objectOrClass of class ReflectionClass constructor expects class-string<T of object>|T of object, string given."
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/BbcodeInput.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\BbcodeInput::$contentBbcode (string) does not accept array|string.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/BlockIpAddress.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 2
+
+[[issues]]
+file = "app/Http/Livewire/BlockIpAddress.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/Comment.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\Comment::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/Comment.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 3
+
+[[issues]]
+file = "app/Http/Livewire/Comments.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\Comments::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/ConversationSearch.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $related of method Illuminate\Database\Eloquent\Builder<App\Models\Participant>::whereBelongsTo() expects Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>|Illuminate\Database\Eloquent\Model, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 3
+
+[[issues]]
+file = "app/Http/Livewire/ForumCategoryTopicSearch.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $related of method Illuminate\Database\Eloquent\Builder<App\Models\TopicRead>::whereBelongsTo() expects Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>|Illuminate\Database\Eloquent\Model, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 4
+
+[[issues]]
+file = "app/Http/Livewire/ForumTopicSearch.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $related of method Illuminate\Database\Eloquent\Builder<App\Models\TopicRead>::whereBelongsTo() expects Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>|Illuminate\Database\Eloquent\Model, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 4
+
+[[issues]]
+file = "app/Http/Livewire/ForumTopicSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group_id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/LaravelLogViewer.php"
+code = "analyse/types/argument"
+message = "Parameter #1 $array of function array_shift expects array, list<string>|false given."
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/LaravelLogViewer.php"
+code = "analyse/types/return"
+message = 'Get hook for property App\Http\Livewire\LaravelLogViewer::$entries should return Illuminate\Pagination\LengthAwarePaginator<string, Illuminate\Support\Collection<int, mixed>> but returns Illuminate\Pagination\LengthAwarePaginator<(int|string), Illuminate\Support\Collection<int, mixed>>.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/LaravelLogViewer.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\View\View::extends().'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/LaravelLogViewer.php"
+code = "analyse/undefined/offset"
+message = "Cannot access offset 0 on list<string>|false."
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/LaravelLogViewer.php"
+code = "analyse/undefined/offset"
+message = 'Offset int|string might not exist on Illuminate\Support\Collection<int, Symfony\Component\Finder\SplFileInfo>.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/LeakerSearch.php"
+code = "analyse/types/argument"
+message = '''Parameter #1 $relations of method Illuminate\Database\Eloquent\Builder<App\Models\History>::with() expects 'user'|array<'user'|int, array<int|string, string>|(Closure(Illuminate\Database\Eloquent\Relations\BelongsTo<App\Models\User, App\Models\History>): mixed)|string>, array{user: array{0: 'group', history: Closure(mixed): mixed, peers: Closure(mixed): mixed}} given.'''
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/MissingMediaSearch.php"
+code = "analyse/types/missing-constant-type"
+message = 'Property App\Http\Livewire\MissingMediaSearch::$categories type has no value type specified in iterable type array.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/NotificationSearch.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::notifications().'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/PlaylistSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/RandomMedia.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$settings.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/ReportSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 2
+
+[[issues]]
+file = "app/Http/Livewire/SimilarTorrent.php"
+code = "analyse/types/return"
+message = 'Get hook for property App\Http\Livewire\SimilarTorrent::$collectionMovies should return Illuminate\Database\Eloquent\Collection<int, App\Models\TmdbMovie&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}>|null but returns Illuminate\Database\Eloquent\Collection<int, App\Models\TmdbMovie>|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/SimilarTorrent.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 3
+
+[[issues]]
+file = "app/Http/Livewire/SimilarTorrent.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 4
+
+[[issues]]
+file = "app/Http/Livewire/SubscribedTopic.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $related of method Illuminate\Database\Eloquent\Builder<App\Models\TopicRead>::whereBelongsTo() expects Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>|Illuminate\Database\Eloquent\Model, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/SubtitleSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/ThankButton.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\ThankButton::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TicketSearch.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\TicketSearch::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TicketSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TmdbPersonCredit.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $value of static method App\Enums\Occupation::from() expects int, int|string given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TmdbPersonCredit.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TopTorrents.php"
+code = "analyse/types/property-assign"
+message = 'Property App\Http\Livewire\TopTorrents::$user (App\Models\User|null) does not accept Illuminate\Contracts\Auth\Authenticatable|null.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TopicSearch.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $related of method Illuminate\Database\Eloquent\Builder<App\Models\TopicRead>::whereBelongsTo() expects Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>|Illuminate\Database\Eloquent\Model, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 4
+
+[[issues]]
+file = "app/Http/Livewire/TorrentDownloadSearch.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\View\View::extends().'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TorrentRequestSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 2
+
+[[issues]]
+file = "app/Http/Livewire/TorrentRequestSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 5
+
+[[issues]]
+file = "app/Http/Livewire/TorrentSearch.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::load().'
+count = 2
+
+[[issues]]
+file = "app/Http/Livewire/TorrentSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\Torrent::$meta.'
+count = 2
+
+[[issues]]
+file = "app/Http/Livewire/TorrentSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 3
+
+[[issues]]
+file = "app/Http/Livewire/TorrentSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 5
+
+[[issues]]
+file = "app/Http/Livewire/TorrentSearch.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$settings.'
+count = 3
+
+[[issues]]
+file = "app/Http/Livewire/TorrentTrumpSearch.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\View\View::extends().'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/TwoFactorAuthForm.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$two_factor_confirmed_at.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/UserNotes.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 2
+
+[[issues]]
+file = "app/Http/Livewire/UserTorrents.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/UserWarnings.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $staff of class App\Notifications\WarningDeactivated constructor expects App\Models\User, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/UserWarnings.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $staff of class App\Notifications\WarningTorrentDeleted constructor expects App\Models\User, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/UserWarnings.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $staff of class App\Notifications\WarningsDeactivated constructor expects App\Models\User, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/UserWarnings.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $staff of class App\Notifications\WarningsDeleted constructor expects App\Models\User, Illuminate\Contracts\Auth\Authenticatable|null given.'
+count = 1
+
+[[issues]]
+file = "app/Http/Livewire/UserWarnings.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 8
+
+[[issues]]
+file = "app/Http/Livewire/UserWarnings.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 3
+
+[[issues]]
+file = "app/Http/Middleware/SetLanguage.php"
+code = "analyse/types/missing-param-type"
+message = 'Method App\Http\Middleware\SetLanguage::setSystemLocale() has parameter $request with no type specified.'
+count = 1
+
+[[issues]]
+file = "app/Http/Middleware/SetLanguage.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$settings.'
+count = 2
+
+[[issues]]
+file = "app/Http/Requests/API/StoreTorrentRequest.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::internals().'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/API/StoreTorrentRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/Staff/StoreDonationGatewayRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/Staff/UpdateAutomaticTorrentFreeleechRequest.php"
+code = "analyse/types/missing-constant-type"
+message = 'Method App\Http\Requests\Staff\UpdateAutomaticTorrentFreeleechRequest::rules() return type has no value type specified in iterable type array.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/Staff/UpdateDonationGatewayRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreConversationRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$username.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreGiftRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$seedbonus.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreGiftRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$username.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreTorrentRequest.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::internals().'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreTorrentRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreTorrentRequestBountyRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$seedbonus.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/StoreTorrentRequestRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$seedbonus.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/UpdateTorrentRequest.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::internals().'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/UpdateTorrentRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 2
+
+[[issues]]
+file = "app/Http/Requests/User/StorePostTipRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$seedbonus.'
+count = 1
+
+[[issues]]
+file = "app/Http/Requests/User/StoreTorrentTipRequest.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$seedbonus.'
+count = 1
+
+[[issues]]
+file = "app/Http/Resources/TorrentResource.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\IgdbGame|App\Models\TmdbMovie|App\Models\TmdbTv::$first_air_date.'
+count = 1
+
+[[issues]]
+file = "app/Http/Resources/TorrentResource.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\IgdbGame|App\Models\TmdbMovie|App\Models\TmdbTv::$poster.'
+count = 1
+
+[[issues]]
+file = "app/Http/Resources/TorrentResource.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property App\Models\IgdbGame|App\Models\TmdbMovie|App\Models\TmdbTv::$release_date.'
+count = 1
+
+[[issues]]
+file = "app/Http/Resources/TorrentResource.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$passkey.'
+count = 1
+
+[[issues]]
+file = "app/Http/Resources/TorrentResource.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$rsskey.'
+count = 2
+
+[[issues]]
+file = "app/Listeners/AchievementUnlocked.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Database\Eloquent\Model::$name.'
+count = 2
+
+[[issues]]
+file = "app/Models/Forum.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group_id.'
+count = 1
+
+[[issues]]
+file = "app/Models/Post.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Models/Post.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group_id.'
+count = 1
+
+[[issues]]
+file = "app/Models/Rss.php"
+code = "analyse/types/missing-constant-type"
+message = 'Class App\Models\Rss has PHPDoc tag @property for property $json_torrent with no value type specified in iterable type array.'
+count = 1
+
+[[issues]]
+file = "app/Models/Topic.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 1
+
+[[issues]]
+file = "app/Models/Topic.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group_id.'
+count = 1
+
+[[issues]]
+file = "app/Models/User.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$group.'
+count = 6
+
+[[issues]]
+file = "app/Models/User.php"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 2
+
+[[issues]]
+file = "app/Notifications/NewPost.php"
+code = "lint/complexity/no-redundant-nullsafe"
+message = 'Using nullsafe property access "?->(Expression)" on left side of ?? is unnecessary. Use -> instead.'
+count = 1
+
+[[issues]]
+file = "app/Providers/AppServiceProvider.php"
+code = "analyse/types/argument"
+message = 'Parameter #2 $minLimit of static method App\Helpers\HiddenCaptcha::check() expects int, float|int|string given.'
+count = 1
+
+[[issues]]
+file = "app/Providers/AppServiceProvider.php"
+code = "analyse/types/argument"
+message = 'Parameter #3 $maxLimit of static method App\Helpers\HiddenCaptcha::check() expects int, float|int|string given.'
+count = 1
+
+[[issues]]
+file = "app/Providers/AppServiceProvider.php"
+code = "analyse/undefined/offset"
+message = '''Cannot access offset 'validator' on Illuminate\Contracts\Foundation\Application.'''
+count = 1
+
+[[issues]]
+file = "app/Providers/FortifyServiceProvider.php"
+code = "analyse/dead-code/number-comparison-always-constant"
+message = "Strict comparison using === between true and true will always evaluate to true."
+count = 1
+
+[[issues]]
+file = "app/Services/Igdb/Client/Game.php"
+code = "analyse/types/argument"
+message = 'Parameter $when of method Illuminate\Http\Client\PendingRequest<false>::retry() expects (callable(Throwable, Illuminate\Http\Client\PendingRequest, string|null): bool)|null, Closure(Exception): bool given.'
+count = 1
+
+[[issues]]
+file = "app/Services/Igdb/Client/Game.php"
+code = "analyse/types/missing-constant-type"
+message = 'Property App\Services\Igdb\Client\Game::$data type has no value type specified in iterable type array.'
+count = 1
+
+[[issues]]
+file = "app/Services/Tmdb/Client/Movie.php"
+code = "analyse/types/argument"
+message = 'Parameter $when of method Illuminate\Http\Client\PendingRequest<false>::retry() expects (callable(Throwable, Illuminate\Http\Client\PendingRequest, string|null): bool)|null, Closure(Exception): bool given.'
+count = 1
+
+[[issues]]
+file = "app/Services/Tmdb/Client/Person.php"
+code = "analyse/types/argument"
+message = 'Parameter $when of method Illuminate\Http\Client\PendingRequest<false>::retry() expects (callable(Throwable, Illuminate\Http\Client\PendingRequest, string|null): bool)|null, Closure(Exception): bool given.'
+count = 1
+
+[[issues]]
+file = "app/Services/Tmdb/Client/TV.php"
+code = "analyse/types/argument"
+message = 'Parameter $when of method Illuminate\Http\Client\PendingRequest<false>::retry() expects (callable(Throwable, Illuminate\Http\Client\PendingRequest, string|null): bool)|null, Closure(Exception): bool given.'
+count = 1
+
+[[issues]]
+file = "app/Services/Unit3dAnnounce.php"
+code = "analyse/dead-code/number-comparison-always-constant"
+message = 'Comparison operation ">" between 1|2|3 and 0 is always true.'
+count = 2
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Application)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/ApplicationImageProof)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/ApplicationUrlProof)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Article)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/AutomaticTorrentFreeleech)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Bookmark)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Bot)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Category)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/ChatStatus)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Chatroom)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Comment)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Distributor)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/FeaturedTorrent)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Forum)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/ForumCategory)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/ForumPermission)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/FreeleechToken)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Giveaway)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Group)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Internal)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/InternalUser)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Invite)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Like)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/MediaLanguage)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Note)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Notification)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Occupation)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Option)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Page)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/PersonalFreeleech)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Playlist)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/PlaylistCategory)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/PlaylistSuggestion)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/PlaylistTorrent)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Poll)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Post)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Region)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Report)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Resolution)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Resurrection)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Rss)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Seedbox)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Subscription)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Subtitle)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Ticket)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TicketAttachment)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TicketCategory)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TicketPriority)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Topic)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Torrent)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TorrentRequest)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TorrentRequestBounty)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TorrentRequestClaim)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TorrentReseed)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/TorrentTrump)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Type)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/UploadContest)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Voter)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Warning)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Watchlist)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/WhitelistedImageUrl)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Wiki)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/WikiCategory)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/Traits/Auditable.php (in context of class App/Models/Wish)"
+code = "analyse/undefined/property"
+message = 'Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$id.'
+count = 1
+
+[[issues]]
+file = "app/View/Composers/TopNavComposer.php"
+code = "analyse/undefined/method"
+message = 'Call to an undefined method Illuminate\Contracts\Auth\Authenticatable::load().'
+count = 1
+
+[[issues]]
+file = "config/cache.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $title of static method Illuminate\Support\Str::slug() expects string, bool|string given.'
+count = 1
+
+[[issues]]
+file = "config/session.php"
+code = "analyse/types/argument"
+message = 'Parameter #1 $title of static method Illuminate\Support\Str::slug() expects string, bool|string given.'
+count = 1
+
+[[issues]]
+file = "database/migrations/2022_12_30_090331_update_user_notifications_table.php"
+code = "analyse/types/foreach-non-iterable"
+message = "Argument of an invalid type object supplied for foreach, only iterables are supported."
+count = 1
+
+[[issues]]
+file = "database/migrations/2022_12_30_090331_update_user_notifications_table.php"
+code = "analyse/undefined/property"
+message = "Access to an undefined property object::$default_groups."
+count = 1
+
+[[issues]]
+file = "database/migrations/2022_12_30_090351_update_user_privacy_table.php"
+code = "analyse/types/foreach-non-iterable"
+message = "Argument of an invalid type object supplied for foreach, only iterables are supported."
+count = 1
+
+[[issues]]
+file = "database/migrations/2022_12_30_090351_update_user_privacy_table.php"
+code = "analyse/undefined/property"
+message = "Access to an undefined property object::$default_groups."
+count = 1
+
+[[issues]]
+file = "routes/web.php"
+code = "analyse/undefined/static-method"
+message = 'Call to an undefined static method Illuminate\Support\Facades\Route::livewire().'
+count = 3

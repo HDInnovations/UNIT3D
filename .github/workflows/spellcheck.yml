@@ -1,59 +1,32 @@
-name: Check Spelling (CSpell)
-on: [ push, pull_request ]
+name: Spellcheck (CSpell)
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-    spellcheck:
-        strategy:
-            matrix:
-                operating-system:
-                    - ubuntu-24.04
-        name: ${{ matrix.operating-system }}
-        runs-on: ${{ matrix.operating-system }}
-        steps:
-            # 1. Checkout
-            -   name: Checkout
-                uses: actions/checkout@v6
-                with:
-                    fetch-depth: 0
-
-            # 2. Bun Dependencies
-            -   name: Setup Bun
-                uses: oven-sh/setup-bun@v2
-                with:
-                    bun-version: latest
-
-            -   name: Restore Bun cache
-                uses: actions/cache/restore@v4
-                with:
-                    path: ~/.bun/install/cache
-                    key: unit3d-${{ matrix.operating-system }}-bun-${{ hashFiles('**/bun.lockb') }}
-                    restore-keys: |
-                        unit3d-${{ matrix.operating-system }}-bun-
-
-            -   name: Install Bun dependencies
-                run: bun ci
-
-            -   name: Save Bun cache
-                uses: actions/cache/save@v4
-                if: always()
-                with:
-                    path: ~/.bun/install/cache
-                    key: unit3d-${{ matrix.operating-system }}-bun-${{ hashFiles('**/bun.lockb') }}
-
-            # 3. Run Spell Check
-            -   name: Restore CSpell cache
-                uses: actions/cache/restore@v4
-                with:
-                    path: .cspell.cache
-                    key: unit3d-${{ matrix.operating-system }}-cspell-${{ github.run_id }}
-                    restore-keys: |
-                        unit3d-${{ matrix.operating-system }}-cspell-
-
-            -   name: Run CSpell
-                run: bunx --bun cspell --no-progress --cache --cache-location .cspell.cache/spell-results "**"
-
-            -   name: Save CSpell cache
-                uses: actions/cache/save@v4
-                if: always()
-                with:
-                    path: .cspell.cache
-                    key: unit3d-${{ matrix.operating-system }}-cspell-${{ github.run_id }}
+  spellcheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-bun
+      - name: Install locked frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Restore CSpell cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cspell.cache
+          key: unit3d-cspell-${{ github.run_id }}
+          restore-keys: unit3d-cspell-
+      - name: Check spelling
+        run: bunx --bun cspell --no-progress --cache --cache-location .cspell.cache/spell-results "**"
+      - name: Save CSpell cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cspell.cache
+          key: unit3d-cspell-${{ github.run_id }}
