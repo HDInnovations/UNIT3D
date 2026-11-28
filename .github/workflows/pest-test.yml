@@ -40,6 +40,11 @@ jobs:
       - uses: ./.github/actions/setup-php
       - uses: ./.github/actions/setup-pun
       - uses: ./.github/actions/setup-laravel
+      - uses: ./.github/actions/setup-bun
+      - name: Install locked frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Build frontend assets
+        run: bun run build
       - name: Restore Pest cache
         uses: actions/cache/restore@v4
         with:
