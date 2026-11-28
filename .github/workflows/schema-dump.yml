@@ -1,90 +1,77 @@
-name: MySQL Schema Dump (Laravel)
-on: [ push, pull_request ]
+name: MySQL Schema Dump
+on:
+  push:
+  pull_request:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-    schema-dump:
-        strategy:
-            matrix:
-                operating-system:
-                    - ubuntu-24.04
-                php-version:
-                    - '8.5'
-        name: php ${{ matrix.php-version }} on ${{ matrix.operating-system }}
-        runs-on: ${{ matrix.operating-system }}
-        services:
-            mysql:
-                image: mysql:8.0
-                env:
-                    MYSQL_ALLOW_EMPTY_PASSWORD: yes
-                    MYSQL_DATABASE: unit3d
-                ports:
-                    - 3306:3306
-                options: >-
-                    --health-cmd="mysqladmin ping"
-                    --health-interval=2s
-                    --health-timeout=3s
-                    --health-retries=15
-                    --health-start-period=0s
-            redis:
-                image: redis:7.2.1
-                ports:
-                    - 6379:6379
-                options: >-
-                    --health-cmd "redis-cli ping"
-                    --health-interval 10s
-                    --health-timeout 5s
-                    --health-retries 5
-        steps:
-            # 1. Checkout
-            -   name: Checkout
-                uses: actions/checkout@v6
-                with:
-                    fetch-depth: 0
-
-            # 2. Setup
-            -   uses: ./.github/actions/setup
-                with:
-                    php-version: ${{ matrix.php-version }}
-                    operating-system: ${{ matrix.operating-system }}
-
-            # 3. Generate Schema Dump
-            -   name: Run Migrations
-                run: php artisan migrate --force --schema-path=database/schema/mysql-schema-new.sql
-                env:
-                    DB_CONNECTION: mysql
-                    DB_HOST: 127.0.0.1
-                    DB_PORT: ${{ job.services.mysql.ports['3306'] }}
-                    DB_DATABASE: unit3d
-                    DB_USERNAME: root
-                    DB_PASSWORD: null
-            -   name: Run Schema Dump
-                run: php artisan schema:dump --path=database/schema/mysql-schema-new.sql
-                env:
-                    DB_CONNECTION: mysql
-                    DB_HOST: 127.0.0.1
-                    DB_PORT: ${{ job.services.mysql.ports['3306'] }}
-                    DB_DATABASE: unit3d
-                    DB_USERNAME: root
-                    DB_PASSWORD: null
-            -   name: Check if schema has changed
-                id: diff
-                run: |
-                    if [ -f database/schema/mysql-schema.sql ] && diff -q database/schema/mysql-schema.sql database/schema/mysql-schema-new.sql > /dev/null; then
-                      echo "No changes detected in schema"
-                      echo "has_changes=false" >> $GITHUB_OUTPUT
-                    else
-                      echo "Changes detected in schema"
-                      echo "has_changes=true" >> $GITHUB_OUTPUT
-                    fi
-            -   name: Update Schema
-                if: steps.diff.outputs.has_changes == 'true'
-                run: |
-                  cp database/schema/mysql-schema-new.sql database/schema/mysql-schema.sql
-                  rm database/schema/mysql-schema-new.sql
-            -   name: Commit Schema Changes
-                if: steps.diff.outputs.has_changes == 'true'
-                uses: stefanzweifel/git-auto-commit-action@v7
-                with:
-                    commit_message: "automation: update schema dump"
-                    commit_user_name: unit3d-bot
-                    commit_user_email: unit3d_gh_bot@protonmail.com
-                    commit_author: unit3d-bot <unit3d_gh_bot@protonmail.com>
+  schema:
+    name: Verify MySQL schema dump
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: unit3d
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=2s
+          --health-timeout=3s
+          --health-retries=15
+          --health-start-period=0s
+      redis:
+        image: redis:7.2.1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-php
+      - uses: ./.github/actions/setup-pun
+      - uses: ./.github/actions/setup-laravel
+      - name: Run migrations and generate schema dump
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
+          DB_DATABASE: unit3d
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+        run: |
+          php artisan migrate --force --schema-path=database/schema/mysql-schema-new.sql
+          php artisan schema:dump --path=database/schema/mysql-schema-new.sql
+      - name: Compare generated schema
+        id: diff
+        run: |
+          if [[ -f database/schema/mysql-schema.sql ]] && diff -q database/schema/mysql-schema.sql database/schema/mysql-schema-new.sql >/dev/null; then
+            echo 'has_changes=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'has_changes=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Apply generated schema
+        if: steps.diff.outputs.has_changes == 'true'
+        run: mv database/schema/mysql-schema-new.sql database/schema/mysql-schema.sql
+      - name: Commit schema on master pushes only
+        if: steps.diff.outputs.has_changes == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: 'automation: update schema dump'
+          commit_user_name: unit3d-bot
+          commit_user_email: unit3d_gh_bot@protonmail.com
+          commit_author: unit3d-bot <unit3d_gh_bot@protonmail.com>
+      - name: Fail when schema differs on pull requests
+        if: steps.diff.outputs.has_changes == 'true' && github.event_name == 'pull_request'
+        run: |
+          echo '::error::The committed MySQL schema dump is out of date. Regenerate database/schema/mysql-schema.sql and commit it.'
+          exit 1

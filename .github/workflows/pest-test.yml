@@ -1,0 +1,69 @@
+name: Pest Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: PHP 8.5 on Ubuntu 24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: unit3d
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=2s
+          --health-timeout=3s
+          --health-retries=15
+          --health-start-period=0s
+      redis:
+        image: redis:7.2.1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-php
+      - uses: ./.github/actions/setup-pun
+      - uses: ./.github/actions/setup-laravel
+      - uses: ./.github/actions/setup-bun
+      - name: Install locked frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Build frontend assets
+        run: bun run build
+      - name: Restore Pest cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .phpunit.cache
+          key: unit3d-php8.5-pest-${{ github.run_id }}
+          restore-keys: unit3d-php8.5-pest-
+      - name: Run Pest
+        run: COLUMNS=200 ./vendor/bin/pest --compact --parallel --processes=4
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
+          DB_USERNAME: root
+          DB_DATABASE: unit3d
+          DB_PASSWORD: ''
+          CACHE_STORE: array
+      - name: Save Pest cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .phpunit.cache
+          key: unit3d-php8.5-pest-${{ github.run_id }}

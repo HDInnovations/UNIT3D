@@ -1,0 +1,5 @@
+# Pun's lint baseline: problems `pun lint` doesn't report. Regenerate it with
+# `pun lint --generate-baseline`.
+
+variant = "loose"
+issues = []

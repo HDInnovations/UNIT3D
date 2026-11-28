@@ -1,0 +1,44 @@
+
+name: Setup Bun
+description: Install the pinned Bun runtime and restore its package cache.
+
+inputs:
+  version:
+    description: Exact Bun release tag
+    required: false
+    default: 'bun-v1.4.5'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Bun
+      shell: bash
+      env:
+        BUN_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+
+        curl -fsSL https://bun.com/install | bash -s -- "$BUN_VERSION"
+
+        echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+        export BUN_INSTALL="$HOME/.bun"
+        export PATH="$BUN_INSTALL/bin:$PATH"
+
+        EXPECTED_VERSION="${BUN_VERSION#bun-v}"
+        ACTUAL_VERSION="$(bun --version)"
+
+        if [[ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]]; then
+          echo "::error::Expected Bun $EXPECTED_VERSION, got $ACTUAL_VERSION"
+          exit 1
+        fi
+
+        bun --version
+
+    - name: Restore Bun package cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: unit3d-bun-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          unit3d-bun-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-
+

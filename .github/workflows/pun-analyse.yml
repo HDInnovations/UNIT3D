@@ -1,0 +1,34 @@
+name: Pun Analyse
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyse:
+    name: PHP static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: ./.github/actions/setup-php
+
+      - name: Setup Pun
+        uses: ./.github/actions/setup-pun
+
+      - name: Install PHP dependencies and prepare Laravel
+        uses: ./.github/actions/setup-laravel
+
+      - name: Run analysis
+        run: pun analyse

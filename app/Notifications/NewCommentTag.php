@@ -87,7 +87,7 @@ class NewCommentTag extends Notification implements ShouldQueue
         }
 
         // If the sender's group ID is in the user's blocked groups list, don't send
-        return !\in_array($this->comment->user->group_id, $notifiable->notification?->json_mention_groups ?? [], true);
+        return !\in_array($this->comment->user->group_id, $notifiable->notification->json_mention_groups ?? [], true);
     }
 
     /**

@@ -71,7 +71,7 @@ class ResurrectionController extends Controller
         Resurrection::query()->create([
             'user_id'    => $user->id,
             'torrent_id' => $torrent->id,
-            'seedtime'   => config('graveyard.time') + ($history?->seedtime ?? 0),
+            'seedtime'   => config('graveyard.time') + ($history->seedtime ?? 0),
         ]);
 
         return to_route('torrents.show', ['id' => $torrent->id])

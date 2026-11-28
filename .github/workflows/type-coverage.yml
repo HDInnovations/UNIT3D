@@ -1,92 +1,67 @@
 name: Type Coverage (Pest)
-on: [ push, pull_request ]
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-    type-coverage:
-        strategy:
-            matrix:
-                operating-system:
-                    - ubuntu-24.04
-                php-version:
-                    - '8.5'
-        name: php ${{ matrix.php-version }} on ${{ matrix.operating-system }}
-        runs-on: ${{ matrix.operating-system }}
-        steps:
-            # 1. Checkout
-            -   name: Checkout
-                uses: actions/checkout@v6
-                with:
-                    fetch-depth: 0
-
-            # 2. Setup
-            -   uses: ./.github/actions/setup
-                with:
-                    php-version: ${{ matrix.php-version }}
-                    operating-system: ${{ matrix.operating-system }}
-
-            # 3. Type Coverage Analysis
-            -   name: Restore baseline coverage cache
-                uses: actions/cache/restore@v4
-                id: cache-baseline
-                with:
-                    path: baseline-type-coverage.txt
-                    key: type-coverage-baseline-master
-
-            -   name: Run Type Coverage
-                run: |
-                    ./vendor/bin/pest --type-coverage --min=0 > type-coverage.txt
-                    cat type-coverage.txt
-
-            -   name: Extract Coverage Percentage
-                id: coverage
-                run: |
-                    COVERAGE=$(grep -oP 'Total: \K[0-9.]+' type-coverage.txt || echo "0")
-                    echo "percentage=$COVERAGE" >> $GITHUB_OUTPUT
-                    echo "Type Coverage: $COVERAGE%"
-
-            -   name: Compare Coverage Against Baseline
-                if: github.event_name == 'pull_request'
-                run: |
-                    CURRENT_COVERAGE=${{ steps.coverage.outputs.percentage }}
-
-                    if [ -f baseline-type-coverage.txt ]; then
-                        BASELINE_COVERAGE=$(cat baseline-type-coverage.txt)
-                        echo "📊 Current Coverage: $CURRENT_COVERAGE%"
-                        echo "📈 Baseline Coverage: $BASELINE_COVERAGE%"
-
-                        # Use bc for floating point comparison
-                        if (( $(echo "$CURRENT_COVERAGE < $BASELINE_COVERAGE" | bc -l) )); then
-                            DIFF=$(echo "$BASELINE_COVERAGE - $CURRENT_COVERAGE" | bc -l)
-                            echo "❌ Type coverage decreased by $DIFF%"
-                            echo "::error::Type coverage dropped from $BASELINE_COVERAGE% to $CURRENT_COVERAGE%. Please add type declarations."
-                            exit 1
-                        else
-                            DIFF=$(echo "$CURRENT_COVERAGE - $BASELINE_COVERAGE" | bc -l)
-                            echo "✅ Type coverage maintained or improved (+$DIFF%)"
-                        fi
-                    else
-                        echo "⚠️  No baseline coverage found. Skipping comparison."
-                        echo "::warning::No baseline type coverage found. Baseline will be established when merged to master."
-                    fi
-
-            -   name: Save Baseline Coverage to File
-                if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
-                run: |
-                    echo "${{ steps.coverage.outputs.percentage }}" > baseline-type-coverage.txt
-
-            -   name: Save Baseline Coverage Cache
-                if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
-                uses: actions/cache/save@v4
-                with:
-                    path: baseline-type-coverage.txt
-                    key: type-coverage-baseline-master
-
-            -   name: Create Coverage Badge
-                if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
-                uses: schneegans/dynamic-badges-action@v1.7.0
-                with:
-                    auth: ${{ secrets.GIST_SECRET }}
-                    gistID: ${{ secrets.GIST_ID }}
-                    filename: unit3d-type-coverage.json
-                    label: Type Coverage (Pest)
-                    message: ${{ steps.coverage.outputs.percentage }}%
-                    color: ${{ steps.coverage.outputs.percentage >= 90 && '#2aad47ff' || steps.coverage.outputs.percentage >= 80 && '#2aad47ff' || steps.coverage.outputs.percentage >= 70 && '#cba219ff' || steps.coverage.outputs.percentage >= 60 && '#cba219ff' || steps.coverage.outputs.percentage >= 50 && '#d8634cff' || '#d8634cff' }}
+  type-coverage:
+    name: Pest type coverage (PHP 8.5)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-php
+      - uses: ./.github/actions/setup-pun
+      - uses: ./.github/actions/setup-laravel
+      - name: Restore coverage baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: baseline-type-coverage.txt
+          key: type-coverage-baseline-master-${{ github.run_id }}
+          restore-keys: |
+            type-coverage-baseline-master-
+      - name: Run type coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./vendor/bin/pest --type-coverage --min=0 | tee type-coverage.txt
+          coverage="$(grep -oP 'Total: \K[0-9.]+' type-coverage.txt | tail -n 1 || true)"
+          test -n "$coverage" || { echo 'Could not parse Pest type coverage output.'; exit 1; }
+          echo "percentage=$coverage" >> "$GITHUB_OUTPUT"
+        id: coverage
+      - name: Compare against baseline
+        if: github.event_name == 'pull_request'
+        env:
+          CURRENT: ${{ steps.coverage.outputs.percentage }}
+        run: |
+          if [[ -f baseline-type-coverage.txt ]]; then
+            baseline="$(cat baseline-type-coverage.txt)"
+            awk -v current="$CURRENT" -v baseline="$baseline" 'BEGIN { printf "Current: %s%% | Baseline: %s%%\n", current, baseline; if (current + 0 < baseline + 0) exit 1 }' || { echo '::error::Type coverage decreased below the master baseline.'; exit 1; }
+          else
+            echo '::warning::No master type-coverage baseline exists yet; comparison skipped.'
+          fi
+      - name: Update baseline file
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
+        env:
+          COVERAGE: ${{ steps.coverage.outputs.percentage }}
+        run: printf '%s\n' "$COVERAGE" > baseline-type-coverage.txt
+      - name: Save baseline cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
+        uses: actions/cache/save@v4
+        with:
+          path: baseline-type-coverage.txt
+          key: type-coverage-baseline-master-${{ github.run_id }}
+      - name: Publish coverage badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'HDInnovations/UNIT3D'
+        uses: schneegans/dynamic-badges-action@v1.7.0
+        with:
+          auth: ${{ secrets.GIST_SECRET }}
+          gistID: ${{ secrets.GIST_ID }}
+          filename: unit3d-type-coverage.json
+          label: Type Coverage (Pest)
+          message: ${{ steps.coverage.outputs.percentage }}%
+          color: ${{ steps.coverage.outputs.percentage >= 80 && '#2aad47ff' || steps.coverage.outputs.percentage >= 70 && '#cba219ff' || steps.coverage.outputs.percentage >= 60 && '#cba219ff' || '#d8634cff' }}

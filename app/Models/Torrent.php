@@ -937,8 +937,8 @@ final class Torrent extends Model
             'region_id'          => $torrent->region_id,
             'personal_release'   => (bool) $torrent->personal_release,
             'info_hash'          => bin2hex($torrent->info_hash),
-            'rating'             => (float) $torrent->rating, /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
-            'trumpable'          => (bool) $torrent->trumpable, /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+            'rating'             => (float) $torrent->rating, /** @pun-ignore analyse/undefined/property -- This property is selected in the query but doesn't exist on the model */
+            'trumpable'          => (bool) $torrent->trumpable, /** @pun-ignore analyse/undefined/property -- This property is selected in the query but doesn't exist on the model */
             'user'               => json_decode($torrent->json_user ?? 'null'),
             'type'               => json_decode($torrent->json_type ?? 'null'),
             'category'           => json_decode($torrent->json_category ?? 'null'),

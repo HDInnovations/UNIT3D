@@ -1,0 +1,19 @@
+name: Setup PHP
+description: Configure the PHP runtime and required extensions.
+
+inputs:
+  php-version:
+    description: PHP version
+    required: false
+    default: '8.5'
+
+runs:
+  using: composite
+  steps:
+    - name: Configure PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ inputs.php-version }}
+        extensions: curl, dom, gd, libxml, mbstring, zip, mysql, xml, intl, bcmath, redis, opcache
+        ini-values: error_reporting=E_ALL
+        coverage: pcov

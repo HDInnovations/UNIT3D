@@ -77,7 +77,7 @@ class NewComment extends Notification
 
                 // If the sender's group ID is found in the "Block all notifications from the selected groups" array,
                 // the expression will return false.
-                return ! \in_array($this->comment->user->group_id, $notifiable->notification?->json_torrent_groups ?? [], true);
+                return ! \in_array($this->comment->user->group_id, $notifiable->notification->json_torrent_groups ?? [], true);
             case TorrentRequest::class:
                 if ($notifiable->notification?->show_request_comment === 0) {
                     return false;
@@ -85,7 +85,7 @@ class NewComment extends Notification
 
                 // If the sender's group ID is found in the "Block all notifications from the selected groups" array,
                 // the expression will return false.
-                return ! \in_array($this->comment->user->group_id, $notifiable->notification?->json_request_groups ?? [], true);
+                return ! \in_array($this->comment->user->group_id, $notifiable->notification->json_request_groups ?? [], true);
             case Ticket::class:
                 return $notifiable->id !== $this->comment->user_id;
             case Playlist::class:

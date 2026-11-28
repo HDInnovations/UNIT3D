@@ -86,7 +86,7 @@ class IRCAnnounceBotExternal
             'freeleech'              => $torrent->free > 0,
             'freeleech_percent'      => $torrent->free,
             'double_up'              => $torrent->doubleup,
-            'resolution'             => $torrent->resolution?->name ?? '',
+            'resolution'             => $torrent->resolution->name ?? '',
             'type'                   => $torrent->type->name,
             'release_year'           => $meta === null ? null : match ($meta::class) {
                 TmdbTv::class    => $meta->first_air_date?->format('Y'),

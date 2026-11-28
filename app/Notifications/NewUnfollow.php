@@ -57,7 +57,7 @@ class NewUnfollow extends Notification implements ShouldQueue
 
         // If the sender's group ID is found in the "Block all notifications from the selected groups" array,
         // the expression will return false.
-        return ! \in_array($this->unfollower->group_id, $notifiable->notification?->json_account_groups ?? [], true);
+        return ! \in_array($this->unfollower->group_id, $notifiable->notification->json_account_groups ?? [], true);
     }
 
     /**

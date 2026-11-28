@@ -252,10 +252,6 @@ class ChatController extends Controller
 
         event(new Chatter('conversations', $user->id, ChatConversationResource::collection($senderEchoes)));
 
-        /**
-         * @see https://github.com/laravel/framework/blob/48246da2320c95a17bfae922d36264105a917906/src/Illuminate/Http/Response.php#L56
-         * @phpstan-ignore-next-line Laravel automatically converts models to json
-         */
         return response($user);
     }
 
@@ -269,10 +265,6 @@ class ChatController extends Controller
 
         event(new Chatter('conversations', $user->id, ChatConversationResource::collection($senderEchoes)));
 
-        /**
-         * @see https://github.com/laravel/framework/blob/48246da2320c95a17bfae922d36264105a917906/src/Illuminate/Http/Response.php#L56
-         * @phpstan-ignore-next-line Laravel automatically converts models to json
-         */
         return response($user);
     }
 

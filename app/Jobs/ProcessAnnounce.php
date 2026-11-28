@@ -79,8 +79,8 @@ class ProcessAnnounce implements ShouldQueue
         $isNewPeer = $peer === null;
 
         // Calculate the change in upload/download compared to the last announce
-        $uploadedDelta = max($this->queries->uploaded - ($peer?->uploaded ?? 0), 0);
-        $downloadedDelta = max($this->queries->downloaded - ($peer?->downloaded ?? 0), 0);
+        $uploadedDelta = max($this->queries->uploaded - ($peer->uploaded ?? 0), 0);
+        $downloadedDelta = max($this->queries->downloaded - ($peer->downloaded ?? 0), 0);
 
         // If no peer record found then set deltas to 0 and change to `started` event
         if ($isNewPeer) {

@@ -1,0 +1,43 @@
+
+# UNIT3D — Bun configuration
+
+[fmt]
+printWidth = 80
+tabWidth = 4
+semi = true
+singleQuote = true
+trailingComma = "all"
+
+# Exclude non-frontend and generated files
+ignorePatterns = [
+    ".github/**",
+    "book/**",
+    "vendor/**",
+    "node_modules/**",
+    "public/**",
+    "storage/**",
+    "bootstrap/cache/**",
+    "resources/js/vendor/**",
+    "resources/sass/vendor/**",
+    "resources/views/**",
+    "**/*.md",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.json",
+    "**/*.toml",
+    "**/*.html",
+    "**/*.hbs",
+    "**/*.php",
+    "vite.config.js"
+]
+
+# JavaScript
+[[fmt.overrides]]
+files = ["resources/js/**/*.js"]
+options = { printWidth = 100 }
+
+# SCSS
+[[fmt.overrides]]
+files = ["resources/sass/**/*.scss"]
+options = { printWidth = 80 }
+
