@@ -20,15 +20,16 @@ runs:
 
         curl -fsSL https://punphp.com/install | sh -s -- "$PUN_VERSION"
 
-        if ! command -v pun >/dev/null 2>&1; then
-          echo "::error::Pun was not found after installation."
+        PUN_BIN_DIR="$HOME/.pun/bin"
+        PUN_BIN="$PUN_BIN_DIR/pun"
+
+        if [[ ! -x "$PUN_BIN" ]]; then
+          echo "::error::Pun was not installed at $PUN_BIN"
           exit 1
         fi
 
-        PUN_BIN="$(command -v pun)"
-        PUN_DIR="$(dirname "$PUN_BIN")"
-
-        echo "$PUN_DIR" >> "$GITHUB_PATH"
+        echo "$PUN_BIN_DIR" >> "$GITHUB_PATH"
+        export PATH="$PUN_BIN_DIR:$PATH"
 
         EXPECTED_VERSION="${PUN_VERSION#v}"
         ACTUAL_VERSION="$(pun --version)"
