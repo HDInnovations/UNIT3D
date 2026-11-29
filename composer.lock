@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "829aaa78c9fc0727b5769c6854fdc3a4",
+    "content-hash": "7cf48912c806f2fe5c9add89ea5c0d58",
     "packages": [
         {
             "name": "assada/laravel-achievements",
@@ -9858,16 +9858,16 @@
         },
         {
             "name": "calebdw/phpstan-laravel",
-            "version": "v1.12.1",
+            "version": "v1.12.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/calebdw/phpstan-laravel.git",
-                "reference": "25a2f4753d26a8f585d65cfea64248fe9fd724c5"
+                "reference": "c6d8e6fd7ad911dc6ff01352dc9073941028130f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/calebdw/phpstan-laravel/zipball/25a2f4753d26a8f585d65cfea64248fe9fd724c5",
-                "reference": "25a2f4753d26a8f585d65cfea64248fe9fd724c5",
+                "url": "https://api.github.com/repos/calebdw/phpstan-laravel/zipball/c6d8e6fd7ad911dc6ff01352dc9073941028130f",
+                "reference": "c6d8e6fd7ad911dc6ff01352dc9073941028130f",
                 "shasum": ""
             },
             "require": {
@@ -9949,7 +9949,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-17T04:42:51+00:00"
+            "time": "2026-11-29T01:38:22+00:00",
+            "published-time": "2026-11-29T01:43:34+00:00"
         },
         {
             "name": "composer/pcre",
@@ -10497,47 +10498,6 @@
                 "source": "https://github.com/hamcrest/hamcrest-php/tree/v3.0.0"
             },
             "time": "2026-03-17T11:56:53+00:00"
-        },
-        {
-            "name": "iamcal/sql-parser",
-            "version": "v0.7",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/iamcal/SQLParser.git",
-                "reference": "610392f38de49a44dab08dc1659960a29874c4b8"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/iamcal/SQLParser/zipball/610392f38de49a44dab08dc1659960a29874c4b8",
-                "reference": "610392f38de49a44dab08dc1659960a29874c4b8",
-                "shasum": ""
-            },
-            "require-dev": {
-                "php-coveralls/php-coveralls": "^1.0",
-                "phpunit/phpunit": "^5|^6|^7|^8|^9"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "iamcal\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Cal Henderson",
-                    "email": "cal@iamcal.com"
-                }
-            ],
-            "description": "MySQL schema parser",
-            "support": {
-                "issues": "https://github.com/iamcal/SQLParser/issues",
-                "source": "https://github.com/iamcal/SQLParser/tree/v0.7"
-            },
-            "time": "2026-01-28T22:20:33+00:00"
         },
         {
             "name": "jasonmccreary/laravel-test-assertions",
@@ -12046,7 +12006,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-11-19T10:31:11+00:00",
+            "published-time": "2026-11-19T10:31:27+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
