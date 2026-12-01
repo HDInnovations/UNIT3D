@@ -35,7 +35,7 @@ class UpdateUserRequest extends Data
         #[Max(255)]
         public ?string $title,
         #[Max(16 * 1024 * 1024)]
-        public string $about,
+        public ?string $about,
         #[Exists(Group::class, 'id')]
         public int $groupId,
         public string $seedbonus,
