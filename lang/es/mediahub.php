@@ -29,7 +29,7 @@ return [
     'plot' => 'Trama:',
     'release-date' => 'Fecha de lanzamiento:',
     'seasons' => 'Temporadas',
-    'select-hub' => 'Por favor seleccione un centro',
+    'select-hub' => 'Seleccione un centro',
     'show' => 'Serie de TV',
     'shows' => 'Series de TV',
     'title' => 'MediaHub',
