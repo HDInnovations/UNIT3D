@@ -448,8 +448,28 @@ final class Torrent extends Model
                     'id', playlist_torrents.playlist_id
                 )), JSON_ARRAY())
                 FROM playlist_torrents
+                INNER JOIN playlists ON playlists.id = playlist_torrents.playlist_id
                 WHERE torrents.id = playlist_torrents.torrent_id
-            ) AS json_playlists,
+                    AND playlists.is_private = 0
+            ) AS json_public_playlists,
+            (
+                SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
+                    'id', playlist_torrents.playlist_id
+                )), JSON_ARRAY())
+                FROM playlist_torrents
+                INNER JOIN playlists ON playlists.id = playlist_torrents.playlist_id
+                WHERE torrents.id = playlist_torrents.torrent_id
+                    AND playlists.is_private = 1
+            ) AS json_private_playlists,
+            (
+                SELECT COALESCE(JSON_ARRAYAGG(
+                    playlist_torrents.playlist_id || ':' || playlists.user_id
+                ), JSON_ARRAY())
+                FROM playlist_torrents
+                INNER JOIN playlists ON playlists.id = playlist_torrents.playlist_id
+                WHERE torrents.id = playlist_torrents.torrent_id
+                    AND playlists.is_private = 1
+            ) AS json_private_playlist_owners,
             (
                 SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
                     'user_id', freeleech_tokens.user_id
@@ -874,7 +894,9 @@ final class Torrent extends Model
             'json_resolution',
             'json_tmdb_movie',
             'json_tmdb_tv',
-            'json_playlists',
+            'json_public_playlists',
+            'json_private_playlists',
+            'json_private_playlist_owners',
             'json_freeleech_tokens',
             'json_bookmarks',
             'json_files',
@@ -899,63 +921,65 @@ final class Torrent extends Model
         }
 
         return [
-            'id'                 => $torrent->id,
-            'name'               => $torrent->name,
-            'description'        => $torrent->description,
-            'mediainfo'          => $torrent->mediainfo,
-            'bdinfo'             => $torrent->bdinfo,
-            'num_file'           => $torrent->num_file,
-            'folder'             => $torrent->folder,
-            'size'               => $torrent->size,
-            'leechers'           => $torrent->leechers,
-            'seeders'            => $torrent->seeders,
-            'times_completed'    => $torrent->times_completed,
-            'created_at'         => $torrent->created_at?->timestamp,
-            'bumped_at'          => $torrent->bumped_at?->timestamp,
-            'fl_until'           => $torrent->fl_until?->timestamp,
-            'du_until'           => $torrent->du_until?->timestamp,
-            'user_id'            => $torrent->user_id,
-            'imdb'               => $torrent->imdb,
-            'tvdb'               => $torrent->tvdb,
-            'tmdb_movie_id'      => $torrent->tmdb_movie_id,
-            'tmdb_tv_id'         => $torrent->tmdb_tv_id,
-            'mal'                => $torrent->mal,
-            'igdb'               => $torrent->igdb,
-            'season_number'      => $torrent->season_number,
-            'episode_number'     => $torrent->episode_number,
-            'free'               => $torrent->free,
-            'doubleup'           => (bool) $torrent->doubleup,
-            'refundable'         => (bool) $torrent->refundable,
-            'highspeed'          => (bool) $torrent->highspeed,
-            'featured'           => (bool) $torrent->featured,
-            'status'             => $torrent->status->value,
-            'anon'               => (bool) $torrent->anon,
-            'sticky'             => (int) $torrent->sticky,
-            'internal'           => (bool) $torrent->internal,
-            'deleted_at'         => $torrent->deleted_at?->timestamp,
-            'distributor_id'     => $torrent->distributor_id,
-            'region_id'          => $torrent->region_id,
-            'personal_release'   => (bool) $torrent->personal_release,
-            'info_hash'          => bin2hex($torrent->info_hash),
-            'rating'             => (float) $torrent->rating, /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
-            'trumpable'          => (bool) $torrent->trumpable, /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
-            'user'               => json_decode($torrent->json_user ?? 'null'),
-            'type'               => json_decode($torrent->json_type ?? 'null'),
-            'category'           => json_decode($torrent->json_category ?? 'null'),
-            'resolution'         => json_decode($torrent->json_resolution ?? 'null'),
-            'tmdb_movie'         => json_decode($torrent->json_tmdb_movie ?? 'null'),
-            'tmdb_tv'            => json_decode($torrent->json_tmdb_tv ?? 'null'),
-            'playlists'          => json_decode($torrent->json_playlists ?? '[]'),
-            'freeleech_tokens'   => json_decode($torrent->json_freeleech_tokens ?? '[]'),
-            'bookmarks'          => json_decode($torrent->json_bookmarks ?? '[]'),
-            'files'              => json_decode($torrent->json_files ?? '[]'),
-            'keywords'           => json_decode($torrent->json_keywords ?? '[]'),
-            'history_seeders'    => json_decode($torrent->json_history_seeders ?? '[]'),
-            'history_leechers'   => json_decode($torrent->json_history_leechers ?? '[]'),
-            'history_active'     => json_decode($torrent->json_history_active ?? '[]'),
-            'history_inactive'   => json_decode($torrent->json_history_inactive ?? '[]'),
-            'history_complete'   => json_decode($torrent->json_history_complete ?? '[]'),
-            'history_incomplete' => json_decode($torrent->json_history_incomplete ?? '[]'),
+            'id'                      => $torrent->id,
+            'name'                    => $torrent->name,
+            'description'             => $torrent->description,
+            'mediainfo'               => $torrent->mediainfo,
+            'bdinfo'                  => $torrent->bdinfo,
+            'num_file'                => $torrent->num_file,
+            'folder'                  => $torrent->folder,
+            'size'                    => $torrent->size,
+            'leechers'                => $torrent->leechers,
+            'seeders'                 => $torrent->seeders,
+            'times_completed'         => $torrent->times_completed,
+            'created_at'              => $torrent->created_at?->timestamp,
+            'bumped_at'               => $torrent->bumped_at?->timestamp,
+            'fl_until'                => $torrent->fl_until?->timestamp,
+            'du_until'                => $torrent->du_until?->timestamp,
+            'user_id'                 => $torrent->user_id,
+            'imdb'                    => $torrent->imdb,
+            'tvdb'                    => $torrent->tvdb,
+            'tmdb_movie_id'           => $torrent->tmdb_movie_id,
+            'tmdb_tv_id'              => $torrent->tmdb_tv_id,
+            'mal'                     => $torrent->mal,
+            'igdb'                    => $torrent->igdb,
+            'season_number'           => $torrent->season_number,
+            'episode_number'          => $torrent->episode_number,
+            'free'                    => $torrent->free,
+            'doubleup'                => (bool) $torrent->doubleup,
+            'refundable'              => (bool) $torrent->refundable,
+            'highspeed'               => (bool) $torrent->highspeed,
+            'featured'                => (bool) $torrent->featured,
+            'status'                  => $torrent->status->value,
+            'anon'                    => (bool) $torrent->anon,
+            'sticky'                  => (int) $torrent->sticky,
+            'internal'                => (bool) $torrent->internal,
+            'deleted_at'              => $torrent->deleted_at?->timestamp,
+            'distributor_id'          => $torrent->distributor_id,
+            'region_id'               => $torrent->region_id,
+            'personal_release'        => (bool) $torrent->personal_release,
+            'info_hash'               => bin2hex($torrent->info_hash),
+            'rating'                  => (float) $torrent->rating, /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+            'trumpable'               => (bool) $torrent->trumpable, /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+            'user'                    => json_decode($torrent->json_user ?? 'null'),
+            'type'                    => json_decode($torrent->json_type ?? 'null'),
+            'category'                => json_decode($torrent->json_category ?? 'null'),
+            'resolution'              => json_decode($torrent->json_resolution ?? 'null'),
+            'tmdb_movie'              => json_decode($torrent->json_tmdb_movie ?? 'null'),
+            'tmdb_tv'                 => json_decode($torrent->json_tmdb_tv ?? 'null'),
+            'public_playlists'        => json_decode($torrent->json_public_playlists ?? '[]'),
+            'private_playlists'       => json_decode($torrent->json_private_playlists ?? '[]'),
+            'private_playlist_owners' => json_decode($torrent->json_private_playlist_owners ?? '[]'),
+            'freeleech_tokens'        => json_decode($torrent->json_freeleech_tokens ?? '[]'),
+            'bookmarks'               => json_decode($torrent->json_bookmarks ?? '[]'),
+            'files'                   => json_decode($torrent->json_files ?? '[]'),
+            'keywords'                => json_decode($torrent->json_keywords ?? '[]'),
+            'history_seeders'         => json_decode($torrent->json_history_seeders ?? '[]'),
+            'history_leechers'        => json_decode($torrent->json_history_leechers ?? '[]'),
+            'history_active'          => json_decode($torrent->json_history_active ?? '[]'),
+            'history_inactive'        => json_decode($torrent->json_history_inactive ?? '[]'),
+            'history_complete'        => json_decode($torrent->json_history_complete ?? '[]'),
+            'history_incomplete'      => json_decode($torrent->json_history_incomplete ?? '[]'),
         ];
     }
 
