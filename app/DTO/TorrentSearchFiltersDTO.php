@@ -242,26 +242,10 @@ readonly class TorrentSearchFiltersDTO
             ->when($this->seasonNumber !== null, fn ($query) => $query->where('season_number', '=', $this->seasonNumber))
             ->when(
                 $this->playlistId !== null,
-                fn ($query) => $query
-                    ->whereIn(
-                        'id',
-                        PlaylistTorrent::query()
-                            ->select('torrent_id')
-                            ->where('playlist_id', '=', $this->playlistId)
-                            ->when(
-                                $this->user === null,
-                                fn ($query) => $query->whereRelation('playlist', 'is_private', '=', false),
-                                fn ($query) => $query->when(
-                                    ! $this->user->group->is_modo,
-                                    fn ($query) => $query
-                                        ->where(
-                                            fn ($query) => $query
-                                                ->whereRelation('playlist', 'is_private', '=', false)
-                                                ->orWhereRelation('playlist', 'user_id', '=', $this->user->id)
-                                        )
-                                )
-                            )
-                    )
+                fn ($query) => $query->whereIn(
+                    'id',
+                    $this->playlistTorrentsQuery($this->playlistId)
+                )
             )
             ->when(
                 $this->collectionId !== null,
@@ -450,6 +434,29 @@ readonly class TorrentSearchFiltersDTO
     }
 
     /**
+     * @return Builder<PlaylistTorrent>
+     */
+    private function playlistTorrentsQuery(int $playlistId): Builder
+    {
+        return PlaylistTorrent::query()
+            ->select('torrent_id')
+            ->where('playlist_id', '=', $playlistId)
+            ->when(
+                $this->user === null,
+                fn ($query) => $query->whereRelation('playlist', 'is_private', '=', false),
+                fn ($query) => $query->when(
+                    ! $this->user->group->is_modo,
+                    fn ($query) => $query
+                        ->where(
+                            fn ($query) => $query
+                                ->whereRelation('playlist', 'is_private', '=', false)
+                                ->orWhereRelation('playlist', 'user_id', '=', $this->user->id)
+                        )
+                )
+            );
+    }
+
+    /**
      * @return list<string|list<string>>
      */
     final public function toMeilisearchFilter(): array
@@ -607,7 +614,14 @@ readonly class TorrentSearchFiltersDTO
         }
 
         if ($this->playlistId !== null) {
-            $filters[] = 'playlists.id = '.$this->playlistId;
+            $playlistTorrentIds = $this->playlistTorrentsQuery($this->playlistId)
+                ->pluck('torrent_id')
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+
+            $filters[] = $playlistTorrentIds === []
+                ? 'id = 0'
+                : 'id IN '.json_encode($playlistTorrentIds);
         }
 
         if ($this->collectionId !== null) {
