@@ -32,7 +32,7 @@ use Assada\Achievements\Model\AchievementProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Image;
 
 /**
  * @see \Tests\Todo\Feature\Http\Controllers\UserControllerTest
@@ -184,7 +184,12 @@ class UserController extends Controller
             $path = Storage::disk('user-avatars')->path($filename);
 
             if ($image->getClientOriginalExtension() !== 'gif') {
-                Image::make($image->getRealPath())->fit(150, 150)->encode('png', 100)->save($path);
+                $image = Image::fromPath($image->getRealPath())
+                    ->cover(150, 150)
+                    ->toPng()
+                    ->quality(100);
+
+                file_put_contents($path, $image->toBytes());
             } else {
                 Validator::make($request->all(), [
                     'image' => 'required|dimensions:ratio=1/1',
@@ -229,7 +234,12 @@ class UserController extends Controller
             $path = Storage::disk('user-icons')->path($filename);
 
             if ($image->getClientOriginalExtension() !== 'gif') {
-                Image::make($image->getRealPath())->fit(30, 30)->encode('png', 100)->save($path);
+                $image = Image::fromPath($image->getRealPath())
+                    ->cover(30, 30)
+                    ->toPng()
+                    ->quality(100);
+
+                file_put_contents($path, $image->toBytes());
             } else {
                 $request->validate([
                     'image' => 'dimensions:ratio=1/1',

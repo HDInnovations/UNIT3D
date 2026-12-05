@@ -22,7 +22,7 @@ use App\Http\Requests\Staff\UpdateArticleRequest;
 use App\Models\Article;
 use App\Models\UnreadArticle;
 use App\Models\User;
-use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Image;
 use Exception;
 use Illuminate\Support\Facades\Storage;
 
@@ -61,7 +61,12 @@ class ArticleController extends Controller
         if ($request->image !== null) {
             $filename = 'article-'.uniqid('', true).'.'.$request->image->getClientOriginalExtension();
             $path = Storage::disk('article-images')->path($filename);
-            Image::make($request->image->getRealPath())->fit(75, 75)->encode('png', 100)->save($path);
+            $image = Image::fromPath($request->image->getRealPath())
+                ->cover(75, 75)
+                ->toPng()
+                ->quality(100);
+
+            file_put_contents($path, $image->toBytes());
         }
 
         $article = Article::query()->create([
@@ -99,7 +104,12 @@ class ArticleController extends Controller
         if ($request->image !== null) {
             $filename = 'article-'.uniqid('', true).'.'.$request->image->getClientOriginalExtension();
             $path = Storage::disk('article-images')->path($filename);
-            Image::make($request->image->getRealPath())->fit(75, 75)->encode('png', 100)->save($path);
+            $image = Image::fromPath($request->image->getRealPath())
+                ->cover(75, 75)
+                ->toPng()
+                ->quality(100);
+
+            file_put_contents($path, $image->toBytes());
 
             if ($article->image !== null) {
                 Storage::disk('article-images')->delete($article->image);

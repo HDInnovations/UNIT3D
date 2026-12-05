@@ -18,10 +18,13 @@ namespace App\Providers;
 
 use App\Enums\GlobalRateLimit;
 use App\Enums\MiddlewareGroup;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Override;
@@ -66,6 +69,12 @@ class RouteServiceProvider extends ServiceProvider
             Route::middleware(MiddlewareGroup::RSS->value)
                 ->group(base_path('routes/rss.php'));
         });
+
+        $redirectToLogin = fn () => route('login');
+
+        Authenticate::redirectUsing($redirectToLogin);
+        AuthenticateSession::redirectUsing($redirectToLogin);
+        AuthenticationException::redirectUsing($redirectToLogin);
 
         RedirectIfAuthenticated::redirectUsing(fn () => self::HOME);
     }
