@@ -183,7 +183,6 @@ return [
          * Package Service Providers...
          */
         Assada\Achievements\AchievementsServiceProvider::class,
-        Intervention\Image\ImageServiceProvider::class,
 
         /*
          * Application Service Providers...
@@ -209,7 +208,6 @@ return [
 
     'aliases' => Facade::defaultAliases()->merge([
         'CacheUser' => App\Helpers\CacheUser::class,
-        'Image'     => Intervention\Image\Facades\Image::class,
         'Irc'       => App\Bots\IRCAnnounceBot::class,
         'Redis'     => Illuminate\Support\Facades\Redis::class,
     ])->toArray(),

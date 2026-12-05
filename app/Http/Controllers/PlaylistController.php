@@ -26,7 +26,7 @@ use App\Models\User;
 use App\Repositories\ChatRepository;
 use App\Traits\TorrentMeta;
 use Illuminate\Http\Request;
-use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Image;
 use Exception;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -71,7 +71,12 @@ class PlaylistController extends Controller
         if ($request->coverImage !== null) {
             $filename = 'playlist-cover_'.uniqid('', true).'.'.$request->coverImage->getClientOriginalExtension();
             $path = Storage::disk('playlist-images')->path($filename);
-            Image::make($request->coverImage->getRealPath())->fit(400, 225)->encode('png', 100)->save($path);
+            $image = Image::fromPath($request->coverImage->getRealPath())
+                ->cover(400, 225)
+                ->toPng()
+                ->quality(100);
+
+            file_put_contents($path, $image->toBytes());
         }
 
         $playlist = Playlist::query()->create([
@@ -146,7 +151,13 @@ class PlaylistController extends Controller
         if ($request->coverImage) {
             $filename = 'playlist-cover_'.uniqid('', true).'.'.$request->coverImage->getClientOriginalExtension();
             $path = Storage::disk('playlist-images')->path($filename);
-            Image::make($request->coverImage->getRealPath())->fit(400, 225)->encode('png', 100)->save($path);
+
+            $image = Image::fromPath($request->coverImage->getRealPath())
+                ->cover(400, 225)
+                ->toPng()
+                ->quality(100);
+
+            file_put_contents($path, $image->toBytes());
 
             if ($playlist->cover_image !== null) {
                 Storage::disk('playlist-images')->delete($playlist->cover_image);

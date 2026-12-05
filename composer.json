@@ -20,7 +20,7 @@
         "graham-campbell/markdown": "^16.1.0",
         "hdvinnie/laravel-joypixel-emojis": "^3.0.2",
         "hdvinnie/laravel-security-headers": "^3.1.0",
-        "intervention/image": "^2.7.2",
+        "intervention/image": "^4.4.3",
         "joypixels/assets": "^v7.0.1",
         "laravel/fortify": "^1.43.0",
         "laravel/framework": "^13.45.0",
