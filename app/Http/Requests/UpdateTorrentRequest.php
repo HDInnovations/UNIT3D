@@ -48,7 +48,7 @@ use Spatie\LaravelData\Support\Validation\References\RouteParameterReference;
 class UpdateTorrentRequest extends Data
 {
     public function __construct(
-        #[Max(255), Unique(Torrent::class, where: new WhereNotConstraint('id', new RouteParameterReference('id')))]
+        #[Max(255), Unique(Torrent::class, where: new WhereNotConstraint('id', new RouteParameterReference('id')), withoutTrashed: true)]
         public string $name,
         #[Max(2 * 1024 * 1024)]
         public string $description,
