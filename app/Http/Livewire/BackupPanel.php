@@ -150,6 +150,8 @@ class BackupPanel extends Component
     final public function createBackup(string $option = ''): void
     {
         dispatch(new ProcessBackup($option));
+
+        $this->dispatch('backup-created', option: $option);
     }
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
@@ -174,7 +176,7 @@ class BackupPanel extends Component
             )->validate();
         } catch (ValidationException $e) {
             $message = $e->validator->errors()->get('activeDisk')[0];
-            $this->dispatch('showErrorToast', message: $message)->self();
+            $this->dispatch('showErrorToast', message: $message);
 
             throw $e;
         }
@@ -197,7 +199,7 @@ class BackupPanel extends Component
             )->validate();
         } catch (ValidationException $e) {
             $message = $e->validator->errors()->get('file')[0];
-            $this->dispatch('showErrorToast', message: $message)->self();
+            $this->dispatch('showErrorToast', message: $message);
 
             throw $e;
         }
