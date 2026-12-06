@@ -45,9 +45,9 @@ use App\Services\Igdb\IgdbScraper;
 use App\Services\Tmdb\TMDBScraper;
 use App\Services\Unit3dAnnounce;
 use Illuminate\Http\Request;
-use Intervention\Image\Facades\Image;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -387,15 +387,23 @@ class TorrentController extends Controller
         // Cover Image for No-Meta Torrents
         if ($request->poster !== null) {
             $filename_cover = 'torrent-cover_'.$torrent->id.'.jpg';
-            $path_cover = Storage::disk('torrent-covers')->path($filename_cover);
-            Image::make($request->poster->getRealPath())->fit(400, 600)->encode('jpg', 90)->save($path_cover);
+
+            Image::fromUpload($request->poster)
+                ->cover(400, 600)
+                ->toJpeg()
+                ->quality(90)
+                ->storeAs('', $filename_cover, 'torrent-covers');
         }
 
         // Banner Image for No-Meta Torrents
         if ($request->backdrop !== null) {
             $filename_cover = 'torrent-banner_'.$torrent->id.'.jpg';
-            $path_cover = Storage::disk('torrent-banners')->path($filename_cover);
-            Image::make($request->backdrop->getRealPath())->fit(960, 540)->encode('jpg', 90)->save($path_cover);
+
+            Image::fromUpload($request->backdrop)
+                ->cover(960, 540)
+                ->toJpeg()
+                ->quality(90)
+                ->storeAs('', $filename_cover, 'torrent-banners');
         }
 
         // Torrent Keywords System
@@ -570,15 +578,23 @@ class TorrentController extends Controller
         // Cover Image for No-Meta Torrents
         if ($request->poster !== null) {
             $filename_cover = 'torrent-cover_'.$torrent->id.'.jpg';
-            $path_cover = Storage::disk('torrent-covers')->path($filename_cover);
-            Image::make($request->poster->getRealPath())->fit(400, 600)->encode('jpg', 90)->save($path_cover);
+
+            Image::fromUpload($request->poster)
+                ->cover(400, 600)
+                ->toJpeg()
+                ->quality(90)
+                ->storeAs('', $filename_cover, 'torrent-covers');
         }
 
         // Banner Image for No-Meta Torrents
         if ($request->backdrop !== null) {
             $filename_cover = 'torrent-banner_'.$torrent->id.'.jpg';
-            $path_cover = Storage::disk('torrent-banners')->path($filename_cover);
-            Image::make($request->backdrop->getRealPath())->fit(960, 540)->encode('jpg', 90)->save($path_cover);
+
+            Image::fromUpload($request->backdrop)
+                ->cover(960, 540)
+                ->toJpeg()
+                ->quality(90)
+                ->storeAs('', $filename_cover, 'torrent-banners');
         }
 
         // Tracker updates come after initial database updates in case tracker's offline

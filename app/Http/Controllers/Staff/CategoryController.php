@@ -20,8 +20,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreCategoryRequest;
 use App\Http\Requests\Staff\UpdateCategoryRequest;
 use App\Models\Category;
-use Intervention\Image\Facades\Image;
 use Exception;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -53,9 +53,13 @@ class CategoryController extends Controller
     public function store(StoreCategoryRequest $request): \Illuminate\Http\RedirectResponse
     {
         if ($request->image !== null) {
-            $filename = 'category-'.uniqid('', true).'.'.$request->image->getClientOriginalExtension();
-            $path = Storage::disk('category-images')->path($filename);
-            Image::make($request->image->getRealPath())->fit(50, 50)->encode('png', 100)->save($path);
+            $filename = 'category-'.uniqid('', true).'.png';
+
+            Image::fromUpload($request->image)
+                ->cover(50, 50)
+                ->toPng()
+                ->quality(100)
+                ->storeAs('', $filename, 'category-images');
         }
 
         Category::query()->create([
@@ -83,9 +87,13 @@ class CategoryController extends Controller
     public function update(UpdateCategoryRequest $request, Category $category): \Illuminate\Http\RedirectResponse
     {
         if ($request->image !== null) {
-            $filename = 'category-'.uniqid('', true).'.'.$request->image->getClientOriginalExtension();
-            $path = Storage::disk('category-images')->path($filename);
-            Image::make($request->image->getRealPath())->fit(50, 50)->encode('png', 100)->save($path);
+            $filename = 'category-'.uniqid('', true).'.png';
+
+            Image::fromUpload($request->image)
+                ->cover(50, 50)
+                ->toPng()
+                ->quality(100)
+                ->storeAs('', $filename, 'category-images');
 
             if ($category->image !== null) {
                 Storage::disk('category-images')->delete($category->image);

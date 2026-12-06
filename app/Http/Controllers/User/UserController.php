@@ -30,9 +30,9 @@ use App\Models\User;
 use App\Services\Unit3dAnnounce;
 use Assada\Achievements\Model\AchievementProgress;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Intervention\Image\Facades\Image;
 
 /**
  * @see \Tests\Todo\Feature\Http\Controllers\UserControllerTest
@@ -180,12 +180,10 @@ class UserController extends Controller
                     ->withErrors('Your avatar is too large, max file size: '.(config('image.max_upload_size') / 1_000_000).' MB');
             }
 
-            $filename = $user->username.'.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('user-avatars')->path($filename);
+            $isGif = strtolower($image->getClientOriginalExtension()) === 'gif';
+            $filename = $user->username.'.'.($isGif ? 'gif' : 'png');
 
-            if ($image->getClientOriginalExtension() !== 'gif') {
-                Image::make($image->getRealPath())->fit(150, 150)->encode('png', 100)->save($path);
-            } else {
+            if ($isGif) {
                 Validator::make($request->all(), [
                     'image' => 'required|dimensions:ratio=1/1',
                 ], [
@@ -193,17 +191,21 @@ class UserController extends Controller
                 ])->validate();
 
                 $image->storeAs('', $filename, 'user-avatars');
+            } else {
+                Image::fromUpload($image)
+                    ->cover(150, 150)
+                    ->toPng()
+                    ->quality(100)
+                    ->storeAs('', $filename, 'user-avatars');
             }
 
-            $avatar = $user->username.'.'.$image->getClientOriginalExtension();
-
-            if ($user->image !== $avatar) {
+            if ($user->image !== $filename) {
                 $oldAvatar = $user->image;
-                $user->image = $avatar;
+                $user->image = $filename;
             }
         }
 
-        if (($request->hasFile('icon') && $user->is_lifetime) || ($request->hasFile('icon') && $user->group->is_modo)) {
+        if ($request->hasFile('icon') && ($user->is_lifetime || $user->group->is_modo)) {
             $image = $request->file('icon');
 
             abort_if(\is_array($image), 400);
@@ -225,17 +227,21 @@ class UserController extends Controller
                     ->withErrors('Your icon is too large, max file size: '.(config('image.max_upload_size') / 1_000_000).' MB');
             }
 
-            $filename = uniqid('', true).'_icon.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('user-icons')->path($filename);
+            $isGif = strtolower($image->getClientOriginalExtension()) === 'gif';
+            $filename = uniqid('', true).'_icon.'.($isGif ? 'gif' : 'png');
 
-            if ($image->getClientOriginalExtension() !== 'gif') {
-                Image::make($image->getRealPath())->fit(30, 30)->encode('png', 100)->save($path);
-            } else {
+            if ($isGif) {
                 $request->validate([
-                    'image' => 'dimensions:ratio=1/1',
+                    'icon' => 'dimensions:ratio=1/1',
                 ]);
 
                 $image->storeAs('', $filename, 'user-icons');
+            } else {
+                Image::fromUpload($image)
+                    ->cover(30, 30)
+                    ->toPng()
+                    ->quality(100)
+                    ->storeAs('', $filename, 'user-icons');
             }
 
             if ($user->icon !== $filename) {
@@ -248,8 +254,9 @@ class UserController extends Controller
         $request->validate([
             'title'     => 'nullable|max:255',
             'about'     => 'nullable|max:20000',
-            'signature' => 'nullable|max:1000'
+            'signature' => 'nullable|max:1000',
         ]);
+
         $user->title = $request->input('title');
         $user->about = $request->input('about');
         $user->signature = $request->input('signature');

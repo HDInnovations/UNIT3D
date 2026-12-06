@@ -67,6 +67,7 @@ class AutoRefundDownload extends Command
                         ->orWhere('torrents.refundable', '=', true)
                 ))
                 ->update([
+                    /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
                     'history.refunded_download' => DB::raw('history.refunded_download + (@delta := LEAST(history.downloaded, LEAST(1, history.seedtime / '.(int) $FULL_REFUND_SEEDTIME.') * torrents.size) - history.refunded_download)'),
                     'users.downloaded'          => DB::raw('GREATEST(0, users.downloaded - @delta)'),
                 ])
