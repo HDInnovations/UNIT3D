@@ -46,7 +46,7 @@ if (config('unit3d.proxy_scheme')) {
 if (config('unit3d.root_url_override')) {
     URL::forceRootUrl(config('unit3d.root_url_override'));
 }
-Route::middleware(SetLanguage::class)->group(function (): void {
+Route::middleware(SetLanguage::class)->scopeBindings()->group(function (): void {
     /*
     |---------------------------------------------------------------------------------
     | Website (Not Authorized) (Alpha Ordered)
@@ -251,7 +251,7 @@ Route::middleware(SetLanguage::class)->group(function (): void {
             Route::prefix('{torrentRequest}/claims')->name('claims.')->group(function (): void {
                 Route::post('/', [App\Http\Controllers\ClaimController::class, 'store'])->name('store');
                 Route::delete('/{claim}', [App\Http\Controllers\ClaimController::class, 'destroy'])->name('destroy');
-            })->scopeBindings();
+            });
         });
 
         // Trending System
@@ -373,7 +373,7 @@ Route::middleware(SetLanguage::class)->group(function (): void {
             Route::post('/{ticket}/close', [App\Http\Controllers\TicketController::class, 'close'])->name('close');
             Route::post('/{ticket}/reopen', [App\Http\Controllers\TicketController::class, 'reopen'])->name('reopen');
             Route::post('/{ticket}/attachments/{attachment}/download', [App\Http\Controllers\TicketAttachmentController::class, 'download'])->name('attachment.download');
-        })->scopeBindings();
+        });
 
         // Missing System
         Route::prefix('missing')->name('missing.')->group(function (): void {
@@ -450,7 +450,7 @@ Route::middleware(SetLanguage::class)->group(function (): void {
         });
 
         // Private User Routes
-        Route::prefix('users/{user:username}')->name('users.')->scopeBindings()->group(function (): void {
+        Route::prefix('users/{user:username}')->name('users.')->group(function (): void {
             Route::get('/', [App\Http\Controllers\User\UserController::class, 'show'])->name('show')->withTrashed();
             Route::get('/edit', [App\Http\Controllers\User\UserController::class, 'edit'])->name('edit');
             Route::patch('/', [App\Http\Controllers\User\UserController::class, 'update'])->name('update');
@@ -565,7 +565,7 @@ Route::middleware(SetLanguage::class)->group(function (): void {
                 Route::get('/', [App\Http\Controllers\User\ResurrectionController::class, 'index'])->name('index');
                 Route::post('/', [App\Http\Controllers\User\ResurrectionController::class, 'store'])->name('store');
                 Route::delete('/{resurrection}', [App\Http\Controllers\User\ResurrectionController::class, 'destroy'])->name('destroy');
-            })->scopeBindings();
+            });
 
             // Seedboxes
             Route::prefix('seedboxes')->name('seedboxes.')->group(function (): void {
