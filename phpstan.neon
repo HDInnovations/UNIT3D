@@ -35,5 +35,8 @@ parameters:
             identifier: method.notFound
         -
             identifier: nullsafe.neverNull
+        -
+            message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder<App\\Models\\[a-zA-Z]+>::orderBy\(\) expects .asc.|.desc.|SortDirection, (string|non-falsy-string) given\.$#'
+            identifier: argument.type   
 rules:
     - App\PHPStan\Rules\RestrictRequestPropertyAccessRule

@@ -96,7 +96,10 @@ class UserEarnings extends Component
                     }.' '.$condition->operator.' '.$condition->operand2;
                 }
 
+                /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are either enums or numeric) */
                 $innerQuery->selectRaw("MAX({$conditionQuery}) AS bon_earning_{$bonEarning->id}");
+
+                /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are numeric) */
                 $outerQuery->selectRaw("COALESCE(SUM(bon_earning_{$bonEarning->id}), 0) AS bon_earning_{$bonEarning->id}");
             }
 
@@ -177,6 +180,7 @@ class UserEarnings extends Component
                     DB::raw('MAX(peers.connectable) as connectable'),
                     'peers.torrent_id',
                     'peers.user_id',
+                    /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are either enums or numeric) */
                     DB::raw("({$earningsQuery}) AS hourly_earnings"),
                 ])
                 ->join('history', fn ($join) => $join->on('history.torrent_id', '=', 'peers.torrent_id')->on('history.user_id', '=', 'peers.user_id'))

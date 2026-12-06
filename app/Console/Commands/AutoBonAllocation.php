@@ -105,6 +105,7 @@ class AutoBonAllocation extends Command
                                     ->select([
                                         'peers.user_id',
                                         'peers.torrent_id',
+                                        /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are either enums or numeric) */
                                         DB::raw("({$earningsQuery}) AS hourly_earnings"),
                                     ])
                                     ->join('history', fn ($join) => $join->on('history.torrent_id', '=', 'peers.torrent_id')->on('history.user_id', '=', 'peers.user_id'))

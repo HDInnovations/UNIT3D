@@ -22,12 +22,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use Override;
 
+/**
+ * @implements Scope<Model>
+ */
 class ApprovedScope implements Scope
 {
     /**
      * Apply the scope to a given Eloquent query builder.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      */
     #[Override]
     public function apply(Builder $builder, Model $model): void
