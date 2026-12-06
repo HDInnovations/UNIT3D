@@ -3,6 +3,13 @@ import laravel from 'laravel-vite-plugin';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler',
+      },
+    },
+  },
   plugins: [
     laravel({
       input: [
@@ -39,7 +46,10 @@ export default defineConfig({
           'resources/js/vendor/imgbb.js',
           'resources/js/vendor/virtual-select.js',
         ],
-        dest: 'unit3d'
+        dest: 'unit3d',
+        rename: {
+          stripBase: true,
+        },
       }]
     }),
 
