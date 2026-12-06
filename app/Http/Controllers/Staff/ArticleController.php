@@ -22,8 +22,8 @@ use App\Http\Requests\Staff\UpdateArticleRequest;
 use App\Models\Article;
 use App\Models\UnreadArticle;
 use App\Models\User;
-use Illuminate\Support\Facades\Image;
 use Exception;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -59,14 +59,13 @@ class ArticleController extends Controller
     public function store(StoreArticleRequest $request): \Illuminate\Http\RedirectResponse
     {
         if ($request->image !== null) {
-            $filename = 'article-'.uniqid('', true).'.'.$request->image->getClientOriginalExtension();
-            $path = Storage::disk('article-images')->path($filename);
-            $image = Image::fromPath($request->image->getRealPath())
+            $filename = 'article-'.uniqid('', true).'.png';
+
+            Image::fromUpload($request->image)
                 ->cover(75, 75)
                 ->toPng()
-                ->quality(100);
-
-            file_put_contents($path, $image->toBytes());
+                ->quality(100)
+                ->storeAs('', $filename, 'article-images');
         }
 
         $article = Article::query()->create([
@@ -102,14 +101,13 @@ class ArticleController extends Controller
     public function update(UpdateArticleRequest $request, Article $article): \Illuminate\Http\RedirectResponse
     {
         if ($request->image !== null) {
-            $filename = 'article-'.uniqid('', true).'.'.$request->image->getClientOriginalExtension();
-            $path = Storage::disk('article-images')->path($filename);
-            $image = Image::fromPath($request->image->getRealPath())
+            $filename = 'article-'.uniqid('', true).'.png';
+
+            Image::fromUpload($request->image)
                 ->cover(75, 75)
                 ->toPng()
-                ->quality(100);
-
-            file_put_contents($path, $image->toBytes());
+                ->quality(100)
+                ->storeAs('', $filename, 'article-images');
 
             if ($article->image !== null) {
                 Storage::disk('article-images')->delete($article->image);

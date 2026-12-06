@@ -26,8 +26,8 @@ use App\Models\User;
 use App\Repositories\ChatRepository;
 use App\Traits\TorrentMeta;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Image;
 use Exception;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Container\Attributes\CurrentUser;
 
@@ -69,14 +69,13 @@ class PlaylistController extends Controller
     public function store(StorePlaylistRequest $request, #[CurrentUser] User $currentUser): \Illuminate\Http\RedirectResponse
     {
         if ($request->coverImage !== null) {
-            $filename = 'playlist-cover_'.uniqid('', true).'.'.$request->coverImage->getClientOriginalExtension();
-            $path = Storage::disk('playlist-images')->path($filename);
-            $image = Image::fromPath($request->coverImage->getRealPath())
+            $filename = 'playlist-cover_'.uniqid('', true).'.png';
+
+            Image::fromUpload($request->coverImage)
                 ->cover(400, 225)
                 ->toPng()
-                ->quality(100);
-
-            file_put_contents($path, $image->toBytes());
+                ->quality(100)
+                ->storeAs('', $filename, 'playlist-images');
         }
 
         $playlist = Playlist::query()->create([
@@ -148,16 +147,14 @@ class PlaylistController extends Controller
     {
         abort_unless($currentUser->id == $playlist->user_id || $currentUser->group->is_modo, 403);
 
-        if ($request->coverImage) {
-            $filename = 'playlist-cover_'.uniqid('', true).'.'.$request->coverImage->getClientOriginalExtension();
-            $path = Storage::disk('playlist-images')->path($filename);
+        if ($request->coverImage !== null) {
+            $filename = 'playlist-cover_'.uniqid('', true).'.png';
 
-            $image = Image::fromPath($request->coverImage->getRealPath())
+            Image::fromUpload($request->coverImage)
                 ->cover(400, 225)
                 ->toPng()
-                ->quality(100);
-
-            file_put_contents($path, $image->toBytes());
+                ->quality(100)
+                ->storeAs('', $filename, 'playlist-images');
 
             if ($playlist->cover_image !== null) {
                 Storage::disk('playlist-images')->delete($playlist->cover_image);
