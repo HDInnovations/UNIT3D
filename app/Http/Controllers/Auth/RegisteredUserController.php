@@ -48,21 +48,15 @@ class RegisteredUserController extends Controller
     public function store(StoreRegisteredUserRequest $request, Request $laravelRequest): \Illuminate\Http\RedirectResponse
     {
         $user = User::query()->create([
-            'username'    => $request->username,
-            'email'       => $request->email,
-            'password'    => Hash::make($request->password),
-            'passkey'     => md5(random_bytes(60)),
-            'rsskey'      => md5(random_bytes(60)),
-            'uploaded'    => config('other.default_upload'),
-            'downloaded'  => config('other.default_download'),
-            'group_id'    => Group::query()->where('slug', '=', 'validating')->soleValue('id'),
-            'chatroom_id' => Chatroom::query()
-                ->when(
-                    \is_int(config('chat.system_chatroom')),
-                    fn ($query) => $query->where('id', '=', config('chat.system_chatroom')),
-                    fn ($query) => $query->where('name', '=', config('chat.system_chatroom')),
-                )
-                ->soleValue('id'),
+            'username'       => $request->username,
+            'email'          => $request->email,
+            'password'       => Hash::make($request->password),
+            'passkey'        => md5(random_bytes(60)),
+            'rsskey'         => md5(random_bytes(60)),
+            'uploaded'       => config('other.default_upload'),
+            'downloaded'     => config('other.default_download'),
+            'group_id'       => Group::query()->where('slug', '=', 'validating')->soleValue('id'),
+            'chatroom_id'    => Chatroom::systemChatroom()->id,
             'chat_status_id' => ChatStatus::query()->value('id'),
         ]);
 

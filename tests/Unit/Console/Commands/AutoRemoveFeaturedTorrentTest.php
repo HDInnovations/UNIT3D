@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * NOTICE OF LICENSE.
  *
@@ -13,10 +14,14 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use Database\Seeders\ChatroomSeeder;
+
 /**
  * @see App\Console\Commands\AutoRemoveFeaturedTorrent
  */
 it('runs successfully', function (): void {
+    $this->seed(ChatroomSeeder::class);
+
     $this->artisan('auto:remove_featured_torrent')
         ->assertExitCode(0)
         ->run();

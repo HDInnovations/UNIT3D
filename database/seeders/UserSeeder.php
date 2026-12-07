@@ -43,14 +43,8 @@ class UserSeeder extends Seeder
                 'password'          => Hash::make(config('unit3d.default-owner-password')),
                 'passkey'           => md5(random_bytes(60)),
                 'rsskey'            => md5(random_bytes(60)),
-                'chatroom_id'       => Chatroom::query()
-                    ->when(
-                        \is_int(config('chat.system_chatroom')),
-                        fn ($query) => $query->where('id', '=', config('chat.system_chatroom')),
-                        fn ($query) => $query->where('name', '=', config('chat.system_chatroom')),
-                    )
-                    ->soleValue('id'),
-                'chat_status_id' => ChatStatus::query()->value('id'),
+                'chatroom_id'       => Chatroom::systemChatroom()->id,
+                'chat_status_id'    => ChatStatus::query()->value('id'),
             ],
             [
                 'id'                => 2,
@@ -61,14 +55,8 @@ class UserSeeder extends Seeder
                 'password'          => Hash::make(config('unit3d.default-owner-password')),
                 'passkey'           => md5(random_bytes(60)),
                 'rsskey'            => md5(random_bytes(60)),
-                'chatroom_id'       => Chatroom::query()
-                    ->when(
-                        \is_int(config('chat.system_chatroom')),
-                        fn ($query) => $query->where('id', '=', config('chat.system_chatroom')),
-                        fn ($query) => $query->where('name', '=', config('chat.system_chatroom')),
-                    )
-                    ->soleValue('id'),
-                'chat_status_id' => ChatStatus::query()->value('id'),
+                'chatroom_id'       => Chatroom::systemChatroom()->id,
+                'chat_status_id'    => ChatStatus::query()->value('id'),
             ],
             [
                 'id'                => 3,
@@ -79,14 +67,8 @@ class UserSeeder extends Seeder
                 'password'          => Hash::make(config('unit3d.default-owner-password')),
                 'passkey'           => md5(random_bytes(60)),
                 'rsskey'            => md5(random_bytes(60)),
-                'chatroom_id'       => Chatroom::query()
-                    ->when(
-                        \is_int(config('chat.system_chatroom')),
-                        fn ($query) => $query->where('id', '=', config('chat.system_chatroom')),
-                        fn ($query) => $query->where('name', '=', config('chat.system_chatroom')),
-                    )
-                    ->soleValue('id'),
-                'chat_status_id' => ChatStatus::query()->value('id'),
+                'chatroom_id'       => Chatroom::systemChatroom()->id,
+                'chat_status_id'    => ChatStatus::query()->value('id'),
             ],
         ], ['username'], ['updated_at' => DB::raw('updated_at')]);
     }
