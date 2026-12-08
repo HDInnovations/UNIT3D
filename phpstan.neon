@@ -14,8 +14,6 @@ parameters:
         - resources
         - routes
     excludePaths:
-        - app/Helpers/Markdown.php
-        - app/Helpers/MarkdownExtra.php
         - bootstrap/cache
     level: 7
     laravel:

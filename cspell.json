@@ -183,8 +183,6 @@
 	],
 	"ignorePaths": [
 		"app/Console/Commands/DemoSeed.php",
-		"app/Helpers/Markdown.php",
-		"app/Helpers/MarkdownExtra.php",
 		"app/Helpers/MediaInfo.php",
 		"config/language.php",
 		"config/secure-headers.php",
