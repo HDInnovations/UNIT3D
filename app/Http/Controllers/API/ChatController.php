@@ -297,7 +297,7 @@ class ChatController extends Controller
         $conversation->audible = !$conversation->audible;
         $conversation->save();
 
-        $user->load(['chatStatus', 'chatroom', 'group', 'audibles', 'audibles']);
+        $user->load(['chatStatus', 'chatroom', 'group']);
         $senderConversations = ChatConversation::query()->with(['room', 'target', 'bot'])->where('user_id', $user->id)->get();
 
         event(new Chatter('conversations', $user->id, ChatConversationResource::collection($senderConversations)));
@@ -312,7 +312,7 @@ class ChatController extends Controller
         $conversation->audible = !$conversation->audible;
         $conversation->save();
 
-        $user->load(['chatStatus', 'chatroom', 'group', 'audibles', 'audibles']);
+        $user->load(['chatStatus', 'chatroom', 'group']);
         $senderConversations = ChatConversation::query()->with(['target', 'room', 'bot'])->where('user_id', $user->id)->get();
 
         event(new Chatter('conversations', $user->id, ChatConversationResource::collection($senderConversations)));
@@ -327,7 +327,7 @@ class ChatController extends Controller
         $conversation->audible = !$conversation->audible;
         $conversation->save();
 
-        $user->load(['chatStatus', 'chatroom', 'group', 'audibles', 'audibles'])->findOrFail($user->id);
+        $user->load(['chatStatus', 'chatroom', 'group'])->findOrFail($user->id);
         $senderConversations = ChatConversation::query()->with(['bot', 'room', 'bot'])->where('user_id', $user->id)->get();
 
         event(new Chatter('conversations', $user->id, ChatConversationResource::collection($senderConversations)));

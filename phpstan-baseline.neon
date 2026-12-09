@@ -199,12 +199,6 @@ parameters:
 			path: app/Http/Controllers/API/BaseController.php
 
 		-
-			message: '#^Relation ''audibles'' is not found in App\\Models\\User model\.$#'
-			identifier: laravel.relationExistence
-			count: 3
-			path: app/Http/Controllers/API/ChatController.php
-
-		-
 			message: '#^Call to an undefined method object\:\:explode\(\)\.$#'
 			identifier: method.notFound
 			count: 1
