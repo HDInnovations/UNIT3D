@@ -37,12 +37,6 @@ parameters:
 			path: app/Console/Commands/AutoGroup.php
 
 		-
-			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/GitUpdater.php
-
-		-
 			message: '#^Property Illuminate\\Console\\Command\:\:\$output \(Illuminate\\Console\\OutputStyle\) does not accept Symfony\\Component\\Console\\Output\\ConsoleOutput\.$#'
 			identifier: assign.propertyType
 			count: 1
