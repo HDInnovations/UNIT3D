@@ -21,6 +21,7 @@ use App\Models\FailedLoginAttempt;
 use App\Models\Group;
 use App\Models\User;
 use App\Notifications\FailedLogin;
+use App\Rules\HiddenCaptcha;
 use App\Services\Unit3dAnnounce;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -105,7 +106,7 @@ class FortifyServiceProvider extends ServiceProvider
             $request->validate([
                 'username' => 'required|string',
                 'password' => 'required|string',
-                'captcha'  => Rule::when(config('captcha.enabled'), 'hiddencaptcha')
+                'captcha'  => Rule::when(config('captcha.enabled'), [new HiddenCaptcha()])
             ]);
 
             $user = User::query()->where('username', $request->string('username')->toString())->first();

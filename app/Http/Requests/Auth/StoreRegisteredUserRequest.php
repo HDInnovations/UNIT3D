@@ -18,6 +18,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Models\User;
 use App\Rules\EmailBlacklist;
+use App\Rules\HiddenCaptcha;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Attributes\MergeValidationRules;
 use Spatie\LaravelData\Attributes\Validation\AlphaDash;
@@ -63,7 +64,7 @@ class StoreRegisteredUserRequest extends Data
             ],
             'captcha' => [
                 Rule::excludeIf(config('captcha.enabled') === false),
-                Rule::when(config('captcha.enabled') === true, 'hiddencaptcha'),
+                Rule::when(config('captcha.enabled') === true, [new HiddenCaptcha()]),
             ],
             'email' => [
                 Rule::when(config('email-blacklist.enabled') === true, fn () => new EmailBlacklist()),

@@ -17,7 +17,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Helpers\ByteUnits;
-use App\Helpers\HiddenCaptcha;
 use App\Http\Middleware\BlockIpAddress;
 use App\Http\Middleware\CheckApiScope;
 use App\Http\Middleware\CheckForAdmin;
@@ -57,9 +56,6 @@ class AppServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        // Hidden Captcha
-        $this->app->bind('hiddencaptcha', HiddenCaptcha::class);
-
         // Gabrielelana byte-units
         $this->app->bind(ByteUnitsInterface::class, ByteUnits::class);
     }
@@ -80,22 +76,6 @@ class AppServiceProvider extends ServiceProvider
 
         // Linkify
         Blade::directive('linkify', fn (?string $contentString) => "<?php echo (new \App\Helpers\Linkify)->linky(e({$contentString})); ?>");
-
-        $this->app['validator']->extendImplicit(
-            'hiddencaptcha',
-            function ($_attribute, $_value, $parameters, $validator) {
-                $minLimit = (isset($parameters[0]) && is_numeric($parameters[0])) ? $parameters[0] : 0;
-                $maxLimit = (isset($parameters[1]) && is_numeric($parameters[1])) ? $parameters[1] : 1_200;
-
-                if (!HiddenCaptcha::check($validator, $minLimit, $maxLimit)) {
-                    $validator->setCustomMessages(['hiddencaptcha' => 'Captcha error']);
-
-                    return false;
-                }
-
-                return true;
-            }
-        );
 
         // Add attributes to vite scripts and styles
         Vite::useScriptTagAttributes([
