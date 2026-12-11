@@ -50,7 +50,7 @@
         "pestphp/pest-plugin-laravel": "5.0.1",
         "pestphp/pest-plugin-livewire": "5.0.0",
         "pestphp/pest-plugin-type-coverage": "5.1.2",
-        "phpstan/phpstan": "^2.3.7",
+        "phpstan/phpstan": "^2.4.0",
         "ryoluo/sail-ssl": "^1.4.0",
         "spatie/laravel-ignition": "^2.12.1"
     },

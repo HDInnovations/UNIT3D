@@ -396,6 +396,7 @@ class MediaInfo
             }
         }
 
+        /** @phpstan-ignore return.type (PHPStan incorrectly oversimplifies the return type to array<literal-string&non-falsy-string, float|string>) */
         return $output;
     }
 
