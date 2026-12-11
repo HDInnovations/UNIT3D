@@ -85,18 +85,6 @@ parameters:
 			path: app/Helpers/Bencode.php
 
 		-
-			message: '#^Method App\\Helpers\\Bencode\:\:bencode\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Helpers/Bencode.php
-
-		-
-			message: '#^Method App\\Helpers\\Bencode\:\:bencode\(\) has parameter \$d with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Helpers/Bencode.php
-
-		-
 			message: '#^Method App\\Helpers\\Bencode\:\:get_infohash\(\) has parameter \$t with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
