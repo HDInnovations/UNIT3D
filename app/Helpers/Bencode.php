@@ -167,7 +167,12 @@ class Bencode
         }
     }
 
-    public static function bencode($d)
+    /**
+     * @phpstan-type V string|int|float|array<array-key, V>
+     *
+     * @param V $d
+     */
+    public static function bencode(array|string|int|float $d): string
     {
         if (\is_array($d)) {
             $ret = 'l';
@@ -200,9 +205,7 @@ class Bencode
             return \strlen($d).':'.$d;
         }
 
-        if (\is_int($d) || \is_float($d)) {
-            return \sprintf('i%de', $d);
-        }
+        return \sprintf('i%de', $d);
     }
 
     public static function bdecode_file($filename)
