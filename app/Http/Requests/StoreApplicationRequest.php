@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\HiddenCaptcha;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule as LaravelRule;
 use Spatie\LaravelData\Attributes\MergeValidationRules;
@@ -50,7 +51,7 @@ class StoreApplicationRequest extends Data
         return [
             'captcha' => [
                 new Rule([
-                    LaravelRule::when(config('captcha.enabled'), 'hiddencaptcha'),
+                    LaravelRule::when(config('captcha.enabled'), [new HiddenCaptcha()]),
                 ])
             ]
         ];
