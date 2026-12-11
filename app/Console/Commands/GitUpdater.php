@@ -273,7 +273,7 @@ Press CTRL + C ANYTIME to abort!
 
         $this->execCommand('git fetch origin');
         $process = $this->execCommand('git diff ..origin/master --name-only');
-        $updatingFiles = array_filter(explode("\n", $process->getOutput()), 'strlen');
+        $updatingFiles = array_filter(explode("\n", $process->getOutput()), fn ($line) => \strlen($line) > 0);
 
         $updatingFiles = array_filter($updatingFiles, fn ($file) => array_all(self::EXCLUDED_DIRECTORIES, fn ($excludedDir) => !str_starts_with($file, $excludedDir.'/')));
 
@@ -290,7 +290,7 @@ Press CTRL + C ANYTIME to abort!
     private function getPathsToBackup(): array
     {
         $process = $this->execCommand('git diff master --name-only');
-        $paths = array_filter(explode("\n", $process->getOutput()), 'strlen');
+        $paths = array_filter(explode("\n", $process->getOutput()), fn ($line) => \strlen($line) > 0);
 
         $paths = array_filter($paths, fn ($file) => array_all(self::EXCLUDED_DIRECTORIES, fn ($excludedDir) => !str_starts_with($file, $excludedDir.'/')));
 
