@@ -26,7 +26,7 @@ return [
                             <li>Mantén la nota del subtítulo corta, NO se permiten URL/enlaces</li>
                         </ul>',
     'size' => 'Tamaño',
-    'subtitle-file' => 'Archivo de subtítulos',
+    'subtitle-file' => 'Archivo de subtítulo',
     'subtitle-file-types' => 'Los archivos aceptados son SRT, ASS, SUP y ZIP',
     'uploaded' => 'Subido',
     'uploader' => 'Subido por',
