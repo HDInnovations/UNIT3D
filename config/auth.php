@@ -74,7 +74,7 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'cache-user',
+            'driver' => App\Enums\AuthProvider::CACHE_USER->value,
             'model'  => App\Models\User::class,
         ],
 
