@@ -1,7 +1,6 @@
 includes:
-    - ./vendor/calebdw/larastan/extension.neon
+    - ./vendor/calebdw/phpstan-laravel/extension.neon
     - ./vendor/calebdw/larastan-livewire/extension.neon
-    #- ./vendor/tomasvotruba/bladestan/config/extension.neon
     - ./phpstan-baseline.neon
 parameters:
     tmpDir: .phpstan.cache
@@ -15,13 +14,13 @@ parameters:
         - resources
         - routes
     excludePaths:
-        - app/Helpers/Markdown.php
-        - app/Helpers/MarkdownExtra.php
-        - app/Http/Livewire/TmdbPersonCredit.php
-        - app/Http/Livewire/TorrentSearch.php
         - bootstrap/cache
     level: 7
-    checkOctaneCompatibility: true
+    laravel:
+        scanSchema: false
+        rules:
+            octaneCompatibility: true
+            unnecessaryEnumerableToArrayCall: false
     ignoreErrors:
         -
             message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Torrent\>\:\:searchable\(\)\.$#'
@@ -34,3 +33,8 @@ parameters:
             identifier: method.notFound
         -
             identifier: nullsafe.neverNull
+        -
+            message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder<App\\Models\\[a-zA-Z]+>::orderBy\(\) expects .asc.|.desc.|SortDirection, (string|non-falsy-string) given\.$#'
+            identifier: argument.type   
+rules:
+    - App\PHPStan\Rules\RestrictRequestPropertyAccessRule

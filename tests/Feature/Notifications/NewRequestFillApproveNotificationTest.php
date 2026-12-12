@@ -15,7 +15,6 @@ declare(strict_types=1);
  */
 
 use App\Models\Bot;
-use App\Models\Chatroom;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Resolution;
@@ -38,9 +37,6 @@ test('accept a request fill creates a notification for the filler', function ():
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $requester = User::factory()->create();
@@ -79,11 +75,11 @@ test('accept a request fill creates a notification for the filler', function ():
 
     $response->assertRedirect(route('requests.show', $torrentRequest));
 
-    Notification::assertSentTo(
-        [$filler],
-        NewRequestFillApprove::class
+    Notification::assertSentToTimes(
+        $filler,
+        NewRequestFillApprove::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('accept a request fill creates a notification for the filler when request accept notifications are not disabled for specific group', function (): void {
@@ -94,9 +90,6 @@ test('accept a request fill creates a notification for the filler when request a
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $randomGroup = Group::factory()->create();
@@ -138,14 +131,14 @@ test('accept a request fill creates a notification for the filler when request a
 
     $response->assertRedirect(route('requests.show', $torrentRequest));
 
-    Notification::assertSentTo(
-        [$filler],
-        NewRequestFillApprove::class
+    Notification::assertSentToTimes(
+        $filler,
+        NewRequestFillApprove::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
-test('accept a request fill creates a notification for the filler when all notifications are disabled', function (): void {
+test('accept a request fill does not create a notification for the filler when all notifications are disabled', function (): void {
     Notification::fake();
 
     // Required for ChatRepository()
@@ -153,9 +146,6 @@ test('accept a request fill creates a notification for the filler when all notif
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $randomGroup = Group::factory()->create();
@@ -196,10 +186,10 @@ test('accept a request fill creates a notification for the filler when all notif
 
     $response->assertRedirect(route('requests.show', $torrentRequest));
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($filler);
 });
 
-test('accept a request fill creates a notification for the filler when fill approve notifications are disabled', function (): void {
+test('accept a request fill does not create a notification for the filler when fill approve notifications are disabled', function (): void {
     Notification::fake();
 
     // Required for ChatRepository()
@@ -207,9 +197,6 @@ test('accept a request fill creates a notification for the filler when fill appr
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $requester = User::factory()->create();
@@ -248,10 +235,10 @@ test('accept a request fill creates a notification for the filler when fill appr
 
     $response->assertRedirect(route('requests.show', $torrentRequest));
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($filler);
 });
 
-test('accept a request fill creates a notification for the filler when request notifications are disabled for specific group', function (): void {
+test('accept a request fill does not create a notification for the filler when request notifications are disabled for specific group', function (): void {
     Notification::fake();
 
     // Required for ChatRepository()
@@ -259,9 +246,6 @@ test('accept a request fill creates a notification for the filler when request n
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -305,5 +289,5 @@ test('accept a request fill creates a notification for the filler when request n
 
     $response->assertRedirect(route('requests.show', $torrentRequest));
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($filler);
 });

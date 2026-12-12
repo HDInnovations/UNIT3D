@@ -51,7 +51,7 @@ class ChatRoomController extends Controller
      */
     public function store(StoreChatRoomRequest $request): \Illuminate\Http\RedirectResponse
     {
-        Chatroom::create($request->validated());
+        Chatroom::query()->create($request->toArray());
 
         return to_route('staff.chatrooms.index')
             ->with('success', 'Chatroom successfully added');
@@ -72,7 +72,7 @@ class ChatRoomController extends Controller
      */
     public function update(UpdateChatRoomRequest $request, Chatroom $chatroom): \Illuminate\Http\RedirectResponse
     {
-        $chatroom->update($request->validated());
+        $chatroom->update($request->toArray());
 
         return to_route('staff.chatrooms.index')
             ->with('success', 'Chatroom successfully modified');
@@ -85,15 +85,9 @@ class ChatRoomController extends Controller
      */
     public function destroy(Chatroom $chatroom): \Illuminate\Http\RedirectResponse
     {
-        $default = Chatroom::query()
-            ->when(
-                \is_int(config('chat.system_chatroom')),
-                fn ($query) => $query->where('id', '=', config('chat.system_chatroom')),
-                fn ($query) => $query->where('name', '=', config('chat.system_chatroom')),
-            )
-            ->soleValue('id');
+        $default = Chatroom::systemChatroom()->id;
 
-        User::whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
+        User::query()->whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
 
         $chatroom->delete();
 

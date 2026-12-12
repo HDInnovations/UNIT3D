@@ -30,15 +30,20 @@ use App\Achievements\UserMadeComment;
 use App\Achievements\UserMadeTenComments;
 use App\Enums\ModerationStatus;
 use App\Models\Article;
+use App\Models\Category;
+use App\Models\Chatroom;
+use App\Models\IgdbGame;
 use App\Models\TmdbCollection;
+use App\Models\TmdbMovie;
+use App\Models\TmdbTv;
 use App\Models\Playlist;
 use App\Models\Ticket;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
 use App\Models\User;
+use App\Notifications\Chatbox\CommentCreate;
 use App\Notifications\NewComment;
 use App\Notifications\NewCommentTag;
-use App\Repositories\ChatRepository;
 use App\Traits\CastLivewireProperties;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Component;
@@ -47,11 +52,11 @@ class Comment extends Component
 {
     use CastLivewireProperties;
 
-    protected ChatRepository $chatRepository;
-
-    public null|Article|TmdbCollection|Playlist|Ticket|Torrent|TorrentRequest $model;
+    public null|Article|IgdbGame|Playlist|Ticket|TmdbCollection|TmdbMovie|TmdbTv|Torrent|TorrentRequest $model;
 
     public \App\Models\Comment $comment;
+
+    public ?Category $category = null;
 
     public bool $anon = false;
 
@@ -71,11 +76,6 @@ class Comment extends Component
     public bool $isEditing = false;
 
     public string $editState = '';
-
-    final public function boot(ChatRepository $chatRepository): void
-    {
-        $this->chatRepository = $chatRepository;
-    }
 
     final public function mount(): void
     {
@@ -157,17 +157,21 @@ class Comment extends Component
                 $ticket = $this->model;
 
                 if ($this->user->id !== $ticket->staff_id && $ticket->staff_id !== null) {
-                    User::find($ticket->staff_id)->notify(new NewComment($this->model, $reply));
+                    User::query()->find($ticket->staff_id)?->notify(new NewComment($this->model, $reply));
                     $this->model->update(['staff_read' => false]);
                 }
 
                 if ($this->user->id !== $ticket->user_id) {
-                    User::find($ticket->user_id)->notify(new NewComment($this->model, $reply));
+                    User::query()->find($ticket->user_id)?->notify(new NewComment($this->model, $reply));
                     $this->model->update(['user_read' => false]);
                 }
 
                 if (!\in_array($this->comment->user_id, [$ticket->staff_id, $ticket->user_id, $this->user->id])) {
-                    User::find($this->comment->user_id)->notify(new NewComment($this->model, $reply));
+                    $staff = User::query()->with('group')->find($this->comment->user_id);
+
+                    if ($staff !== null && $staff->group->is_modo) {
+                        $staff->notify(new NewComment($ticket, $reply));
+                    }
                 }
 
                 break;
@@ -176,46 +180,23 @@ class Comment extends Component
             case TorrentRequest::class:
             case Torrent::class:
                 if ($this->user->id !== $this->model->user_id) {
-                    User::find($this->model->user_id)?->notify(new NewComment($this->model, $reply));
+                    User::query()->find($this->model->user_id)?->notify(new NewComment($this->model, $reply));
                 }
 
                 if ($this->user->id !== $this->comment->user_id && $this->comment->user_id !== $this->model->user_id) {
-                    User::find($this->comment->user_id)?->notify(new NewComment($this->model, $reply));
+                    User::query()->find($this->comment->user_id)?->notify(new NewComment($this->model, $reply));
                 }
 
                 break;
         }
 
         // User Tagged Notification
-        $users = User::whereIn('username', $this->taggedUsers())->get();
+        $users = User::query()->whereIn('username', $this->taggedUsers())->get();
         Notification::sendNow($users, new NewCommentTag($this->model, $reply));
 
         if (!$this->model instanceof Ticket) {
             // Auto Shout
-            $username = $reply->anon ? 'An anonymous user' : '[url='.href_profile($this->user).']'.$this->user->username.'[/url]';
-
-            switch ($this->model::class) {
-                case Article::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Article [url='.href_article($this->model).']'.$this->model->title.'[/url]');
-
-                    break;
-                case TmdbCollection::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Collection [url='.href_collection($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-                case Playlist::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Playlist [url='.href_playlist($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-                case TorrentRequest::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Torrent Request [url='.href_request($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-                case Torrent::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Torrent [url='.href_torrent($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-            }
+            Chatroom::systemChatroom()->notify(new CommentCreate($reply, $this->category));
 
             // Achievements
             if (!$reply->anon) {

@@ -28,14 +28,15 @@ use App\Achievements\UserMade700Posts;
 use App\Achievements\UserMade800Posts;
 use App\Achievements\UserMade900Posts;
 use App\Achievements\UserMadeFirstPost;
+use App\Models\Chatroom;
 use App\Models\Forum;
 use App\Models\ForumPermission;
 use App\Models\Post;
 use App\Models\Subscription;
 use App\Models\Topic;
 use App\Models\User;
+use App\Notifications\Chatbox\TopicCreate;
 use App\Notifications\NewTopic;
-use App\Repositories\ChatRepository;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -44,13 +45,6 @@ use Exception;
  */
 class TopicController extends Controller
 {
-    /**
-     * TopicController Constructor.
-     */
-    public function __construct(private readonly ChatRepository $chatRepository)
-    {
-    }
-
     /**
      * Topics index.
      */
@@ -66,9 +60,9 @@ class TopicController extends Controller
     {
         $user = $request->user();
 
-        $topic = Topic::with('user', 'forum.category')->authorized(canReadTopic: true)->findOrFail($id);
+        $topic = Topic::query()->with('user', 'forum.category')->authorized(canReadTopic: true)->findOrFail($id);
 
-        $subscription = Subscription::where('user_id', '=', $user->id)->where('topic_id', '=', $id)->first();
+        $subscription = Subscription::query()->where('user_id', '=', $user->id)->where('topic_id', '=', $id)->first();
 
         $topic->views++;
         $topic->save();
@@ -88,9 +82,7 @@ class TopicController extends Controller
      */
     public function create(Request $request, int $id): \Illuminate\Contracts\View\Factory|\Illuminate\View\View|\Illuminate\Http\RedirectResponse
     {
-        $user = $request->user();
-
-        $forum = Forum::with('category')->authorized(canStartTopic: true)->findOrFail($id);
+        $forum = Forum::query()->with('category')->authorized(canStartTopic: true)->findOrFail($id);
 
         return view('forum.forum-topic.create', [
             'forum' => $forum,
@@ -111,8 +103,8 @@ class TopicController extends Controller
         $user = $request->user();
         $forum = Forum::authorized(canStartTopic: true)->findOrFail($id);
 
-        $topic = Topic::create([
-            'name'               => $request->title,
+        $topic = Topic::query()->create([
+            'name'               => $request->string('title')->toString(),
             'state'              => 'open',
             'first_post_user_id' => $user->id,
             'last_post_user_id'  => $user->id,
@@ -122,7 +114,7 @@ class TopicController extends Controller
             'num_post'           => 1,
         ]);
 
-        $post = Post::create([
+        $post = Post::query()->create([
             'content'  => $request->input('content'),
             'anon'     => $request->boolean('anon'),
             'user_id'  => $user->id,
@@ -144,9 +136,6 @@ class TopicController extends Controller
         ]);
 
         // Post To ShoutBox
-        $appUrl = config('app.url');
-        $topicUrl = \sprintf('%s/forums/topics/%s', $appUrl, $topic->id);
-        $profileUrl = \sprintf('%s/users/%s', $appUrl, $user->username);
 
         if (config('other.staff-forum-notify') && ($forum->id == config('other.staff-forum-id') || $forum->forum_category_id == config('other.staff-forum-id'))) {
             $staffers = User::query()
@@ -158,18 +147,7 @@ class TopicController extends Controller
                 $staffer->notify(new NewTopic('staff', $user, $topic, $post));
             }
         } else {
-            $isChatboxPrivy = $forum->permissions()
-                ->where('read_topic', '=', true)
-                ->whereRelation('group', 'slug', '=', 'user')
-                ->exists();
-
-            if ($isChatboxPrivy) {
-                if ($post->anon) {
-                    $this->chatRepository->systemMessage(\sprintf('An anonymous user has created a new topic [url=%s]%s[/url]', $topicUrl, $topic->name));
-                } else {
-                    $this->chatRepository->systemMessage(\sprintf('[url=%s]%s[/url] has created a new topic [url=%s]%s[/url]', $profileUrl, $user->username, $topicUrl, $topic->name));
-                }
-            }
+            Chatroom::systemChatroom()->notify(new TopicCreate($topic, $post->anon));
 
             $subscribers = User::query()
                 ->where('id', '!=', $topic->first_post_user_id)
@@ -215,11 +193,11 @@ class TopicController extends Controller
     {
         $user = $request->user();
 
-        $topic = Topic::with('forum.category')->authorized(canReadTopic: true, canReplyTopic: true)->findOrFail($id);
+        $topic = Topic::query()->with('forum.category')->authorized(canReadTopic: true, canReplyTopic: true)->findOrFail($id);
 
         abort_unless($user->group->is_modo || $user->id === $topic->first_post_user_id, 403);
 
-        $categories = Forum::with('category:id,name')
+        $categories = Forum::query()->with('category:id,name')
             ->authorized(canReadTopic: true, canStartTopic: true)
             ->get()
             ->groupBy('category.name');
@@ -246,12 +224,12 @@ class TopicController extends Controller
 
         abort_unless($user->group->is_modo || $user->id === $topic->first_post_user_id, 403);
 
-        $newForum = Forum::authorized(canStartTopic: true)->whereKey($request->forum_id)->sole();
+        $newForum = Forum::authorized(canStartTopic: true)->whereKey($request->integer('forum_id'))->sole();
 
         $oldForum = $topic->forum;
 
         $topic->update([
-            'name'     => $request->name,
+            'name'     => $request->string('name')->toString(),
             'forum_id' => $newForum->id,
         ]);
 
@@ -303,7 +281,7 @@ class TopicController extends Controller
      */
     public function destroy(int $id): \Illuminate\Http\RedirectResponse
     {
-        $topic = Topic::findOrFail($id);
+        $topic = Topic::query()->findOrFail($id);
 
         $topic->posts()->delete();
         $topic->delete();
@@ -331,7 +309,7 @@ class TopicController extends Controller
      */
     public function close(int $id): \Illuminate\Http\RedirectResponse
     {
-        $topic = Topic::findOrFail($id);
+        $topic = Topic::query()->findOrFail($id);
         $topic->state = 'close';
         $topic->save();
 
@@ -344,7 +322,7 @@ class TopicController extends Controller
      */
     public function open(int $id): \Illuminate\Http\RedirectResponse
     {
-        $topic = Topic::findOrFail($id);
+        $topic = Topic::query()->findOrFail($id);
         $topic->state = 'open';
         $topic->save();
 
@@ -357,7 +335,7 @@ class TopicController extends Controller
      */
     public function pin(Request $request, int $id): \Illuminate\Http\RedirectResponse
     {
-        $topic = Topic::findOrFail($id);
+        $topic = Topic::query()->findOrFail($id);
         $topic->priority = $request->integer('priority');
         $topic->save();
 
@@ -370,7 +348,7 @@ class TopicController extends Controller
      */
     public function unpin(int $id): \Illuminate\Http\RedirectResponse
     {
-        $topic = Topic::findOrFail($id);
+        $topic = Topic::query()->findOrFail($id);
         $topic->priority = 0;
         $topic->save();
 
@@ -383,7 +361,7 @@ class TopicController extends Controller
      */
     public function permalink(int $topicId, int $postId): \Illuminate\Http\RedirectResponse
     {
-        $index = Post::where('topic_id', '=', $topicId)->where('id', '<', $postId)->count();
+        $index = Post::query()->where('topic_id', '=', $topicId)->where('id', '<', $postId)->count();
 
         return to_route('topics.show', [
             'id'   => $topicId,
