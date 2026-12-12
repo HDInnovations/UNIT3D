@@ -39,7 +39,7 @@ class CacheUserProvider extends EloquentUserProvider
             return;
         }
 
-        return CacheUser::user($identifier);
+        return CacheUser::user((int) $identifier);
     }
 
     /**
@@ -52,7 +52,7 @@ class CacheUserProvider extends EloquentUserProvider
             return;
         }
 
-        $model = CacheUser::user($identifier);
+        $model = CacheUser::user((int) $identifier);
 
         if (!$model) {
             return;

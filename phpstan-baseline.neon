@@ -145,12 +145,6 @@ parameters:
 			path: app/Helpers/Bencode.php
 
 		-
-			message: '#^Method App\\Helpers\\CacheUser\:\:user\(\) should return App\\Models\\User\|null but returns App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Helpers/CacheUser.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\API\\BaseController\:\:sendError\(\) has parameter \$code with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1

@@ -20,7 +20,7 @@ use App\Models\User;
 
 class CacheUser
 {
-    public static function user(mixed $id): ?User
+    public static function user(int $id): ?User
     {
         return cache()->remember('cachedUser.'.$id, 30, fn () => User::query()->find($id));
     }
