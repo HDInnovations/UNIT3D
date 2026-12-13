@@ -55,6 +55,7 @@ class ReportController extends Controller
                     'reported_user_id'    => $torrentRequest->user_id,
                     'title'               => $torrentRequest->name,
                     'message'             => $request->message,
+                    'user_read'           => true,
                 ]);
 
                 break;
@@ -68,6 +69,7 @@ class ReportController extends Controller
                     'reported_user_id'    => $torrent->user_id,
                     'title'               => $torrent->name,
                     'message'             => $request->message,
+                    'user_read'           => true,
                 ]);
 
                 break;
@@ -80,6 +82,7 @@ class ReportController extends Controller
                     'reported_user_id' => $user->id,
                     'title'            => $user->username,
                     'message'          => $request->message,
+                    'user_read'        => true,
                 ]);
 
                 break;
