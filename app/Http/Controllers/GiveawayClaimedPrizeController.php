@@ -87,6 +87,6 @@ class GiveawayClaimedPrizeController extends Controller
             ]);
 
             return to_route('giveaways.show', ['giveaway' => $giveaway])->with('success', 'Congrats! You have won a prize!');
-        });
+        }, 5);
     }
 }
