@@ -828,20 +828,6 @@ Route::middleware(SetLanguage::class)->group(function (): void {
                 Route::get('/ghost-leechers', [App\Http\Controllers\Staff\CheaterController::class, 'index'])->name('index');
             });
 
-            // Commands
-            Route::prefix('commands')->middleware(CheckForOwner::class)->group(function (): void {
-                Route::get('/', [App\Http\Controllers\Staff\CommandController::class, 'index'])->name('commands.index');
-                Route::post('/maintenance-enable', [App\Http\Controllers\Staff\CommandController::class, 'maintenanceEnable']);
-                Route::post('/maintenance-disable', [App\Http\Controllers\Staff\CommandController::class, 'maintenanceDisable']);
-                Route::post('/clear-cache', [App\Http\Controllers\Staff\CommandController::class, 'clearCache']);
-                Route::post('/clear-view-cache', [App\Http\Controllers\Staff\CommandController::class, 'clearView']);
-                Route::post('/clear-route-cache', [App\Http\Controllers\Staff\CommandController::class, 'clearRoute']);
-                Route::post('/clear-config-cache', [App\Http\Controllers\Staff\CommandController::class, 'clearConfig']);
-                Route::post('/clear-all-cache', [App\Http\Controllers\Staff\CommandController::class, 'clearAllCache']);
-                Route::post('/set-all-cache', [App\Http\Controllers\Staff\CommandController::class, 'setAllCache']);
-                Route::post('/test-email', [App\Http\Controllers\Staff\CommandController::class, 'testEmail']);
-            });
-
             // Distributors
             Route::prefix('distributors')->name('distributors.')->group(function (): void {
                 Route::get('/', [App\Http\Controllers\Staff\DistributorController::class, 'index'])->name('index');
