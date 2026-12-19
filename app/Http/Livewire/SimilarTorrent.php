@@ -222,7 +222,7 @@ class SimilarTorrent extends Component
 
     final public function updatedSelectPage(bool $value): void
     {
-        $this->checked = $value ? collect($this->torrents)->flatten()->pluck('id')->toArray() : [];
+        $this->checked = $value ? collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->toArray() : [];
     }
 
     final public function updatedChecked(): void
