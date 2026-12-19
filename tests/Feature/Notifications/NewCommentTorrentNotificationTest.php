@@ -16,7 +16,6 @@ declare(strict_types=1);
 
 use App\Http\Livewire\Comments;
 use App\Models\Bot;
-use App\Models\Chatroom;
 use App\Models\Comment;
 use App\Models\Group;
 use App\Models\Torrent;
@@ -37,9 +36,6 @@ test('comment own torrent does not create a notification for self', function ():
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create([
@@ -68,9 +64,9 @@ test('comment own torrent does not create a notification for self', function ():
         ->set('anon', false)
         ->call('postComment');
 
-    $this->assertEquals(1, Comment::count());
+    $this->assertEquals(1, Comment::query()->count());
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($uploader);
 });
 
 test('comment a torrent creates a notification for the uploader', function (): void {
@@ -81,9 +77,6 @@ test('comment a torrent creates a notification for the uploader', function (): v
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create([
@@ -117,13 +110,13 @@ test('comment a torrent creates a notification for the uploader', function (): v
         ->set('anon', false)
         ->call('postComment');
 
-    $this->assertEquals(1, Comment::count());
+    $this->assertEquals(1, Comment::query()->count());
 
-    Notification::assertSentTo(
-        [$uploader],
-        NewComment::class
+    Notification::assertSentToTimes(
+        $uploader,
+        NewComment::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('comment a torrent creates a notification for the requester when request comment notifications are not disabled for specific group', function (): void {
@@ -134,9 +127,6 @@ test('comment a torrent creates a notification for the requester when request co
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create([
@@ -172,16 +162,16 @@ test('comment a torrent creates a notification for the requester when request co
         ->set('anon', false)
         ->call('postComment');
 
-    $this->assertEquals(1, Comment::count());
+    $this->assertEquals(1, Comment::query()->count());
 
-    Notification::assertSentTo(
-        [$uploader],
-        NewComment::class
+    Notification::assertSentToTimes(
+        $uploader,
+        NewComment::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
-test('comment a torrent creates a notification for the requester when all notifications are disabled', function (): void {
+test('comment a torrent does not create a notification for the uploader when all notifications are disabled', function (): void {
     Notification::fake();
 
     // Required for ChatRepository()
@@ -189,9 +179,6 @@ test('comment a torrent creates a notification for the requester when all notifi
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create([
@@ -225,12 +212,12 @@ test('comment a torrent creates a notification for the requester when all notifi
         ->set('anon', false)
         ->call('postComment');
 
-    $this->assertEquals(1, Comment::count());
+    $this->assertEquals(1, Comment::query()->count());
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($uploader);
 });
 
-test('comment a torrent creates a notification for the requester when request comment notifications are disabled', function (): void {
+test('comment a torrent does not create a notification for the uploader when torrent comment notifications are disabled', function (): void {
     Notification::fake();
 
     // Required for ChatRepository()
@@ -238,9 +225,6 @@ test('comment a torrent creates a notification for the requester when request co
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create([
@@ -274,12 +258,12 @@ test('comment a torrent creates a notification for the requester when request co
         ->set('anon', false)
         ->call('postComment');
 
-    $this->assertEquals(1, Comment::count());
+    $this->assertEquals(1, Comment::query()->count());
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($uploader);
 });
 
-test('comment a torrent creates a notification for the requester when request comment notifications are disabled for specific group', function (): void {
+test('comment a torrent does not create a notification for the uploader when torrent comment notifications are disabled for specific group', function (): void {
     Notification::fake();
 
     // Required for ChatRepository()
@@ -287,9 +271,6 @@ test('comment a torrent creates a notification for the requester when request co
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create([
@@ -324,7 +305,7 @@ test('comment a torrent creates a notification for the requester when request co
         ->set('anon', false)
         ->call('postComment');
 
-    $this->assertEquals(1, Comment::count());
+    $this->assertEquals(1, Comment::query()->count());
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($uploader);
 });

@@ -20,8 +20,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreCategoryRequest;
 use App\Http\Requests\Staff\UpdateCategoryRequest;
 use App\Models\Category;
-use Intervention\Image\Facades\Image;
 use Exception;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -35,7 +35,7 @@ class CategoryController extends Controller
     public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.category.index', [
-            'categories' => Category::orderBy('position')->get(),
+            'categories' => Category::query()->orderBy('position')->get(),
         ]);
     }
 
@@ -52,24 +52,20 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): \Illuminate\Http\RedirectResponse
     {
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
+        if ($request->image !== null) {
+            $filename = 'category-'.uniqid('', true).'.png';
 
-            abort_if(\is_array($image), 400);
-
-            $filename = 'category-'.uniqid('', true).'.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('category-images')->path($filename);
-            Image::make($image->getRealPath())->fit(50, 50)->encode('png', 100)->save($path);
+            Image::fromUpload($request->image)
+                ->cover(50, 50)
+                ->toPng()
+                ->quality(100)
+                ->storeAs('', $filename, 'category-images');
         }
 
-        Category::create([
-            'image'      => $filename ?? null,
-            'no_meta'    => $request->meta === 'no',
-            'music_meta' => $request->meta === 'music',
-            'game_meta'  => $request->meta === 'game',
-            'tv_meta'    => $request->meta === 'tv',
-            'movie_meta' => $request->meta === 'movie',
-        ] + $request->validated());
+        Category::query()->create([
+            ...$request->toArray(),
+            'image' => $filename ?? null
+        ]);
 
         return to_route('staff.categories.index')
             ->with('success', 'Category successfully added');
@@ -90,14 +86,14 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): \Illuminate\Http\RedirectResponse
     {
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
+        if ($request->image !== null) {
+            $filename = 'category-'.uniqid('', true).'.png';
 
-            abort_if(\is_array($image), 400);
-
-            $filename = 'category-'.uniqid('', true).'.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('category-images')->path($filename);
-            Image::make($image->getRealPath())->fit(50, 50)->encode('png', 100)->save($path);
+            Image::fromUpload($request->image)
+                ->cover(50, 50)
+                ->toPng()
+                ->quality(100)
+                ->storeAs('', $filename, 'category-images');
 
             if ($category->image !== null) {
                 Storage::disk('category-images')->delete($category->image);
@@ -105,13 +101,9 @@ class CategoryController extends Controller
         }
 
         $category->update([
-            'image'      => $filename ?? null,
-            'no_meta'    => $request->meta === 'no',
-            'music_meta' => $request->meta === 'music',
-            'game_meta'  => $request->meta === 'game',
-            'tv_meta'    => $request->meta === 'tv',
-            'movie_meta' => $request->meta === 'movie',
-        ] + $request->validated());
+            ...$request->toArray(),
+            'image' => $filename ?? null
+        ]);
 
         return to_route('staff.categories.index')
             ->with('success', 'Category successfully modified');

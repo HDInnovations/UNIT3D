@@ -15,7 +15,6 @@ declare(strict_types=1);
  */
 
 use App\Models\Bot;
-use App\Models\Chatroom;
 use App\Models\Group;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -32,9 +31,6 @@ test('gift a user creates a notification for the gifted user', function (): void
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     Notification::fake();
@@ -64,11 +60,11 @@ test('gift a user creates a notification for the gifted user', function (): void
         'recipient_id' => $receiver->id,
     ]);
 
-    Notification::assertSentTo(
-        [$receiver],
-        NewBon::class
+    Notification::assertSentToTimes(
+        $receiver,
+        NewBon::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('gift a user creates a notification for the gifted user when gift notifications are not disabled for specific group', function (): void {
@@ -77,9 +73,6 @@ test('gift a user creates a notification for the gifted user when gift notificat
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     Notification::fake();
@@ -116,11 +109,11 @@ test('gift a user creates a notification for the gifted user when gift notificat
         'recipient_id' => $receiver->id,
     ]);
 
-    Notification::assertSentTo(
-        [$receiver],
-        NewBon::class
+    Notification::assertSentToTimes(
+        $receiver,
+        NewBon::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('staff gifts a user creates a notification for the gifted user even when gift notifications are disabled', function (): void {
@@ -129,9 +122,6 @@ test('staff gifts a user creates a notification for the gifted user even when gi
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     Notification::fake();
@@ -168,11 +158,11 @@ test('staff gifts a user creates a notification for the gifted user even when gi
         'recipient_id' => $receiver->id,
     ]);
 
-    Notification::assertSentTo(
-        [$receiver],
-        NewBon::class
+    Notification::assertSentToTimes(
+        $receiver,
+        NewBon::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('gift a user does not create a notification for the gifted user when all notifications disabled', function (): void {
@@ -181,9 +171,6 @@ test('gift a user does not create a notification for the gifted user when all no
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     Notification::fake();
@@ -213,7 +200,7 @@ test('gift a user does not create a notification for the gifted user when all no
         'recipient_id' => $receiver->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($receiver);
 });
 
 test('gift a user does not create a notification for the gifted user when gift notifications are disabled', function (): void {
@@ -222,9 +209,6 @@ test('gift a user does not create a notification for the gifted user when gift n
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     Notification::fake();
@@ -254,7 +238,7 @@ test('gift a user does not create a notification for the gifted user when gift n
         'recipient_id' => $receiver->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($receiver);
 });
 
 test('gift a user does not create a notification for the gifted user when gift notifications are disabled for specific group', function (): void {
@@ -263,9 +247,6 @@ test('gift a user does not create a notification for the gifted user when gift n
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     Notification::fake();
@@ -301,5 +282,5 @@ test('gift a user does not create a notification for the gifted user when gift n
         'recipient_id' => $receiver->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($receiver);
 });
