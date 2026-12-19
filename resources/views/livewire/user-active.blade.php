@@ -380,4 +380,5 @@
         </div>
         {{ $actives->links('partials.pagination') }}
     </section>
+    <x-user.transfer-statistics :title="__('user.filtered-statistics')" :stats="$filteredStats" />
 </div>

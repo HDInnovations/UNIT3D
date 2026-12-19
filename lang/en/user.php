@@ -104,6 +104,7 @@ return [
     'expires-on'                => 'Expires on',
     'extra'                     => 'Extra',
     'filled-request'            => 'Filled members requests',
+    'filtered-statistics'       => 'Filtered statistics',
     'follow'                    => 'Follow',
     'follow-already'            => 'You are already following this user',
     'follow-not-to-begin-with'  => 'You are not following this user to begin with',
