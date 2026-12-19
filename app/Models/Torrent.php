@@ -188,7 +188,7 @@ final class Torrent extends Model
             torrents.distributor_id,
             torrents.region_id,
             torrents.personal_release,
-            LOWER(HEX(torrents.info_hash)) AS info_hash,
+            torrents.info_hash,
             (
                 SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
                     'user_id', history.user_id
