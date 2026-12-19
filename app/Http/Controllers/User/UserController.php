@@ -32,7 +32,6 @@ use Assada\Achievements\Model\AchievementProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 
 /**
  * @see \Tests\Todo\Feature\Http\Controllers\UserControllerTest
@@ -183,21 +182,11 @@ class UserController extends Controller
             $isGif = strtolower($image->getClientOriginalExtension()) === 'gif';
             $filename = $user->username.'.'.($isGif ? 'gif' : 'png');
 
-            if ($isGif) {
-                Validator::make($request->all(), [
-                    'image' => 'required|dimensions:ratio=1/1',
-                ], [
-                    'image.dimensions' => 'Only square avatars are accepted.',
-                ])->validate();
-
-                $image->storeAs('', $filename, 'user-avatars');
-            } else {
-                Image::fromUpload($image)
-                    ->cover(150, 150)
-                    ->toPng()
-                    ->quality(100)
-                    ->storeAs('', $filename, 'user-avatars');
-            }
+            Image::fromUpload($image)
+                ->cover(150, 150)
+                ->when($isGif, fn ($image) => $image->toGif(), fn ($image) => $image->toPng())
+                ->toPng()
+                ->storeAs('', $filename, 'user-avatars');
 
             if ($user->image !== $filename) {
                 $oldAvatar = $user->image;
@@ -230,19 +219,10 @@ class UserController extends Controller
             $isGif = strtolower($image->getClientOriginalExtension()) === 'gif';
             $filename = uniqid('', true).'_icon.'.($isGif ? 'gif' : 'png');
 
-            if ($isGif) {
-                $request->validate([
-                    'icon' => 'dimensions:ratio=1/1',
-                ]);
-
-                $image->storeAs('', $filename, 'user-icons');
-            } else {
-                Image::fromUpload($image)
-                    ->cover(30, 30)
-                    ->toPng()
-                    ->quality(100)
-                    ->storeAs('', $filename, 'user-icons');
-            }
+            Image::fromUpload($image)
+                ->cover(30, 30)
+                ->when($isGif, fn ($image) => $image->toGif(), fn ($image) => $image->toPng())
+                ->storeAs('', $filename, 'user-icons');
 
             if ($user->icon !== $filename) {
                 $oldIcon = $user->icon;
