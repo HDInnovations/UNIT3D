@@ -62,11 +62,6 @@ class InviteController extends Controller
                 ->withErrors(trans('user.invites-banned'));
         }
 
-        if (!$user->is_donor && config('other.invites_restriced') && !\in_array($user->group->name, config('other.invite_groups'), true)) {
-            return to_route('home.index')
-                ->withErrors(trans('user.invites-disabled-group'));
-        }
-
         $minHours = config('other.hours-until-invite-after-2fa');
 
         if ($user->two_factor_confirmed_at === null || $user->two_factor_confirmed_at->addHours($minHours)->isFuture()) {
@@ -85,11 +80,6 @@ class InviteController extends Controller
     public function store(Request $request, User $user): \Illuminate\Http\RedirectResponse
     {
         abort_unless($request->user()->is($user) && ($user->can_invite ?? $user->group->can_invite), 403);
-
-        if (!$user->is_donor && config('other.invites_restriced') && !\in_array($user->group->name, config('other.invite_groups'), true)) {
-            return to_route('home.index')
-                ->withErrors(trans('user.invites-disabled-group'));
-        }
 
         if ($user->invites <= 0) {
             return to_route('users.invites.create', ['user' => $user])
