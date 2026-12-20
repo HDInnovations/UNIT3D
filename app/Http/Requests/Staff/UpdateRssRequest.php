@@ -26,7 +26,6 @@ use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 
 #[MergeValidationRules]
 class UpdateRssRequest extends Data
@@ -37,34 +36,34 @@ class UpdateRssRequest extends Data
         #[Max(999)]
         public int $position,
         #[Max(255)]
-        public Optional|string $search,
+        public ?string $search = null,
         #[Max(255)]
-        public Optional|string $uploader,
-        /** @var list<int>|Optional */
+        public ?string $uploader = null,
+        /** @var ?list<int> */
         #[Max(999)]
-        public Optional|array $categories,
-        /** @var list<int>|Optional */
+        public ?array $categories = null,
+        /** @var ?list<int> */
         #[Max(999)]
-        public Optional|array $types,
-        /** @var list<int>|Optional */
+        public ?array $types = null,
+        /** @var ?list<int> */
         #[Max(999)]
-        public Optional|array $resolutions,
-        /** @var list<int>|Optional */
-        public Optional|array $genres,
-        public Optional|int $imdb,
-        public Optional|int $tvdb,
-        public Optional|int $tmdb,
-        public Optional|int $mal,
-        public Optional|bool $freeleech,
-        public Optional|bool $doubleupload,
-        public Optional|bool $featured,
-        public Optional|bool $highspeed,
-        public Optional|bool $internal,
-        public Optional|bool $personalrelease,
-        public Optional|bool $bookmark,
-        public Optional|bool $alive,
-        public Optional|bool $dying,
-        public Optional|bool $dead,
+        public ?array $resolutions = null,
+        /** @var ?list<int> */
+        public ?array $genres = null,
+        public ?int $imdb = null,
+        public ?int $tvdb = null,
+        public ?int $tmdb = null,
+        public ?int $mal = null,
+        public ?bool $freeleech = null,
+        public ?bool $doubleupload = null,
+        public ?bool $featured = null,
+        public ?bool $highspeed = null,
+        public ?bool $internal = null,
+        public ?bool $personalrelease = null,
+        public ?bool $bookmark = null,
+        public ?bool $alive = null,
+        public ?bool $dying = null,
+        public ?bool $dead = null,
     ) {
     }
 
