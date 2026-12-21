@@ -26,7 +26,7 @@ class HiddenCaptcha
     /**
      * Set the hidden captcha tags to put in your form.
      */
-    public static function render(string $mustBeEmptyField = '_username'): string
+    public static function render(string $mustBeEmptyField = 'website'): string
     {
         $ts = time();
         $random = Str::random(16);
