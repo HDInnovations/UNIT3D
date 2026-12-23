@@ -52,7 +52,7 @@ class TicketAttachmentController extends Controller
                 continue;
             }
 
-            $fileName = uniqid('', true).'.'.$file->getClientOriginalExtension();
+            $fileName = uniqid('', true).'.'.$file->extension();
             $file->storeAs('', $fileName, 'attachment-files');
 
             $attachment = new TicketAttachment();

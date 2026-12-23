@@ -52,7 +52,7 @@ class AttachmentUpload extends Component
 
         abort_unless($ticket->user_id === $this->user->id || $this->user->group->is_modo, 403);
 
-        $fileName = uniqid('', true).'.'.$this->attachment->getClientOriginalExtension();
+        $fileName = uniqid('', true).'.'.$this->attachment->extension();
 
         $this->attachment->storeAs('', $fileName, 'attachment-files');
 
