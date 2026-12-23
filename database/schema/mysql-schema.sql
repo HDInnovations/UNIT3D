@@ -847,7 +847,6 @@ CREATE TABLE `history` (
   KEY `history_completed_at_index` (`completed_at`),
   KEY `history_created_at_index` (`created_at`),
   KEY `history_deleted_at_user_id_created_at_index` (`deleted_at`,`user_id`,`created_at`),
-  KEY `history_torrent_id_index` (`torrent_id`),
   KEY `history_active_deleted_at_updated_at_index` (`active`,`deleted_at`,`updated_at`),
   CONSTRAINT `history_torrent_id_foreign` FOREIGN KEY (`torrent_id`) REFERENCES `torrents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `history_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
@@ -1208,7 +1207,6 @@ CREATE TABLE `password_reset_tokens` (
   `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` datetime DEFAULT NULL,
   PRIMARY KEY (`email`),
-  KEY `password_resets_email_index` (`email`),
   KEY `password_resets_token_index` (`token`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1233,8 +1231,8 @@ CREATE TABLE `peers` (
   `visible` tinyint(1) NOT NULL,
   PRIMARY KEY (`user_id`,`torrent_id`,`peer_id`),
   KEY `peers_idx_seeder_user_id` (`seeder`,`user_id`),
-  KEY `peers_torrent_id_foreign` (`torrent_id`),
   KEY `peers_active_index` (`active`),
+  KEY `peers_torrent_id_active_visible_seeder_index` (`torrent_id`,`active`,`visible`,`seeder`),
   CONSTRAINT `peers_torrent_id_foreign` FOREIGN KEY (`torrent_id`) REFERENCES `torrents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `peers_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -2252,8 +2250,6 @@ CREATE TABLE `torrents` (
   `balance_reset_at` timestamp NULL DEFAULT NULL,
   `info_hash` binary(20) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `name` (`name`),
-  KEY `fk_table1_categories1_idx` (`category_id`),
   KEY `imdb` (`imdb`),
   KEY `tvdb` (`tvdb`),
   KEY `mal` (`mal`),
@@ -2261,10 +2257,8 @@ CREATE TABLE `torrents` (
   KEY `torrents_type_id_index` (`type_id`),
   KEY `torrents_resolution_id_index` (`resolution_id`),
   KEY `torrents_personal_release_index` (`personal_release`),
-  KEY `torrents_status_index` (`status`),
   KEY `torrents_seeders_index` (`seeders`),
   KEY `torrents_leechers_index` (`leechers`),
-  KEY `torrents_sticky_index` (`sticky`),
   KEY `torrents_created_at_index` (`created_at`),
   KEY `torrents_bumped_at_index` (`bumped_at`),
   KEY `torrents_season_number_index` (`season_number`),
@@ -2272,7 +2266,6 @@ CREATE TABLE `torrents` (
   KEY `torrents_idx_status_resolut_created` (`status`,`resolution_id`,`created_at`),
   KEY `torrents_idx_status_catego_sticky_bumped` (`status`,`category_id`,`sticky`,`bumped_at`),
   KEY `torrents_idx_sticky_bumped_at` (`sticky`,`bumped_at`),
-  KEY `torrents_idx_status_info_hash` (`status`),
   KEY `torrents_fl_until_du_until_index` (`fl_until`,`du_until`),
   KEY `torrents_info_hash_index` (`info_hash`),
   KEY `torrents_user_id_anon_status_created_at_index` (`user_id`,`anon`,`status`,`created_at`),
@@ -2699,7 +2692,6 @@ CREATE TABLE `warnings` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `warnings_user_id_foreign` (`user_id`),
   KEY `warnings_warned_by_foreign` (`warned_by`),
   KEY `warnings_torrent_foreign` (`torrent_id`),
   KEY `warnings_deleted_by_foreign` (`deleted_by`),
@@ -3177,3 +3169,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (385,'2026_08_15_07
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (386,'2026_10_02_215905_remove_chat_censor_setting',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (387,'2026_10_12_075837_create_report_replies_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (388,'2026_10_25_061228_create_user_seed_size_history',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (389,'2026_12_23_162441_update_indexes',1);
