@@ -102,7 +102,7 @@ class TransactionController extends Controller
 
                     break;
                 case $bonExchange->invite:
-                    if (config('other.invites_restriced') && !\in_array($user->group->name, config('other.invite_groups'), true)) {
+                    if (!($user->can_invite ?? $user->group->can_invite)) {
                         return back()->withErrors(trans('user.invites-disabled-group'));
                     }
 

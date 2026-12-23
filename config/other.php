@@ -118,18 +118,10 @@ return [
     |
     | Invite System On/Off (Open Reg / Closed)
     | Expire time in days
-    |
-    | Restricted mode for invites. If set to true, invites will be restricted
-    | Exempt these groups from the invite restrictions
     */
     'invite-only'   => true,
     'invite_expire' => 14,
 
-    'invites_restriced' => false,
-    'invite_groups'     => [
-        'Administrator',
-        'Owner',
-    ],
     'max_unused_user_invites' => 1,
 
     'hours-until-invite-after-2fa' => 24,
