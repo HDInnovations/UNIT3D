@@ -110,6 +110,7 @@ class TorrentController extends BaseController
                     'igdb',
                     'created_at',
                     'info_hash',
+                    'user_id',
                 ])
                 ->selectRaw(self::META_TYPE_CASE.' as meta')
                 ->latest('sticky')
