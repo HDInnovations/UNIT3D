@@ -29,7 +29,9 @@ return new class () extends Migration {
         });
 
         Schema::table('peers', function (Blueprint $table): void {
-            $table->dropIndex('peers_torrent_id_foreign');
+            if (Schema::hasIndex('peers', 'peers_torrent_id_foreign')) {
+                $table->dropIndex('peers_torrent_id_foreign');
+            }
         });
 
         Schema::table('torrents', function (Blueprint $table): void {
