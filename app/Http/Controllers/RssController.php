@@ -181,6 +181,28 @@ class RssController extends Controller
                     ];
                     $options['filter'] = $filters->toMeilisearchFilter();
                     $options['matchingStrategy'] = 'all';
+                    $options['attributesToRetrieve'] = [
+                        'id',
+                        'name',
+                        'category.name',
+                        'category.movie_meta',
+                        'category.tv_meta',
+                        'type.name',
+                        'resolution.name',
+                        'size',
+                        'created_at',
+                        'seeders',
+                        'leechers',
+                        'times_completed',
+                        'anon',
+                        'user.username',
+                        'imdb',
+                        'tmdb_movie_id',
+                        'tmdb_tv_id',
+                        'tvdb',
+                        'mal',
+                        'internal',
+                    ];
 
                     $results = $meilisearch->search($query, $options);
 
