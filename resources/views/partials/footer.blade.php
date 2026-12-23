@@ -254,7 +254,7 @@
             </a>
             @if (config('announce.external_tracker.is_enabled'))
                 +
-                <a href="https://github.com/HDInnovations/UNIT3D-Announce">UNIT3D-Announce</a>
+                <a href="https://github.com/Roardom/UNIT3D-Announce">UNIT3D-Announce</a>
             @endif
         </p>
     </div>
