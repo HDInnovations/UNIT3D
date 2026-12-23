@@ -79,9 +79,6 @@ class TorrentController extends BaseController
                     'distributor',
                     'files'
                 ])
-                ->withExists([
-                    'featured as featured'
-                ])
                 ->select([
                     'id',
                     'name',
@@ -113,6 +110,9 @@ class TorrentController extends BaseController
                     'user_id',
                 ])
                 ->selectRaw(self::META_TYPE_CASE.' as meta')
+                ->withExists([
+                    'featured as featured'
+                ])
                 ->latest('sticky')
                 ->latest('bumped_at')
                 ->limit(25)
@@ -255,6 +255,7 @@ class TorrentController extends BaseController
             ->with(['user:id,username', 'category', 'type', 'resolution', 'region', 'distributor', 'files'])
             ->select('*')
             ->selectRaw(self::META_TYPE_CASE.' as meta')
+            ->withExists(['featured as featured'])
             ->findOrFail($id);
 
         $torrent->setAttribute('meta', null);
@@ -358,6 +359,7 @@ class TorrentController extends BaseController
 
             if ($isSqlAllowed) {
                 $torrents = Torrent::query()
+                    ->withExists(['featured as featured'])
                     ->where($filters->toSqlQueryBuilder())
                     ->latest('sticky')
                     ->orderBy($request->input('sortField') ?? $this->sortField, $request->input('sortDirection') ?? $this->sortDirection)
