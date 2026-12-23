@@ -26,6 +26,7 @@ use App\Models\User;
 use App\Notifications\Chatbox\GiftCreate;
 use App\Notifications\NewBon;
 use App\Repositories\ChatRepository;
+use Illuminate\Support\Facades\DB;
 
 class SystemBot
 {
@@ -92,15 +93,29 @@ class SystemBot
 
             $amount = (float) $amount;
 
-            $recipient->increment('seedbonus', $amount);
-            $this->target->decrement('seedbonus', $amount);
+            $gift = DB::transaction(function () use ($recipient, $amount, $note): ?Gift {
+                $sent = User::query()
+                    ->whereKey($this->target->id)
+                    ->where('seedbonus', '>=', $amount)
+                    ->decrement('seedbonus', $amount);
 
-            $gift = Gift::query()->create([
-                'sender_id'    => $this->target->id,
-                'recipient_id' => $recipient->id,
-                'bon'          => $amount,
-                'message'      => $note,
-            ]);
+                if ($sent === 0) {
+                    return null;
+                }
+
+                $recipient->increment('seedbonus', $amount);
+
+                return Gift::query()->create([
+                    'sender_id'    => $this->target->id,
+                    'recipient_id' => $recipient->id,
+                    'bon'          => $amount,
+                    'message'      => $note,
+                ]);
+            });
+
+            if ($gift === null) {
+                return 'Your BON gift could not be sent.';
+            }
 
             if ($this->target->id !== $recipient->id && $recipient->acceptsNotification($this->target, $recipient, 'bon', 'show_bon_gift')) {
                 $recipient->notify(new NewBon($gift));
