@@ -79,9 +79,6 @@ class TorrentController extends BaseController
                     'distributor',
                     'files'
                 ])
-                ->withExists([
-                    'featured as featured'
-                ])
                 ->select([
                     'id',
                     'name',
@@ -112,6 +109,9 @@ class TorrentController extends BaseController
                     'info_hash',
                 ])
                 ->selectRaw(self::META_TYPE_CASE.' as meta')
+                ->withExists([
+                    'featured as featured'
+                ])
                 ->latest('sticky')
                 ->latest('bumped_at')
                 ->limit(25)
