@@ -358,6 +358,7 @@ class TorrentController extends BaseController
 
             if ($isSqlAllowed) {
                 $torrents = Torrent::query()
+                    ->withExists(['featured as featured'])
                     ->where($filters->toSqlQueryBuilder())
                     ->latest('sticky')
                     ->orderBy($request->input('sortField') ?? $this->sortField, $request->input('sortDirection') ?? $this->sortDirection)
