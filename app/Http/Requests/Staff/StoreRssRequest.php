@@ -26,7 +26,6 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 
 #[MergeValidationRules]
 class StoreRssRequest extends Data
@@ -52,8 +51,8 @@ class StoreRssRequest extends Data
         /** @var ?list<int> */
         public ?array $genres = null,
         public ?int $imdb = null,
-        public Optional|int $tvdb = new Optional(),
-        public Optional|int $tmdb = new Optional(),
+        public ?int $tvdb = null,
+        public ?int $tmdb = null,
         public ?int $mal = null,
         public ?bool $freeleech = null,
         public ?bool $doubleupload = null,
