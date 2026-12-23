@@ -259,9 +259,9 @@ MD,
 <dd>This is the definition of the first term.</dd>
 <dt>Second Term</dt>
 <dd>This is one definition of the second term.</dd>
-<dd>This is another definition of the second term.
-Continuing here
-One more line</dd>
+<dd><p>This is another definition of the second term.
+Continuing here</p>
+<p>One more line</p></dd>
 </dl>
 HTML,
         <<<'MD'
