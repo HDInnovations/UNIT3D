@@ -254,6 +254,7 @@ class TorrentController extends BaseController
             ->with(['user:id,username', 'category', 'type', 'resolution', 'region', 'distributor', 'files'])
             ->select('*')
             ->selectRaw(self::META_TYPE_CASE.' as meta')
+            ->withExists(['featured as featured'])
             ->findOrFail($id);
 
         $torrent->setAttribute('meta', null);
