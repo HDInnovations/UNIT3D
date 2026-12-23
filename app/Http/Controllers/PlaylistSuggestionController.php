@@ -51,6 +51,7 @@ class PlaylistSuggestionController extends Controller
         PlaylistSuggestion $playlistSuggestion,
         #[CurrentUser] User $currentUser,
     ): \Illuminate\Http\RedirectResponse {
+        abort_unless($playlistSuggestion->playlist_id === $playlist->id, 404);
         abort_unless($currentUser->id == $playlist->user_id || $currentUser->group->is_modo, 403);
 
         switch ($request->status) {
