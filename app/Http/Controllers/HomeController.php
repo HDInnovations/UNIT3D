@@ -165,7 +165,7 @@ class HomeController extends Controller
                         $feature->torrent->setAttribute('meta', match ($feature->torrent->meta) {
                             'movie' => $movies[$feature->torrent->tmdb_movie_id] ?? null,
                             'tv'    => $tv[$feature->torrent->tmdb_tv_id] ?? null,
-                            'game'  => $games[$feature->torrent->tmdb_tv_id] ?? null,
+                            'game'  => $games[$feature->torrent->igdb] ?? null,
                             default => null,
                         });
 
