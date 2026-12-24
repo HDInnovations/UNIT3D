@@ -25,6 +25,7 @@ use App\Models\TorrentRequest;
 use App\Notifications\Chatbox\RequestFill;
 use App\Notifications\NewRequestFillApprove;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @see \Tests\Todo\Feature\Http\Controllers\RequestControllerTest
@@ -41,12 +42,16 @@ class ApprovedRequestFillController extends Controller
         $approver = $request->user();
         $filler = $torrentRequest->filler()->sole();
 
-        $torrentRequest->update([
-            'approved_by'   => $approver->id,
-            'approved_when' => now(),
-        ]);
+        DB::transaction(function () use ($torrentRequest, $approver, $filler): void {
+            abort_unless(TorrentRequest::query()->lockForUpdate()->findOrFail($torrentRequest->id)->approved_when === null, 403);
 
-        $filler->increment('seedbonus', (float) $torrentRequest->bounty);
+            $torrentRequest->update([
+                'approved_by'   => $approver->id,
+                'approved_when' => now(),
+            ]);
+
+            $filler->increment('seedbonus', (float) $torrentRequest->bounty);
+        });
 
         // Achievements
         if (!$torrentRequest->filled_anon) {
