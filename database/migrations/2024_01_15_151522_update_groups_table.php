@@ -59,7 +59,8 @@ return new class () extends Migration {
                 'read_topic'  => false,
                 'reply_topic' => false,
                 'start_topic' => false,
-            ] + (Schema::hasColumn('permissions', 'show_forum') ? ['show_forum' => false] : []));
+                'show_forum'  => false,
+            ]);
         }
     }
 };
