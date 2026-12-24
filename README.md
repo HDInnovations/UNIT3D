@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-    <a href="http://laravel.com"><img src="https://img.shields.io/badge/Laravel-12-f4645f.svg" /></a>
+    <a href="http://laravel.com"><img src="https://img.shields.io/badge/Laravel-13-f4645f.svg" /></a>
     <a href="https://github.com/HDInnovations/UNIT3D/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3.0-yellow.svg" /></a>
     <a href="https://github.com/HDInnovations/UNIT3D/actions/workflows/lint.yml/badge.svg"><img src="https://github.com/HDInnovations/UNIT3D/actions/workflows/lint.yml/badge.svg" /></a>
     <a href="https://github.com/HDInnovations/UNIT3D/actions/workflows/phpunit-test.yml/badge.svg"><img src="https://github.com/HDInnovations/UNIT3D/actions/workflows/phpunit-test.yml/badge.svg" /></a>
@@ -33,17 +33,13 @@
 
 ## <a name="introduction"></a> 🧐 Introduction
 
-UNIT3D (pronounced "united") is a modern FOSS Private Torrent Tracker software built with Laravel, Livewire and AlpineJS. It offers a feature-rich platform with excellent performance, security and scalability to create and manage a private tracker. It is MySQL Strict Mode Compliant and PHP 8.4 Ready. It uses an MVC Architecture to ensure clarity between logic and presentation.
+UNIT3D (pronounced "united") is a modern FOSS Private Torrent Tracker software built with Laravel, Livewire and AlpineJS. It offers a feature-rich platform with excellent performance, security and scalability to create and manage a private tracker. It is MySQL Strict Mode Compliant and PHP 8.5 Ready. It uses an MVC Architecture to ensure clarity between logic and presentation.
 
 ## <a name="installation"></a> 🖥️ Installation
 
 ### Production
 
-For production deployments, we offer a streamlined Rust-based automated installer for Ubuntu 22.04/24.04 LTS. This tool handles the complete setup process, start to finish, providing a production-ready UNIT3D instance. Upon purchase you will receive a zip file containing a guide and binary installer file. Polar will provide you with a license key for the installer. 
-
-Available for purchase here: https://buy.polar.sh/polar_cl_8sOwJuTWkAue5HA80Ns5B4INEuZ2Ia9GvgRxu1m9gXZ
-
-Alternatively, manual installation instructions for a local development environment are available below. There is no official FOSS production installer. You are free to use ones out there but we will not provide support.
+The [unit3d-installer](https://hdinnovations.github.io/HDInnovations/products/unit3d-installer/) sets up a complete, production-ready UNIT3D site on a fresh Ubuntu 24.04 LTS (or later) server from one command. There is no official FOSS production installer, and we don't support other installers.
 
 ### Development
 
@@ -53,9 +49,15 @@ https://hdinnovations.github.io/UNIT3D
 
 ## <a name="updating"></a> 🖥️ Updating
 
-To update your installation to the latest version, run the following command. This will pull the latest changes from the repository and update your instance:
+Always read the [release notes](https://github.com/HDInnovations/UNIT3D/releases) before updating.
 
-`sudo php artisan git:update`
+```bash
+cd /var/www/html
+sudo php artisan git:update
+```
+
+> [!WARNING]
+> `git:update` syncs your site to the latest release and can overwrite your custom changes. It is meant for sites that stay in sync with UNIT3D. For sites with custom changes, [unit3d-updater](https://hdinnovations.github.io/HDInnovations/products/unit3d-updater-installer/) updates UNIT3D while keeping your changes and add-ons.
 
 ## <a name="demo"></a> 🖥️ Demo
 
@@ -71,9 +73,7 @@ https://hdinnovations.github.io/UNIT3D
 
 ## <a name="hdinnovations"></a> 🛠️ Products, Services and Support
 
-HDInnovations offers a variety of services to help you with your UNIT3D instance. We offer services such as installation, updating, server tuning, dependency tuning, themes, porting from a different codebase and more. We have a Discord server for support and general discussion. This is a private server, and you will need to be invited to join. There is a small fee to join the server to help support the development of UNIT3D. UNIT3D itself is FOSS!
-
-https://hdinnovations.github.io/HDInnovations
+The HDInnovations [marketplace](https://hdinnovations.github.io/HDInnovations) has add-ons for UNIT3D, built and tested by the people who build UNIT3D: the installer, Rust services for announce, RSS and the API, encrypted backups, database tuning, themes, a live server monitor and more. UNIT3D itself is FOSS.
 
 ## <a name="contributing"></a> 🤝 Contributing
 
