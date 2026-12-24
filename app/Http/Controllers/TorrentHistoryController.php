@@ -35,7 +35,13 @@ class TorrentHistoryController extends Controller
                 ->where('torrent_id', '=', $id)
                 ->orderByRaw('user_id = ? DESC', [$request->user()->id])
                 ->latest()
-                ->get(),
+                ->orderBy('user_id')
+                ->paginate(25),
+            'totals' => History::query()
+                ->where('torrent_id', '=', $id)
+                ->selectRaw('COALESCE(SUM(actual_uploaded), 0) as uploaded')
+                ->selectRaw('COALESCE(SUM(actual_downloaded), 0) as downloaded')
+                ->first(),
         ]);
     }
 }
