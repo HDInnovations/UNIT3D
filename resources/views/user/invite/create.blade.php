@@ -30,7 +30,7 @@
             <div class="panel__body">{{ __('user.invites-disabled-desc') }}</div>
         </section>
     @endsection
-@elseif (! ($user->can_invite ?? ($user->is_donor || $user->group->can_invite)))
+@elseif (! ($user->can_invite ?? $user->is_donor || $user->group->can_invite))
     @section('main')
         <section class="panelV2">
             <h2 class="panel__heading">{{ __('user.invites-banned') }}</h2>

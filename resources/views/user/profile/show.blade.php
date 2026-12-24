@@ -1192,7 +1192,7 @@
                     <div class="key-value__group">
                         <dt>{{ __('user.can-invite') }}</dt>
                         <dd>
-                            @if (($user->can_invite ?? ($user->is_donor || $user->group->can_invite)) && $user->two_factor_confirmed_at !== null)
+                            @if (($user->can_invite ?? $user->is_donor || $user->group->can_invite) && $user->two_factor_confirmed_at !== null)
                                 <i
                                     class="{{ config('other.font-awesome') }} fa-check text-green"
                                 ></i>
