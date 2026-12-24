@@ -22,6 +22,7 @@ use App\Models\FeaturedTorrent;
 use App\Models\FreeleechToken;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\Torrent;
+use App\Models\User;
 use App\Notifications\Chatbox\TorrentBump;
 use App\Notifications\Chatbox\TorrentDoubleUploadGrant;
 use App\Notifications\Chatbox\TorrentDoubleUploadRevoke;
@@ -225,16 +226,13 @@ class TorrentBuffController extends Controller
             ->where('torrent_id', '=', $torrent->id)
             ->exists();
 
-        if ($user->fl_tokens >= 1 && !$activeToken) {
+        if (!$activeToken && User::query()->whereKey($user->id)->where('fl_tokens', '>=', 1)->decrement('fl_tokens') === 1) {
             $freeleechToken = new FreeleechToken();
             $freeleechToken->user_id = $user->id;
             $freeleechToken->torrent_id = $torrent->id;
             $freeleechToken->save();
 
             Unit3dAnnounce::addFreeleechToken($user->id, $torrent->id);
-
-            $user->fl_tokens -= 1;
-            $user->save();
 
             cache()->forget('freeleech_token:'.$user->id.':'.$torrent->id);
 
