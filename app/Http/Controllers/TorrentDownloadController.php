@@ -92,11 +92,14 @@ class TorrentDownloadController extends Controller
 
         if (
             $settings?->auto_freeleech_apply &&
-            $user->fl_tokens >= max(1, $settings->auto_freeleech_min_tokens) &&
             FreeleechToken::query()
                 ->where('user_id', '=', $user->id)
                 ->where('torrent_id', '=', $torrent->id)
-                ->doesntExist()
+                ->doesntExist() &&
+            User::query()
+                ->whereKey($user->id)
+                ->where('fl_tokens', '>=', max(1, $settings->auto_freeleech_min_tokens))
+                ->decrement('fl_tokens') === 1
         ) {
             FreeleechToken::query()->create([
                 'user_id'    => $user->id,
@@ -105,7 +108,6 @@ class TorrentDownloadController extends Controller
 
             Unit3dAnnounce::addFreeleechToken($user->id, $torrent->id);
 
-            $user->decrement('fl_tokens');
             cache()->forget("freeleech_token:{$user->id}:{$torrent->id}");
 
             $torrent->searchable();
