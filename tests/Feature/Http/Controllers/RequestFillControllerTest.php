@@ -19,7 +19,13 @@ use App\Models\TorrentRequest;
 use App\Models\User;
 
 test('store returns an ok response', function (): void {
-    $torrentRequest = TorrentRequest::factory()->create();
+    $torrentRequest = TorrentRequest::factory()->create([
+        'filled_by'     => null,
+        'filled_when'   => null,
+        'torrent_id'    => null,
+        'approved_by'   => null,
+        'approved_when' => null,
+    ]);
     $torrent = Torrent::factory()->create();
     $user = User::factory()->create();
     $data = [
