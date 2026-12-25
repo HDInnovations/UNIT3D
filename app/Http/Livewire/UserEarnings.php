@@ -51,7 +51,7 @@ class UserEarnings extends Component
 
     final public function mount(int $userId): void
     {
-        $this->user = User::find($userId);
+        $this->user = User::query()->find($userId);
     }
 
     final public function updatingSearch(): void
@@ -76,7 +76,7 @@ class UserEarnings extends Component
                 ->where('torrents.name', 'LIKE', '%'.str_replace(' ', '%', $this->torrentName).'%')
                 ->groupBy('peers.torrent_id');
 
-            foreach (BonEarning::with('conditions')->orderBy('position')->get() as $bonEarning) {
+            foreach (BonEarning::query()->with('conditions')->orderBy('position')->get() as $bonEarning) {
                 // Raw bindings are fine since all database values are either enums or numeric
                 $conditionQuery = '1=1';
 
@@ -96,7 +96,10 @@ class UserEarnings extends Component
                     }.' '.$condition->operator.' '.$condition->operand2;
                 }
 
+                /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are either enums or numeric) */
                 $innerQuery->selectRaw("MAX({$conditionQuery}) AS bon_earning_{$bonEarning->id}");
+
+                /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are numeric) */
                 $outerQuery->selectRaw("COALESCE(SUM(bon_earning_{$bonEarning->id}), 0) AS bon_earning_{$bonEarning->id}");
             }
 
@@ -118,7 +121,7 @@ class UserEarnings extends Component
      */
     final protected \Illuminate\Database\Query\Builder $query {
         get {
-            $bonEarnings = BonEarning::with('conditions')->orderBy('position')->get();
+            $bonEarnings = BonEarning::query()->with('conditions')->orderBy('position')->get();
 
             $earningsQuery = str_repeat('(', $bonEarnings->count()).'0';
 
@@ -177,6 +180,7 @@ class UserEarnings extends Component
                     DB::raw('MAX(peers.connectable) as connectable'),
                     'peers.torrent_id',
                     'peers.user_id',
+                    /** @phpstan-ignore argument.type (Raw bindings are fine since all database values are either enums or numeric) */
                     DB::raw("({$earningsQuery}) AS hourly_earnings"),
                 ])
                 ->join('history', fn ($join) => $join->on('history.torrent_id', '=', 'peers.torrent_id')->on('history.user_id', '=', 'peers.user_id'))
@@ -185,7 +189,20 @@ class UserEarnings extends Component
                 ->where('peers.active', '=', true)
                 ->where('peers.user_id', '=', $this->user->id)
                 ->where('torrents.name', 'LIKE', '%'.str_replace(' ', '%', $this->torrentName).'%')
-                ->groupBy(['peers.torrent_id', 'peers.user_id']);
+                ->groupBy([
+                    'peers.torrent_id',
+                    'peers.user_id',
+                    'torrents.name',
+                    'torrents.type_id',
+                    'torrents.created_at',
+                    'torrents.size',
+                    'torrents.seeders',
+                    'torrents.leechers',
+                    'torrents.times_completed',
+                    'torrents.internal',
+                    'torrents.personal_release',
+                    'history.seedtime',
+                ]);
 
             return $query;
         }

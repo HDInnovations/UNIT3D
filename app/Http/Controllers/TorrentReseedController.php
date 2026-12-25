@@ -16,23 +16,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Chatroom;
 use App\Models\History;
 use App\Models\Torrent;
 use App\Models\TorrentReseed;
 use App\Models\User;
+use App\Notifications\Chatbox\TorrentReseedCreate;
 use App\Notifications\NewReseedRequest;
-use App\Repositories\ChatRepository;
 use Illuminate\Http\Request;
 
 class TorrentReseedController extends Controller
 {
-    /**
-     * TorrentReseedController Constructor.
-     */
-    public function __construct(private readonly ChatRepository $chatRepository)
-    {
-    }
-
     /**
      * Display a listing of torrent reseed requests.
      */
@@ -46,11 +40,12 @@ class TorrentReseedController extends Controller
      */
     public function store(Request $request, int $id): \Illuminate\Http\RedirectResponse
     {
-        $torrent = Torrent::findOrFail($id);
+        $torrent = Torrent::query()->findOrFail($id);
         $userId = $request->user()->id;
 
         // Check if this user has already made a reseed request for this torrent
-        $existingUserReseed = TorrentReseed::where('torrent_id', '=', $torrent->id)
+        $existingUserReseed = TorrentReseed::query()
+            ->where('torrent_id', '=', $torrent->id)
             ->where('user_id', '=', $userId)
             ->first();
 
@@ -60,7 +55,7 @@ class TorrentReseedController extends Controller
         }
 
         // Check seeders condition and if a request already exists for this torrent
-        $existingReseed = TorrentReseed::where('torrent_id', '=', $torrent->id)->first();
+        $existingReseed = TorrentReseed::query()->where('torrent_id', '=', $torrent->id)->first();
 
         if ($torrent->seeders <= 2) {
             if ($existingReseed) {
@@ -70,24 +65,20 @@ class TorrentReseedController extends Controller
                 return to_route('torrents.show', ['id' => $torrent->id])
                     ->with('success', 'A reseed request already exists. Your request has been counted.');
             }
-            TorrentReseed::create([
+            TorrentReseed::query()->create([
                 'torrent_id'     => $torrent->id,
                 'user_id'        => $userId,
                 'requests_count' => 1,
             ]);
 
             // Send notifications
-            $potentialReseeds = History::where('torrent_id', '=', $torrent->id)->where('active', '=', 0)->get();
+            $potentialReseeds = History::query()->where('torrent_id', '=', $torrent->id)->where('active', '=', 0)->get();
 
             foreach ($potentialReseeds as $potentialReseed) {
-                User::find($potentialReseed->user_id)->notify(new NewReseedRequest($torrent));
+                User::query()->find($potentialReseed->user_id)->notify(new NewReseedRequest($torrent));
             }
 
-            $torrentUrl = href_torrent($torrent);
-
-            $this->chatRepository->systemMessage(
-                \sprintf('Ladies and Gents, a reseed request was just placed on [url=%s]%s[/url] can you help out?', $torrentUrl, $torrent->name)
-            );
+            Chatroom::systemChatroom()->notify(new TorrentReseedCreate($torrent));
 
             return to_route('torrents.show', ['id' => $torrent->id])
                 ->with('success', 'A notification has been sent to all users that downloaded this torrent along with original uploader!');

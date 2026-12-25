@@ -41,7 +41,7 @@
                         inputmode="numeric"
                         name="position"
                         pattern="[0-9]*"
-                        placeholder=" "
+                        required
                         type="text"
                     />
                     <label class="form__label form__label--floating" for="position">
@@ -58,18 +58,6 @@
                     />
                     <label class="form__label form__label--floating" for="search">
                         {{ __('torrent.torrent') }} {{ __('torrent.name') }}
-                    </label>
-                </p>
-                <p class="form__group">
-                    <input
-                        id="description"
-                        type="text"
-                        class="form__text"
-                        name="description"
-                        placeholder=" "
-                    />
-                    <label class="form__label form__label--floating" for="description">
-                        {{ __('torrent.torrent') }} {{ __('torrent.description') }}
                     </label>
                 </p>
                 <p class="form__group">

@@ -32,25 +32,20 @@ use App\Achievements\UserUploadedFirstSubtitle;
 use App\Enums\ModerationStatus;
 use App\Http\Requests\StoreSubtitleRequest;
 use App\Http\Requests\UpdateSubtitleRequest;
+use App\Models\Chatroom;
 use App\Models\MediaLanguage;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\Subtitle;
 use App\Models\Torrent;
 use App\Models\User;
-use App\Repositories\ChatRepository;
+use App\Notifications\Chatbox\SubtitleCreate;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Exception;
 
 class SubtitleController extends Controller
 {
-    /**
-     * SubtitleController Constructor.
-     */
-    public function __construct(private readonly ChatRepository $chatRepository)
-    {
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -65,54 +60,41 @@ class SubtitleController extends Controller
     public function create(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('subtitle.create', [
-            'torrent'         => Torrent::withoutGlobalScope(ApprovedScope::class)->findOrFail($request->integer('torrent_id')),
-            'media_languages' => MediaLanguage::orderBy('name')->get(),
+            'torrent'         => Torrent::query()->withoutGlobalScope(ApprovedScope::class)->findOrFail($request->integer('torrent_id')),
+            'media_languages' => MediaLanguage::query()->orderBy('name')->get(),
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreSubtitleRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(StoreSubtitleRequest $request, #[CurrentUser] User $user): \Illuminate\Http\RedirectResponse
     {
-        $user = $request->user();
-        $subtitleFile = $request->file('subtitle_file');
+        $filename = uniqid('', true).'.'.$request->subtitleFile->getClientOriginalExtension();
 
-        abort_if(\is_array($subtitleFile), 400);
+        $torrent = Torrent::query()->withoutGlobalScope(ApprovedScope::class)->findOrFail($request->torrentId);
 
-        $filename = uniqid('', true).'.'.$subtitleFile->getClientOriginalExtension();
-
-        $torrent = Torrent::withoutGlobalScope(ApprovedScope::class)->findOrFail($request->integer('torrent_id'));
-
-        $subtitle = Subtitle::create([
+        $subtitle = Subtitle::query()->create([
+            ...$request->toArray(),
             'title'        => $torrent->name,
             'file_name'    => $filename,
-            'file_size'    => $subtitleFile->getSize(),
-            'extension'    => '.'.$subtitleFile->getClientOriginalExtension(),
+            'file_size'    => $request->subtitleFile->getSize(),
+            'extension'    => '.'.$request->subtitleFile->getClientOriginalExtension(),
             'downloads'    => 0,
             'verified'     => 0,
             'user_id'      => $user->id,
             'status'       => ModerationStatus::APPROVED,
             'moderated_at' => now(),
             'moderated_by' => User::SYSTEM_USER_ID,
-        ] + $request->safe()->except('subtitle_file'));
+        ]);
 
         // Save Subtitle
-        Storage::disk('subtitle-files')->putFileAs('', $subtitleFile, $filename);
+        Storage::disk('subtitle-files')->putFileAs('', $request->subtitleFile, $filename);
 
         // Announce To Shoutbox
-        if (!$subtitle->anon) {
-            $this->chatRepository->systemMessage(
-                \sprintf(
-                    '[url=%s]%s[/url] has uploaded a new %s subtitle for [url=%s]%s[/url]',
-                    href_profile($user),
-                    $user->username,
-                    $subtitle->language->name,
-                    href_torrent($torrent),
-                    $subtitle->torrent->name
-                )
-            );
+        Chatroom::systemChatroom()->notify(new SubtitleCreate($subtitle));
 
+        if (!$subtitle->anon) {
             // Achievements
             $user->unlock(new UserUploadedFirstSubtitle());
             $user->addProgress(new UserUploaded25Subtitles(), 1);
@@ -127,31 +109,22 @@ class SubtitleController extends Controller
             $user->addProgress(new UserUploaded800Subtitles(), 1);
             $user->addProgress(new UserUploaded900Subtitles(), 1);
             $user->addProgress(new UserUploaded1000Subtitles(), 1);
-        } else {
-            $this->chatRepository->systemMessage(
-                \sprintf(
-                    'An anonymous user has uploaded a new %s subtitle for [url=%s]%s[/url]',
-                    $subtitle->language->name,
-                    href_torrent($torrent),
-                    $subtitle->torrent->name
-                )
-            );
         }
 
-        return to_route('torrents.show', ['id' => $request->input('torrent_id')])
+        return to_route('torrents.show', ['id' => $request->torrentId])
             ->with('success', 'Subtitle successfully added');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateSubtitleRequest $request, Subtitle $subtitle): \Illuminate\Http\RedirectResponse
+    public function update(UpdateSubtitleRequest $request, Subtitle $subtitle, #[CurrentUser] User $currentUser): \Illuminate\Http\RedirectResponse
     {
-        abort_unless($request->user()->group->is_modo || $request->user()->id == $subtitle->user_id, 403);
+        abort_unless($currentUser->group->is_modo || $currentUser->id == $subtitle->user_id, 403);
 
-        $subtitle->update($request->validated());
+        $subtitle->update($request->toArray());
 
-        return to_route('torrents.show', ['id' => $request->input('torrent_id')])
+        return to_route('torrents.show', ['id' => $subtitle->torrent_id])
             ->with('success', 'Subtitle successfully updated');
     }
 
@@ -172,7 +145,7 @@ class SubtitleController extends Controller
 
         $subtitle->delete();
 
-        return to_route('torrents.show', ['id' => $request->integer('torrent_id')])
+        return to_route('torrents.show', ['id' => $subtitle->torrent_id])
             ->with('success', 'Subtitle successfully deleted');
     }
 

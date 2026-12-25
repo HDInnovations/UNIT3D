@@ -113,7 +113,7 @@ class ProcessAnnounce implements ShouldQueue
             $this->torrent->id,
             cache()->rememberForever(
                 'featured-torrent-ids',
-                fn () => FeaturedTorrent::select('torrent_id')->pluck('torrent_id')->toArray(),
+                fn () => FeaturedTorrent::query()->select('torrent_id')->pluck('torrent_id')->toArray(),
             ),
             true
         );
@@ -155,7 +155,9 @@ class ProcessAnnounce implements ShouldQueue
         // User Updates
         if (($creditedUploadedDelta > 0 || $creditedDownloadedDelta > 0) && $event !== 'started') {
             DB::table('users')->where('id', '=', $this->user->id)->update([
-                'uploaded'   => DB::raw('uploaded + '.(int) $creditedUploadedDelta),
+                /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
+                'uploaded' => DB::raw('uploaded + '.(int) $creditedUploadedDelta),
+                /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
                 'downloaded' => DB::raw('downloaded + '.(int) $creditedDownloadedDelta),
             ]);
         }

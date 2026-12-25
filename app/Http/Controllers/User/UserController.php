@@ -18,19 +18,21 @@ namespace App\Http\Controllers\User;
 
 use App\Enums\ModerationStatus;
 use App\Http\Controllers\Controller;
-use App\Models\BonTransactions;
+use App\Models\Article;
+use App\Models\BonTransaction;
 use App\Models\Donation;
+use App\Models\History;
 use App\Models\Invite;
 use App\Models\Peer;
+use App\Models\Torrent;
+use App\Models\TorrentRequest;
 use App\Models\User;
 use App\Services\Unit3dAnnounce;
 use Assada\Achievements\Model\AchievementProgress;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Intervention\Image\Facades\Image;
 
 /**
  * @see \Tests\Todo\Feature\Http\Controllers\UserControllerTest
@@ -42,6 +44,8 @@ class UserController extends Controller
      */
     public function show(Request $request, User $user): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
+        $canViewAnonymousComments = $request->user()->is($user) || $request->user()->group->is_modo;
+
         $user->load([
             'application',
             'privacy',
@@ -53,48 +57,44 @@ class UserController extends Controller
                 'torrents as non_anon_uploads_count' => fn ($query) => $query->where('anon', '=', false),
                 'topics',
                 'posts',
+                'comments as article_comments_count' => fn ($query) => $query
+                    ->whereHasMorph('commentable', [Article::class])
+                    ->when(!$canViewAnonymousComments, fn ($query) => $query->where('anon', '=', false)),
+                'comments as torrent_comments_count' => fn ($query) => $query
+                    ->whereHasMorph('commentable', [Torrent::class])
+                    ->when(!$canViewAnonymousComments, fn ($query) => $query->where('anon', '=', false)),
+                'comments as request_comments_count' => fn ($query) => $query
+                    ->whereHasMorph('commentable', [TorrentRequest::class])
+                    ->when(!$canViewAnonymousComments, fn ($query) => $query->where('anon', '=', false)),
                 'filledRequests' => fn ($query) => $query->whereNotNull('approved_by'),
                 'requests',
-                'warnings as active_warnings_count'       => fn ($query) => $query->where('active', '=', 1),
-                'warnings as auto_warnings_count'         => fn ($query) => $query->whereNotNull('torrent_id'),
-                'warnings as manual_warnings_count'       => fn ($query) => $query->whereNull('torrent_id'),
-                'warnings as soft_deleted_warnings_count' => fn ($query) => $query->onlyTrashed(),
-            ]);
+                'warnings as active_warnings_count' => fn ($query) => $query->where('active', '=', 1),
+            ])
+            ->loadAvg(['seedSizeHistory' => fn ($query) => $query->where('created_at', '>', now()->subDays(15))], 'seed_size');
 
         return view('user.profile.show', [
             'user'      => $user,
             'followers' => $user->followers()->latest()->limit(25)->get(),
-            'history'   => DB::table('history')
-                ->where('user_id', '=', $user->id)
-                ->where('created_at', '>', $user->created_at)
-                ->selectRaw('SUM(actual_uploaded) as upload_sum')
-                ->selectRaw('SUM(uploaded) as credited_upload_sum')
-                ->selectRaw('SUM(actual_downloaded) as download_sum')
-                ->selectRaw('SUM(downloaded) as credited_download_sum')
-                ->selectRaw('SUM(refunded_download) as refunded_download_sum')
-                ->selectRaw('SUM(seedtime) as seedtime_sum')
-                ->selectRaw('SUM(actual_downloaded > 0) as download_count')
-                ->selectRaw('COUNT(*) as count')
-                ->first(),
-            'manualWarnings' => $user
-                ->warnings()
-                ->whereNull('torrent_id')
-                ->latest()
-                ->paginate(10, ['*'], 'manualWarningsPage'),
-            'autoWarnings' => $user
-                ->warnings()
-                ->whereNotNull('torrent_id')
-                ->latest()
-                ->paginate(10, ['*'], 'autoWarningsPage'),
-            'softDeletedWarnings' => $user
-                ->warnings()
-                ->onlyTrashed()
-                ->with(['torrent', 'user'])
-                ->latest('created_at')
-                ->paginate(10, ['*'], 'deletedWarningsPage'),
-            'boughtUpload' => BonTransactions::where('sender_id', '=', $user->id)->where([['name', 'like', '%Upload%']])->sum('cost'),
-            // 'boughtDownload'        => BonTransactions::where('sender_id', '=', $user->id)->where([['name', 'like', '%Download%']])->sum('cost'),
-            'invitedBy' => Invite::where('accepted_by', '=', $user->id)->first(),
+            'history'   => cache()->flexible(
+                "users:{$user->id}:profile-history",
+                [60, 60 * 2],
+                fn () => History::query()
+                    ->withTrashed()
+                    ->where('user_id', '=', $user->id)
+                    ->where('created_at', '>', $user->created_at)
+                    ->selectRaw('SUM(actual_uploaded) as upload_sum')
+                    ->selectRaw('SUM(uploaded) as credited_upload_sum')
+                    ->selectRaw('SUM(actual_downloaded) as download_sum')
+                    ->selectRaw('SUM(downloaded) as credited_download_sum')
+                    ->selectRaw('SUM(refunded_download) as refunded_download_sum')
+                    ->selectRaw('SUM(seedtime) as seedtime_sum')
+                    ->selectRaw('SUM(actual_downloaded > 0) as download_count')
+                    ->selectRaw('COUNT(*) as count')
+                    ->first(),
+            ),
+            'boughtUpload' => BonTransaction::query()->where('sender_id', '=', $user->id)->whereRelation('exchange', 'upload', '=', true)->sum('cost'),
+            // 'boughtDownload'        => BonTransaction::query()->where('sender_id', '=', $user->id)->where([['name', 'like', '%Download%']])->sum('cost'),
+            'invitedBy' => Invite::query()->where('accepted_by', '=', $user->id)->first(),
             'clients'   => $user->peers()
                 ->join('torrents', 'torrents.id', '=', 'peers.torrent_id')
                 ->select('agent', 'port')
@@ -107,7 +107,8 @@ class UserController extends Controller
                 ->groupBy(['ip', 'port', 'agent'])
                 ->where('active', '=', true)
                 ->get(),
-            'achievements' => AchievementProgress::with('details')
+            'achievements' => AchievementProgress::query()
+                ->with('details')
                 ->where('achiever_id', '=', $user->id)
                 ->whereNotNull('unlocked_at')
                 ->get(),
@@ -119,7 +120,7 @@ class UserController extends Controller
                 ->first(),
             'watch'        => $user->watchlist,
             'externalUser' => ! $user->trashed() && $request->user()->group->is_modo ? Unit3dAnnounce::getUser($user->id) : false,
-            'donation'     => Donation::where('status', '=', ModerationStatus::APPROVED)->where('user_id', '=', $user->id)->latest()->first(),
+            'donation'     => Donation::query()->where('status', '=', ModerationStatus::APPROVED)->where('user_id', '=', $user->id)->latest()->first(),
         ]);
     }
 
@@ -164,12 +165,10 @@ class UserController extends Controller
                     ->withErrors('Your avatar is too large, max file size: '.(config('image.max_upload_size') / 1_000_000).' MB');
             }
 
-            $filename = $user->username.'.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('user-avatars')->path($filename);
+            $isGif = strtolower($image->getClientOriginalExtension()) === 'gif';
+            $filename = $user->username.'.'.($isGif ? 'gif' : 'png');
 
-            if ($image->getClientOriginalExtension() !== 'gif') {
-                Image::make($image->getRealPath())->fit(150, 150)->encode('png', 100)->save($path);
-            } else {
+            if ($isGif) {
                 Validator::make($request->all(), [
                     'image' => 'required|dimensions:ratio=1/1',
                 ], [
@@ -177,17 +176,21 @@ class UserController extends Controller
                 ])->validate();
 
                 $image->storeAs('', $filename, 'user-avatars');
+            } else {
+                Image::fromUpload($image)
+                    ->cover(150, 150)
+                    ->toPng()
+                    ->quality(100)
+                    ->storeAs('', $filename, 'user-avatars');
             }
 
-            $avatar = $user->username.'.'.$image->getClientOriginalExtension();
-
-            if ($user->image !== $avatar) {
+            if ($user->image !== $filename) {
                 $oldAvatar = $user->image;
-                $user->image = $avatar;
+                $user->image = $filename;
             }
         }
 
-        if (($request->hasFile('icon') && $user->is_lifetime) || ($request->hasFile('icon') && $user->group->is_modo)) {
+        if ($request->hasFile('icon') && ($user->is_lifetime || $user->group->is_modo)) {
             $image = $request->file('icon');
 
             abort_if(\is_array($image), 400);
@@ -209,17 +212,21 @@ class UserController extends Controller
                     ->withErrors('Your icon is too large, max file size: '.(config('image.max_upload_size') / 1_000_000).' MB');
             }
 
-            $filename = uniqid('', true).'_icon.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('user-icons')->path($filename);
+            $isGif = strtolower($image->getClientOriginalExtension()) === 'gif';
+            $filename = uniqid('', true).'_icon.'.($isGif ? 'gif' : 'png');
 
-            if ($image->getClientOriginalExtension() !== 'gif') {
-                Image::make($image->getRealPath())->fit(30, 30)->encode('png', 100)->save($path);
-            } else {
+            if ($isGif) {
                 $request->validate([
-                    'image' => 'dimensions:ratio=1/1',
+                    'icon' => 'dimensions:ratio=1/1',
                 ]);
 
                 $image->storeAs('', $filename, 'user-icons');
+            } else {
+                Image::fromUpload($image)
+                    ->cover(30, 30)
+                    ->toPng()
+                    ->quality(100)
+                    ->storeAs('', $filename, 'user-icons');
             }
 
             if ($user->icon !== $filename) {
@@ -232,8 +239,9 @@ class UserController extends Controller
         $request->validate([
             'title'     => 'nullable|max:255',
             'about'     => 'nullable|max:20000',
-            'signature' => 'nullable|max:1000'
+            'signature' => 'nullable|max:1000',
         ]);
+
         $user->title = $request->input('title');
         $user->about = $request->input('about');
         $user->signature = $request->input('signature');

@@ -22,8 +22,8 @@ use App\Http\Requests\Staff\UpdateArticleRequest;
 use App\Models\Article;
 use App\Models\UnreadArticle;
 use App\Models\User;
-use Intervention\Image\Facades\Image;
 use Exception;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -37,7 +37,8 @@ class ArticleController extends Controller
     public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.article.index', [
-            'articles' => Article::latest()
+            'articles' => Article::query()
+                ->latest()
                 ->with('user:id,username')
                 ->withCount('comments')
                 ->paginate(25),
@@ -57,17 +58,20 @@ class ArticleController extends Controller
      */
     public function store(StoreArticleRequest $request): \Illuminate\Http\RedirectResponse
     {
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
+        if ($request->image !== null) {
+            $filename = 'article-'.uniqid('', true).'.png';
 
-            abort_if(\is_array($image), 400);
-
-            $filename = 'article-'.uniqid('', true).'.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('article-images')->path($filename);
-            Image::make($image->getRealPath())->fit(75, 75)->encode('png', 100)->save($path);
+            Image::fromUpload($request->image)
+                ->cover(75, 75)
+                ->toPng()
+                ->quality(100)
+                ->storeAs('', $filename, 'article-images');
         }
 
-        $article = Article::create(['user_id' => $request->user()->id, 'image' => $filename ?? null] + $request->validated());
+        $article = Article::query()->create([
+            ...$request->toArray(),
+            'image' => $filename ?? null
+        ]);
 
         UnreadArticle::query()->insertUsing(
             ['article_id', 'user_id'],
@@ -96,21 +100,24 @@ class ArticleController extends Controller
      */
     public function update(UpdateArticleRequest $request, Article $article): \Illuminate\Http\RedirectResponse
     {
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
+        if ($request->image !== null) {
+            $filename = 'article-'.uniqid('', true).'.png';
 
-            abort_if(\is_array($image), 400);
-
-            $filename = 'article-'.uniqid('', true).'.'.$image->getClientOriginalExtension();
-            $path = Storage::disk('article-images')->path($filename);
-            Image::make($image->getRealPath())->fit(75, 75)->encode('png', 100)->save($path);
+            Image::fromUpload($request->image)
+                ->cover(75, 75)
+                ->toPng()
+                ->quality(100)
+                ->storeAs('', $filename, 'article-images');
 
             if ($article->image !== null) {
                 Storage::disk('article-images')->delete($article->image);
             }
         }
 
-        $article->update(['image' => $filename ?? null,] + $request->validated());
+        $article->update([
+            ...$request->toArray(),
+            'image' => $filename ?? null
+        ]);
 
         return to_route('staff.articles.index')
             ->with('success', 'Your article changes have successfully published!');

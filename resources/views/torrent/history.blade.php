@@ -60,11 +60,11 @@
             <div class="panel__actions">
                 <div class="panel__action">
                     Total up:
-                    {{ App\Helpers\StringHelper::formatBytes($histories->sum('actual_uploaded'), 2) }}
+                    {{ App\Helpers\StringHelper::formatBytes($totals->uploaded, 2) }}
                 </div>
                 <div class="panel__action">
                     Total down:
-                    {{ App\Helpers\StringHelper::formatBytes($histories->sum('actual_downloaded'), 2) }}
+                    {{ App\Helpers\StringHelper::formatBytes($totals->downloaded, 2) }}
                 </div>
             </div>
         </header>
@@ -185,5 +185,6 @@
                 </tbody>
             </table>
         </div>
+        {{ $histories->links('partials.pagination') }}
     </section>
 @endsection

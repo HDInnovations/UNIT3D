@@ -23,15 +23,10 @@ use Illuminate\Support\Facades\Event;
 use function Pest\Laravel\assertDatabaseHas;
 
 test('newly registered user is greeted in chat room', function (): void {
-    User::factory()->system()->create();
-    $bot = Bot::factory()->create([
-        'command' => 'Systembot',
-    ]);
-    $chatroom = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
-    ]);
-
+    $this->seed(UserSeeder::class);
     $user = User::factory()->create();
+    $chatroom = Chatroom::systemChatroom();
+    $bot = Bot::query()->where('command', '=', 'SystemBot')->sole();
 
     Event::dispatch(new Registered($user));
 

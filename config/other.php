@@ -118,18 +118,10 @@ return [
     |
     | Invite System On/Off (Open Reg / Closed)
     | Expire time in days
-    |
-    | Restricted mode for invites. If set to true, invites will be restricted
-    | Exempt these groups from the invite restrictions
     */
     'invite-only'   => true,
     'invite_expire' => 14,
 
-    'invites_restriced' => false,
-    'invite_groups'     => [
-        'Administrator',
-        'Owner',
-    ],
     'max_unused_user_invites' => 1,
 
     'hours-until-invite-after-2fa' => 24,
@@ -282,5 +274,67 @@ return [
         | Example : 10 * 1024 * 1024 * 1024 * 1024
         */
         'max-buffer-to-buy-upload' => null,
+        /*
+        |--------------------------------------------------------------------------
+        | The minimum allowed bounty for a request.
+        |--------------------------------------------------------------------------
+        | Example : 100
+        */
+        'min-bounty' => 100,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Auth
+    |--------------------------------------------------------------------------
+    | Configures user bon transactions.
+    */
+    'auth' => [
+        'multi-account' => [
+            /*
+            |--------------------------------------------------------------------------
+            | The maximum allowed usernames to fail login before an ip is blocked.
+            |--------------------------------------------------------------------------
+            | Example : 1
+            */
+            'max-usernames' => 2,
+            /*
+            |--------------------------------------------------------------------------
+            | The interval (in seconds) allowed to count maximum failed logins before an ip is blocked.
+            |--------------------------------------------------------------------------
+            | Example : 24 * 3600
+            */
+            'interval' => 24 * 3600,
+            /*
+            |--------------------------------------------------------------------------
+            | The time an ip is blocked for (in seconds).
+            |--------------------------------------------------------------------------
+            | Example : 24 * 3600
+            */
+            'blocked-for' => 4 * 3600,
+        ],
+        'brute-force' => [
+            /*
+            |--------------------------------------------------------------------------
+            | The maximum allowed failed logins within an interval before an ip is blocked.
+            |--------------------------------------------------------------------------
+            | Example : 1
+            */
+            'max-attempts' => 6,
+            /*
+            |--------------------------------------------------------------------------
+            | The interval (in seconds) allowed to count maximum failed logins before an ip is blocked.
+            |--------------------------------------------------------------------------
+            | Example : 24 * 3600
+            */
+            'interval' => 24 * 3600,
+            /*
+            |--------------------------------------------------------------------------
+            | The time an ip is blocked for (in seconds).
+            |--------------------------------------------------------------------------
+            | Example : 24 * 3600
+            */
+            'blocked-for' => 4 * 3600,
+        ]
     ],
 ];

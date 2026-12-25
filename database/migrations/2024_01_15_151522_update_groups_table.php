@@ -59,6 +59,7 @@ return new class () extends Migration {
                 'read_topic'  => false,
                 'reply_topic' => false,
                 'start_topic' => false,
+                'show_forum'  => false,
             ]);
         }
     }

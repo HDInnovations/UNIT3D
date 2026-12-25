@@ -45,7 +45,7 @@ return [
         ],
 
         AuthGuard::API->value => [
-            'driver'   => 'token',
+            'driver'   => 'apikey',
             'provider' => 'users',
             'hash'     => false,
         ],
@@ -74,7 +74,7 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'cache-user',
+            'driver' => App\Enums\AuthProvider::CACHE_USER->value,
             'model'  => App\Models\User::class,
         ],
 

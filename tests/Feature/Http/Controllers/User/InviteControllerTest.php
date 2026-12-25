@@ -29,9 +29,6 @@ test('create returns an ok response', function (): void {
         'two_factor_confirmed_at' => now(),
     ]);
 
-    config(['other.invites_restriced' => true]);
-    config(['other.invite_groups' => [$group->name]]);
-    config(['other.invite_groups' => [$group->name]]);
     config(['other.hours-until-invite-after-2fa' => 0]);
 
     $response = $this->actingAs($user)->get(route('users.invites.create', [$user]));
@@ -124,9 +121,6 @@ test('store returns an ok response', function (): void {
 
     $inviteEmail = fake()->freeEmail;
 
-    config(['other.invites_restriced' => true]);
-    config(['other.invite_groups' => [$group->name]]);
-    config(['other.invite_groups' => [$group->name]]);
     config(['other.hours-until-invite-after-2fa' => 0]);
     config(['email-blacklist.enabled' => false]);
 
@@ -160,8 +154,6 @@ test('store with internal note as staff user', function (): void {
     $inviteEmail = fake()->freeEmail;
 
     config(['other' => [
-        'invites_restriced'            => true,
-        'invite_groups'                => [$group->name],
         'hours-until-invite-after-2fa' => 0,
     ],
         'email-blacklist.enabled' => false,

@@ -16,8 +16,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Models\Chatroom;
 use App\Models\TorrentRequestClaim;
-use App\Repositories\ChatRepository;
+use App\Notifications\Chatbox\ClaimDelete;
 use Illuminate\Console\Command;
 use Exception;
 use Throwable;
@@ -39,14 +40,6 @@ class AutoRecycleClaimedTorrentRequests extends Command
     protected $description = 'Recycle torrent requests that were claimed but not filled within 7 days.';
 
     /**
-     * AutoRecycleClaimedTorrentRequests Constructor.
-     */
-    public function __construct(private readonly ChatRepository $chatRepository)
-    {
-        parent::__construct();
-    }
-
-    /**
      * Execute the console command.
      *
      * @throws Exception|Throwable If there is an error during the execution of the command.
@@ -63,17 +56,11 @@ class AutoRecycleClaimedTorrentRequests extends Command
                     ->whereNull('filled_when')
                     ->whereNull('torrent_id')
             )
-            ->chunkById(100, function ($claims): void {
-                foreach ($claims as $claim) {
-                    $trUrl = href_request($claim->request);
+            ->eachById(function ($claim): void {
+                Chatroom::systemChatroom()->notify(new ClaimDelete($claim));
 
-                    $this->chatRepository->systemMessage(
-                        \sprintf('[url=%s]%s[/url] claim has been reset due to not being filled within 7 days.', $trUrl, $claim->request->name)
-                    );
-
-                    $claim->delete();
-                }
-            });
+                $claim->delete();
+            }, 100);
 
         $this->comment('Automated request claim reset command complete');
     }
