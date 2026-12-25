@@ -90,7 +90,7 @@ class SeedboxController extends Controller
      */
     protected function destroy(Request $request, User $user, Seedbox $seedbox): \Illuminate\Http\RedirectResponse
     {
-        abort_unless($user->group->is_modo || $request->user()->is($user), 403);
+        abort_unless($request->user()->group->is_modo || $request->user()->is($user), 403);
 
         $seedbox->delete();
 
