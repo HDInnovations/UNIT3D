@@ -57,26 +57,33 @@ class TopNavComposer
                         ->where('user_read', '=', false)
                 )
                 ->exists(),
-            'giveaways' => Giveaway::query()
-                ->where('active', '=', true)
-                ->withExists([
-                    'claimedPrizes' => fn ($query) => $query
-                        ->where('created_at', '>', now()->startOfDay())
-                        ->where('user_id', '=', $user->id),
-                ])
-                ->get(),
-            'uploadContests' => UploadContest::query()
-                ->where('active', '=', true)
-                ->get(),
-            'donationPercentage' => value(function (): int|string {
-                $sum = Donation::query()
-                    ->join('donation_packages', 'donations.package_id', '=', 'donation_packages.id')
-                    ->where('donations.created_at', '>=', now()->startOfMonth())
-                    ->where('donations.status', ModerationStatus::APPROVED)
-                    ->sum('donation_packages.cost');
+            'giveaways' => cache()->flexible(
+                'top-nav:giveaways',
+                [60, 60 * 2],
+                fn () => Giveaway::query()->where('active', '=', true)->get(),
+            )->loadExists([
+                'claimedPrizes' => fn ($query) => $query
+                    ->where('created_at', '>', now()->startOfDay())
+                    ->where('user_id', '=', $user->id),
+            ]),
+            'uploadContests' => cache()->flexible(
+                'top-nav:upload-contests',
+                [60, 60 * 2],
+                fn () => UploadContest::query()->where('active', '=', true)->get(),
+            ),
+            'donationPercentage' => config('donation.is_enabled') ? cache()->flexible(
+                'top-nav:donation-percentage',
+                [60, 60 * 2],
+                function (): int|string {
+                    $sum = Donation::query()
+                        ->join('donation_packages', 'donations.package_id', '=', 'donation_packages.id')
+                        ->where('donations.created_at', '>=', now()->startOfMonth())
+                        ->where('donations.status', ModerationStatus::APPROVED)
+                        ->sum('donation_packages.cost');
 
-                return $sum ? min(100, number_format(($sum / config('donation.monthly_goal')) * 100)) : 0;
-            }),
+                    return $sum ? min(100, number_format(($sum / config('donation.monthly_goal')) * 100)) : 0;
+                },
+            ) : 0,
             // Generally sites have more seeders than leechers, so it ends up being faster (by approximately 50%) to compute these stats instead of computing them individually
             'peerCount' => cache()->flexible(
                 "users:{$user->id}:peer-count",
