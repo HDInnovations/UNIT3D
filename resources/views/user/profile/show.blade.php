@@ -142,7 +142,7 @@
                                     class="{{ config('other.font-awesome') }} fa-envelope text-info"
                                 ></i>
                             </a>
-                            @if ($user->warnings()->active()->exists())
+                            @if ($user->active_warnings_count > 0)
                                 <i
                                     class="{{ config('other.font-awesome') }} fa-exclamation-circle text-orange"
                                     aria-hidden="true"

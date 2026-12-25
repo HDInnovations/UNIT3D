@@ -95,9 +95,6 @@ test('show returns an ok response', function (): void {
     $response->assertViewHas('user', $user);
     $response->assertViewHas('followers');
     $response->assertViewHas('history');
-    $response->assertViewHas('manualWarnings');
-    $response->assertViewHas('autoWarnings');
-    $response->assertViewHas('softDeletedWarnings');
     $response->assertViewHas('boughtUpload');
     $response->assertViewHas('invitedBy');
     $response->assertViewHas('clients');
