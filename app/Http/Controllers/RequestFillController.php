@@ -38,10 +38,22 @@ class RequestFillController extends Controller
                 ->withErrors("Submitted torrent link not found or not yet approved.");
         }
 
-        $torrentRequest->update([
-            ...$request->toArray(),
-            'filled_when' => now(),
-        ]);
+        $filled = TorrentRequest::query()
+            ->whereKey($torrentRequest->id)
+            ->whereNull('filled_by')
+            ->whereNull('approved_when')
+            ->where(fn ($query) => $query->whereDoesntHave('claim')->orWhereRelation('claim', 'user_id', '=', $request->filledBy))
+            ->update([
+                ...$request->toArray(),
+                'filled_when' => now(),
+            ]);
+
+        if ($filled === 0) {
+            return to_route('requests.show', ['torrentRequest' => $torrentRequest])
+                ->withErrors('This request has already been filled or is claimed by another user.');
+        }
+
+        $torrentRequest->refresh();
 
         // Send Private Message
         $requester = $torrentRequest->user;
