@@ -68,46 +68,31 @@ class UserController extends Controller
                     ->when(!$canViewAnonymousComments, fn ($query) => $query->where('anon', '=', false)),
                 'filledRequests' => fn ($query) => $query->whereNotNull('approved_by'),
                 'requests',
-                'warnings as active_warnings_count'       => fn ($query) => $query->where('active', '=', 1),
-                'warnings as auto_warnings_count'         => fn ($query) => $query->whereNotNull('torrent_id'),
-                'warnings as manual_warnings_count'       => fn ($query) => $query->whereNull('torrent_id'),
-                'warnings as soft_deleted_warnings_count' => fn ($query) => $query->onlyTrashed(),
+                'warnings as active_warnings_count' => fn ($query) => $query->where('active', '=', 1),
             ])
             ->loadAvg(['seedSizeHistory' => fn ($query) => $query->where('created_at', '>', now()->subDays(15))], 'seed_size');
 
         return view('user.profile.show', [
             'user'      => $user,
             'followers' => $user->followers()->latest()->limit(25)->get(),
-            'history'   => History::query()
-                ->withTrashed()
-                ->where('user_id', '=', $user->id)
-                ->where('created_at', '>', $user->created_at)
-                ->selectRaw('SUM(actual_uploaded) as upload_sum')
-                ->selectRaw('SUM(uploaded) as credited_upload_sum')
-                ->selectRaw('SUM(actual_downloaded) as download_sum')
-                ->selectRaw('SUM(downloaded) as credited_download_sum')
-                ->selectRaw('SUM(refunded_download) as refunded_download_sum')
-                ->selectRaw('SUM(seedtime) as seedtime_sum')
-                ->selectRaw('SUM(actual_downloaded > 0) as download_count')
-                ->selectRaw('COUNT(*) as count')
-                ->first(),
-            'manualWarnings' => $user
-                ->warnings()
-                ->whereNull('torrent_id')
-                ->latest()
-                ->paginate(10, ['*'], 'manualWarningsPage'),
-            'autoWarnings' => $user
-                ->warnings()
-                ->whereNotNull('torrent_id')
-                ->latest()
-                ->paginate(10, ['*'], 'autoWarningsPage'),
-            'softDeletedWarnings' => $user
-                ->warnings()
-                ->onlyTrashed()
-                ->with(['torrent', 'user'])
-                ->latest('created_at')
-                ->paginate(10, ['*'], 'deletedWarningsPage'),
-            'boughtUpload' => BonTransaction::query()->where('sender_id', '=', $user->id)->where([['name', 'like', '%Upload%']])->sum('cost'),
+            'history'   => cache()->flexible(
+                "users:{$user->id}:profile-history",
+                [60, 60 * 2],
+                fn () => History::query()
+                    ->withTrashed()
+                    ->where('user_id', '=', $user->id)
+                    ->where('created_at', '>', $user->created_at)
+                    ->selectRaw('SUM(actual_uploaded) as upload_sum')
+                    ->selectRaw('SUM(uploaded) as credited_upload_sum')
+                    ->selectRaw('SUM(actual_downloaded) as download_sum')
+                    ->selectRaw('SUM(downloaded) as credited_download_sum')
+                    ->selectRaw('SUM(refunded_download) as refunded_download_sum')
+                    ->selectRaw('SUM(seedtime) as seedtime_sum')
+                    ->selectRaw('SUM(actual_downloaded > 0) as download_count')
+                    ->selectRaw('COUNT(*) as count')
+                    ->first(),
+            ),
+            'boughtUpload' => BonTransaction::query()->where('sender_id', '=', $user->id)->whereRelation('exchange', 'upload', '=', true)->sum('cost'),
             // 'boughtDownload'        => BonTransaction::query()->where('sender_id', '=', $user->id)->where([['name', 'like', '%Download%']])->sum('cost'),
             'invitedBy' => Invite::query()->where('accepted_by', '=', $user->id)->first(),
             'clients'   => $user->peers()
