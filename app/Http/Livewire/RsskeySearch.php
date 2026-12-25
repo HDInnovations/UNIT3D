@@ -54,7 +54,7 @@ class RsskeySearch extends Component
                 'user' => fn ($query) => $query->withTrashed()->with('group'),
             ])
             ->when($this->username, fn ($query) => $query->whereIn('user_id', User::query()->withTrashed()->select('id')->where('username', 'LIKE', '%'.$this->username.'%')))
-            ->when($this->rsskey, fn ($query) => $query->where('content', 'LIKE', '%'.$this->rsskey.'%'))
+            ->when($this->rsskey, fn ($query) => $query->where('content', '=', $this->rsskey))
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(min($this->perPage, 100));
     }

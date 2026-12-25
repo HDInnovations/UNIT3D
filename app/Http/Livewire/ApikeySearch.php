@@ -54,7 +54,7 @@ class ApikeySearch extends Component
                 'user' => fn ($query) => $query->withTrashed()->with('group'),
             ])
             ->when($this->username, fn ($query) => $query->whereIn('user_id', User::query()->withTrashed()->select('id')->where('username', 'LIKE', '%'.$this->username.'%')))
-            ->when($this->apikey, fn ($query) => $query->where('content', 'LIKE', '%'.$this->apikey.'%'))
+            ->when($this->apikey, fn ($query) => $query->where('content', '=', $this->apikey))
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(min($this->perPage, 100));
     }

@@ -72,7 +72,13 @@
                         <td>
                             <x-user-tag :user="$passkey->user" :anon="false" />
                         </td>
-                        <td>{{ $passkey->content }}</td>
+                        <td>
+                            @if (auth()->user()->is($passkey->user) || auth()->user()->group->is_owner || auth()->user()->group->level > $passkey->user->group->level)
+                                {{ $passkey->content }}
+                            @else
+                                {{ Str::take($passkey->content, 3) }}&hellip;{{ Str::take($passkey->content, -4) }}
+                            @endif
+                        </td>
                         <td>
                             <time
                                 datetime="{{ $passkey->created_at }}"

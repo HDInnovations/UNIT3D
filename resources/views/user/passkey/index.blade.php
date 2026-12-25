@@ -48,7 +48,13 @@
                 <tbody>
                     @forelse ($passkeys as $passkey)
                         <tr>
-                            <td>{{ $passkey->content }}</td>
+                            <td>
+                                @if (auth()->user()->is($user) || auth()->user()->group->is_owner || auth()->user()->group->level > $user->group->level)
+                                    {{ $passkey->content }}
+                                @else
+                                    {{ Str::take($passkey->content, 3) }}&hellip;{{ Str::take($passkey->content, -4) }}
+                                @endif
+                            </td>
                             <td>
                                 <time
                                     datetime="{{ $passkey->created_at }}"

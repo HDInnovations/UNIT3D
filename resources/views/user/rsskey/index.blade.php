@@ -48,7 +48,13 @@
                 <tbody>
                     @forelse ($rsskeys as $rsskey)
                         <tr>
-                            <td>{{ $rsskey->content }}</td>
+                            <td>
+                                @if (auth()->user()->is($user) || auth()->user()->group->is_owner || auth()->user()->group->level > $user->group->level)
+                                    {{ $rsskey->content }}
+                                @else
+                                    {{ Str::take($rsskey->content, 3) }}&hellip;{{ Str::take($rsskey->content, -4) }}
+                                @endif
+                            </td>
                             <td>
                                 <time
                                     datetime="{{ $rsskey->created_at }}"

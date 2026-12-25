@@ -72,7 +72,13 @@
                         <td>
                             <x-user-tag :user="$apikey->user" :anon="false" />
                         </td>
-                        <td>{{ $apikey->content }}</td>
+                        <td>
+                            @if (auth()->user()->is($apikey->user) || auth()->user()->group->is_owner || auth()->user()->group->level > $apikey->user->group->level)
+                                {{ $apikey->content }}
+                            @else
+                                {{ Str::take($apikey->content, 3) }}&hellip;{{ Str::take($apikey->content, -4) }}
+                            @endif
+                        </td>
                         <td>
                             <time
                                 datetime="{{ $apikey->created_at }}"

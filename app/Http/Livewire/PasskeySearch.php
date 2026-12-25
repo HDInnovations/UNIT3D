@@ -54,7 +54,7 @@ class PasskeySearch extends Component
                 'user' => fn ($query) => $query->withTrashed()->with('group'),
             ])
             ->when($this->username, fn ($query) => $query->whereIn('user_id', User::query()->withTrashed()->select('id')->where('username', '=', $this->username)))
-            ->when($this->passkey, fn ($query) => $query->where('content', 'LIKE', '%'.$this->passkey.'%'))
+            ->when($this->passkey, fn ($query) => $query->where('content', '=', $this->passkey))
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(min($this->perPage, 100));
     }
