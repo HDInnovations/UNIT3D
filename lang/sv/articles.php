@@ -12,7 +12,7 @@ return [
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
     'articles' => 'Artiklar',
-    'meta-articles' => 'Artiklar och nyheter om spåraren och samhället',
-    'published-at' => 'Publicerad på',
+    'meta-articles' => 'Artiklar och nyheter om spåraren och gemenskapen',
+    'published-at' => 'Publicerad den ',
     'read-more' => 'Läs mer',
 ];
