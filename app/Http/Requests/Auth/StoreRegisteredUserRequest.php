@@ -59,7 +59,7 @@ class StoreRegisteredUserRequest extends Data
             'code' => [
                 Rule::when(config('other.invite-only') === true, [
                     'required',
-                    Rule::exists('invites', 'code')->withoutTrashed()->whereNull('accepted_by'),
+                    Rule::exists('invites', 'code')->withoutTrashed()->whereNull('accepted_by')->where(fn ($query) => $query->where('expires_on', '>', now())),
                 ])
             ],
             'captcha' => [
