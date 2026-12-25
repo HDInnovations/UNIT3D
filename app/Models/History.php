@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use DateTimeInterface;
@@ -101,6 +102,24 @@ final class History extends Model
     public function torrent(): BelongsTo
     {
         return $this->belongsTo(Torrent::class);
+    }
+
+    /**
+     * Scope query to select the aggregated transfer statistics (torrent count,
+     * actual and credited upload/download totals and average seedtime) of the
+     * matching history records.
+     *
+     * @param Builder<History> $query
+     */
+    public function scopeTransferStatistics(Builder $query): void
+    {
+        $query
+            ->selectRaw('COUNT(*) AS torrents')
+            ->selectRaw('SUM(history.actual_uploaded) AS upload')
+            ->selectRaw('SUM(history.uploaded) AS credited_upload')
+            ->selectRaw('SUM(history.actual_downloaded) AS download')
+            ->selectRaw('SUM(history.downloaded) AS credited_download')
+            ->selectRaw('AVG(history.seedtime) AS avg_seedtime');
     }
 
     /**

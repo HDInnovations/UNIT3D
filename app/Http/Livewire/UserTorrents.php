@@ -89,46 +89,20 @@ class UserTorrents extends Component
     }
 
     /**
-     * @var \Illuminate\Contracts\Pagination\LengthAwarePaginator<int, History>
+     * Base history query with the user's filters applied. Shared by the
+     * paginated table and the filtered statistics so both always match.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder<History>
      */
-    final protected \Illuminate\Contracts\Pagination\LengthAwarePaginator $history {
-        get => History::query()
+    private function filteredQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return History::query()
             ->join(
                 'torrents',
                 fn ($join) => $join
                     ->on('history.torrent_id', '=', 'torrents.id')
                     ->where('history.user_id', '=', $this->user->id)
             )
-            ->select(
-                'history.torrent_id',
-                'history.agent',
-                'history.uploaded',
-                'history.downloaded',
-                'history.seeder',
-                'history.actual_uploaded',
-                'history.actual_downloaded',
-                'history.seedtime',
-                'history.created_at',
-                'history.updated_at',
-                'history.completed_at',
-                'history.immune',
-                'history.hitrun',
-                'history.prewarned_at',
-                'torrents.name',
-                'torrents.seeders',
-                'torrents.leechers',
-                'torrents.times_completed',
-                'torrents.size',
-                'torrents.user_id',
-                'torrents.status',
-                DB::raw('history.active AND history.seeder AS seeding'),
-                DB::raw('history.active AND NOT history.seeder AS leeching'),
-                DB::raw('NOT history.active AND history.seeder AS completed'),
-            )
-            ->selectRaw('torrents.user_id = ? AS uploader', [$this->user->id])
-            ->selectRaw('TIMESTAMPDIFF(SECOND, history.created_at, history.completed_at) AS leechtime')
-            ->selectRaw('CAST(history.uploaded AS float) / CAST((history.downloaded + 1) AS float) AS ratio')
-            ->selectRaw('CAST(history.actual_uploaded AS float) / CAST((history.actual_downloaded + 1) AS float) AS actual_ratio')
             ->when(
                 $this->name,
                 fn ($query) => $query
@@ -165,15 +139,64 @@ class UserTorrents extends Component
             ->when($this->uploaded === 'exclude', fn ($query) => $query->where('torrents.user_id', '<>', $this->user->id))
             ->when($this->downloaded === 'include', fn ($query) => $query->where('history.actual_downloaded', '>', 0))
             ->when($this->downloaded === 'exclude', fn ($query) => $query->where('history.actual_downloaded', '=', 0))
-            ->when(!empty($this->status), fn ($query) => $query->whereIntegerInRaw('status', $this->status))
+            ->when(!empty($this->status), fn ($query) => $query->whereIntegerInRaw('status', $this->status));
+    }
+
+    /**
+     * @var \Illuminate\Contracts\Pagination\LengthAwarePaginator<int, History>
+     */
+    final protected \Illuminate\Contracts\Pagination\LengthAwarePaginator $history {
+        get => $this->filteredQuery()
+            ->select(
+                'history.torrent_id',
+                'history.agent',
+                'history.uploaded',
+                'history.downloaded',
+                'history.seeder',
+                'history.actual_uploaded',
+                'history.actual_downloaded',
+                'history.seedtime',
+                'history.created_at',
+                'history.updated_at',
+                'history.completed_at',
+                'history.immune',
+                'history.hitrun',
+                'history.prewarned_at',
+                'torrents.name',
+                'torrents.seeders',
+                'torrents.leechers',
+                'torrents.times_completed',
+                'torrents.size',
+                'torrents.user_id',
+                'torrents.status',
+                DB::raw('history.active AND history.seeder AS seeding'),
+                DB::raw('history.active AND NOT history.seeder AS leeching'),
+                DB::raw('NOT history.active AND history.seeder AS completed'),
+            )
+            ->selectRaw('torrents.user_id = ? AS uploader', [$this->user->id])
+            ->selectRaw('TIMESTAMPDIFF(SECOND, history.created_at, history.completed_at) AS leechtime')
+            ->selectRaw('CAST(history.uploaded AS float) / CAST((history.downloaded + 1) AS float) AS ratio')
+            ->selectRaw('CAST(history.actual_uploaded AS float) / CAST((history.actual_downloaded + 1) AS float) AS actual_ratio')
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(min($this->perPage, 100));
+    }
+
+    /**
+     * Aggregated statistics over every history row matching the current
+     * filters (not only the current page). History has one row per torrent,
+     * so no de-duplication is needed.
+     */
+    final protected ?History $filteredStats {
+        get => $this->filteredQuery()
+            ->transferStatistics()
+            ->first();
     }
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
         return view('livewire.user-torrents', [
-            'histories' => $this->history,
+            'histories'     => $this->history,
+            'filteredStats' => $this->filteredStats,
         ]);
     }
 
