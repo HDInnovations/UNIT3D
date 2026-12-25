@@ -65,10 +65,10 @@
         <a
             class="torrent__seeders-link torrent__seeder-count"
             href="{{ route('peers', ['id' => $torrent->id]) }}"
-            title="{{ $torrent->seeds_count }} {{ __('torrent.seeders') }}"
+            title="{{ $torrent->seeds_count ?? $torrent->seeders }} {{ __('torrent.seeders') }}"
         >
             <i class="{{ config('other.font-awesome') }} fa-arrow-up"></i>
-            {{ $torrent->seeds_count }}
+            {{ $torrent->seeds_count ?? $torrent->seeders }}
         </a>
     </li>
     <li
@@ -80,10 +80,10 @@
         <a
             class="torrent__leechers-link torrent__leecher-count"
             href="{{ route('peers', ['id' => $torrent->id]) }}"
-            title="{{ $torrent->leeches_count }} {{ __('torrent.leechers') }}"
+            title="{{ $torrent->leeches_count ?? $torrent->leechers }} {{ __('torrent.leechers') }}"
         >
             <i class="{{ config('other.font-awesome') }} fa-arrow-down"></i>
-            {{ $torrent->leeches_count }}
+            {{ $torrent->leeches_count ?? $torrent->leechers }}
         </a>
     </li>
     <li

@@ -120,10 +120,15 @@ class TorrentController extends Controller
                 'bookmarks',
                 'files',
                 'thanks',
-                'seeds'                      => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
-                'leeches'                    => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
                 'reports as unsolvedReports' => fn ($query) => $query->whereNull('solved_at'),
             ])
+            ->when(
+                !config('announce.external_tracker.is_enabled'),
+                fn ($query) => $query->withCount([
+                    'seeds'   => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
+                    'leeches' => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
+                ]),
+            )
             ->withExists([
                 'featured as featured',
                 'bookmarks'       => fn ($query) => $query->where('user_id', '=', $user->id),

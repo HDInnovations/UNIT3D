@@ -456,6 +456,13 @@ class TorrentSearch extends Component
                 ->withCount([
                     'comments',
                 ])
+                ->when(
+                    !config('announce.external_tracker.is_enabled'),
+                    fn ($query) => $query->withCount([
+                        'seeds'   => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
+                        'leeches' => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
+                    ]),
+                )
                 ->withExists([
                     'featured as featured',
                     'bookmarks'          => fn ($query) => $query->where('user_id', '=', $user->id),
@@ -583,6 +590,13 @@ class TorrentSearch extends Component
                 ->withCount([
                     'comments',
                 ])
+                ->when(
+                    !config('announce.external_tracker.is_enabled'),
+                    fn ($query) => $query->withCount([
+                        'seeds'   => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
+                        'leeches' => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
+                    ]),
+                )
                 ->withExists([
                     'featured as featured',
                     'freeleechTokens'    => fn ($query) => $query->where('user_id', '=', $user->id),
