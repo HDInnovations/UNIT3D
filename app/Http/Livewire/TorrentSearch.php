@@ -455,8 +455,6 @@ class TorrentSearch extends Component
                 ->with(['user:id,username,group_id', 'user.group', 'category', 'type', 'resolution'])
                 ->withCount([
                     'comments',
-                    'seeds'   => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
-                    'leeches' => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
                 ])
                 ->withExists([
                     'featured as featured',
@@ -585,13 +583,6 @@ class TorrentSearch extends Component
                 ->withCount([
                     'comments',
                 ])
-                ->when(
-                    !config('announce.external_tracker.is_enabled'),
-                    fn ($query) => $query->withCount([
-                        'seeds'   => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
-                        'leeches' => fn ($query) => $query->where('active', '=', true)->where('visible', '=', true),
-                    ]),
-                )
                 ->withExists([
                     'featured as featured',
                     'freeleechTokens'    => fn ($query) => $query->where('user_id', '=', $user->id),
