@@ -92,6 +92,8 @@ class UserController extends Controller
      */
     public function permissions(Request $request, User $user): \Illuminate\Http\RedirectResponse
     {
+        abort_if(! $request->user()->group->is_owner && $request->user()->group->level <= $user->group->level, 403);
+
         $user->update([
             'can_chat'    => $request->filled('can_chat') ? $request->boolean('can_chat') : null,
             'can_comment' => $request->filled('can_comment') ? $request->boolean('can_comment') : null,
