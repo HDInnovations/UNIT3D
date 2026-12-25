@@ -1052,10 +1052,15 @@
                                 <summary style="cursor: pointer">
                                     {{ __('user.show-passkey') }}
                                 </summary>
-                                @if (auth()->user()->is($user) || auth()->user()->group->is_owner || auth()->user()->group->level > $user->group->level)
+
+                                @if (auth()->user()->is($user) ||auth()->user()->group->is_owner ||auth()->user()->group->level > $user->group->level)
                                     <code><pre>{{ $user->passkey }}</pre></code>
                                 @else
-                                    <code><pre>{{ Str::take($user->passkey, 3) }}&hellip;{{ Str::take($user->passkey, -4) }}</pre></code>
+                                    <code>
+                                        <pre>
+{{ Str::take($user->passkey, 3) }}&hellip;{{ Str::take($user->passkey, -4) }}</pre
+                                        >
+                                    </code>
                                 @endif
                                 <span class="text-red">{{ __('user.passkey-warning') }}</span>
                             </details>

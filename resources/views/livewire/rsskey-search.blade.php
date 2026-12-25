@@ -73,7 +73,7 @@
                             <x-user-tag :user="$rsskey->user" :anon="false" />
                         </td>
                         <td>
-                            @if (auth()->user()->is($rsskey->user) || auth()->user()->group->is_owner || auth()->user()->group->level > $rsskey->user->group->level)
+                            @if (auth()->user()->is($rsskey->user) ||auth()->user()->group->is_owner ||auth()->user()->group->level > $rsskey->user->group->level)
                                 {{ $rsskey->content }}
                             @else
                                 {{ Str::take($rsskey->content, 3) }}&hellip;{{ Str::take($rsskey->content, -4) }}
