@@ -166,6 +166,7 @@ CREATE TABLE `audits` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `audits_user_id_action_created_at_index` (`user_id`,`action`,`created_at`),
+  KEY `audits_auditable_type_auditable_id_created_at_index` (`auditable_type`,`auditable_id`,`created_at`),
   CONSTRAINT `audits_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -3172,3 +3173,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (387,'2026_10_12_07
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (388,'2026_10_25_061228_create_user_seed_size_history',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (389,'2026_12_23_162441_update_indexes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (390,'2026_12_25_030821_add_donations_status_created_at_index',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (391,'2026_12_26_182931_add_auditable_index_to_audits_table',1);
