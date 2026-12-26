@@ -522,7 +522,7 @@ Press CTRL + C ANYTIME to abort!
         $this->execCommand('supervisorctl reread && supervisorctl update && supervisorctl reload');
         $this->success('Supervisor services restarted');
 
-        $this->execCommand('systemctl restart php8.4-fpm');
+        $this->execCommand(\sprintf('systemctl restart php%d.%d-fpm', PHP_MAJOR_VERSION, PHP_MINOR_VERSION));
         $this->success('PHP-FPM service restarted');
 
         $this->taskCompleted('Services restarted');
