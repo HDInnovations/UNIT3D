@@ -51,11 +51,11 @@ services:
             - sail
     unit3d-core:
         build:
-            context: ./vendor/laravel/sail/runtimes/8.5
+            context: ./vendor/laravel/sail/runtimes/8.6
             dockerfile: Dockerfile
             args:
                 WWWGROUP: '${WWWGROUP}'
-        image: sail-8.5/app
+        image: sail-8.6/app
         command: ['php', '-d', 'variables_order=EGPCS', 'artisan', 'serve', '--host=0.0.0.0', '--port=80']
         extra_hosts:
             - 'host.docker.internal:host-gateway'
@@ -107,7 +107,7 @@ services:
             - sail
         restart: unless-stopped
     queue:
-        image: sail-8.5/app
+        image: sail-8.6/app
         command: ['php', '-d', 'variables_order=EGPCS', 'artisan', 'queue:work', '--tries=3', '--timeout=90']
         environment:
             WWWUSER: '${WWWUSER:-1000}'

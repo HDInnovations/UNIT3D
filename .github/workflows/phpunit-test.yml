@@ -8,7 +8,7 @@ jobs:
                 operating-system:
                     - ubuntu-24.04
                 php-version:
-                    - '8.5'
+                    - '8.6'
         name: php ${{ matrix.php-version }} on ${{ matrix.operating-system }}
         runs-on: ${{ matrix.operating-system }}
         services:
