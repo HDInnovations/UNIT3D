@@ -39,7 +39,7 @@ class PeerFactory extends Factory
         return [
             'peer_id'     => $this->faker->unique()->randomDigitNotNull(),
             'ip'          => $this->faker->word(),
-            'port'        => $this->faker->randomNumber(),
+            'port'        => $this->faker->numberBetween(1, 65535),
             'agent'       => $this->faker->word(),
             'uploaded'    => $this->faker->randomNumber(),
             'downloaded'  => $this->faker->randomNumber(),
@@ -48,7 +48,8 @@ class PeerFactory extends Factory
             'torrent_id'  => Torrent::factory(),
             'user_id'     => User::factory(),
             'connectable' => $this->faker->boolean(),
-            'torrents.id' => Torrent::factory(),
+            'active'      => true,
+            'visible'     => true,
         ];
     }
 }
