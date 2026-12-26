@@ -1,7 +1,7 @@
 <section class="panelV2" x-data="toggle">
     <h2 class="panel__heading" style="cursor: pointer" x-on:click="toggle">
         <i class="{{ config('other.font-awesome') }} fa-clipboard-list"></i>
-        Torrent file downloads ({{ $torrent->downloads_count }} total)
+        Torrent file downloads ({{ $torrent->downloads_count }})
         <i
             class="{{ config('other.font-awesome') }} fa-plus-circle fa-pull-right"
             x-show="isToggledOff"
@@ -41,5 +41,13 @@
                 @endforeach
             </tbody>
         </table>
+    </div>
+    <div class="panel__body" x-show="isToggledOn" x-cloak>
+        <a
+            href="{{ route('staff.torrent_downloads.index', ['torrentId' => $torrent->id]) }}"
+            class="form__button form__button--text"
+        >
+            {{ __('common.view-all') }}
+        </a>
     </div>
 </section>
