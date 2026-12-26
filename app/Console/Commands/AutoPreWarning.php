@@ -16,8 +16,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Models\Group;
 use App\Models\History;
+use App\Models\User;
 use App\Notifications\UserPreWarning;
 use Illuminate\Console\Command;
 use Exception;
@@ -50,51 +50,32 @@ class AutoPreWarning extends Command
             return;
         }
 
-        $prewarn = History::query()
-            ->with(['user'])
-            ->whereNull('prewarned_at')
-            ->where('hitrun', '=', 0)
-            ->where('immune', '=', 0)
-            ->where('actual_downloaded', '>', 0)
-            ->where('active', '=', 0)
-            ->where('seedtime', '<=', config('hitrun.seedtime'))
-            ->where('updated_at', '<', now()->subDays(config('hitrun.prewarn')))
-            ->has('torrent')
-            ->whereRelation('user.group', 'is_immune', '=', false)
-            ->whereRelation('user', 'is_donor', '=', false)
-            ->whereHas('torrent', fn ($query) => $query->whereRaw('history.actual_downloaded > torrents.size * ?', [config('hitrun.buffer') / 100]))
-            ->whereDoesntHave('user.warnings', fn ($query) => $query->withTrashed()->whereColumn('warnings.torrent_id', '=', 'history.torrent_id'))
-            ->get();
+        $now = now();
 
-        $usersWithPreWarnings = [];
+        History::withoutTimestamps(
+            fn () => History::query()
+                ->whereNull('prewarned_at')
+                ->where('hitrun', '=', 0)
+                ->where('immune', '=', 0)
+                ->where('actual_downloaded', '>', 0)
+                ->where('active', '=', 0)
+                ->where('seedtime', '<=', config('hitrun.seedtime'))
+                ->where('updated_at', '<', now()->subDays(config('hitrun.prewarn')))
+                ->has('torrent')
+                ->whereRelation('user.group', 'is_immune', '=', false)
+                ->whereRelation('user', 'is_donor', '=', false)
+                ->whereHas('torrent', fn ($query) => $query->whereRaw('history.actual_downloaded > torrents.size * ?', [config('hitrun.buffer') / 100]))
+                ->whereDoesntHave('user.warnings', fn ($query) => $query->withTrashed()->whereColumn('warnings.torrent_id', '=', 'history.torrent_id'))
+                ->update([
+                    'prewarned_at' => $now,
+                ])
+        );
 
-        foreach ($prewarn as $pre) {
-            History::withoutTimestamps(
-                fn () => History::query()
-                    ->where('torrent_id', '=', $pre->torrent_id)
-                    ->where('user_id', '=', $pre->user_id)
-                    ->update([
-                        'prewarned_at' => now(),
-                    ])
-            );
-
-            // Add user to usersWithWarnings array
-            $usersWithPreWarnings[$pre->user_id] = $pre->user;
-        }
-
-        $inactiveGroupIds = Group::query()
-            ->whereIn('slug', ['banned', 'validating', 'disabled', 'pruned'])
-            ->pluck('id')
-            ->all();
-
-        // Send a single notification for each user with warnings
-        foreach ($usersWithPreWarnings as $user) {
-            if (\in_array($user->group_id, $inactiveGroupIds, true)) {
-                continue;
-            }
-
-            $user->notify(new UserPreWarning($user));
-        }
+        // Send a single notification for each user prewarned by this run
+        User::query()
+            ->whereIn('id', History::query()->select('user_id')->where('prewarned_at', '=', $now))
+            ->whereDoesntHave('group', fn ($query) => $query->whereIn('slug', ['banned', 'validating', 'disabled', 'pruned']))
+            ->eachById(fn (User $user) => $user->notify(new UserPreWarning($user)), 100);
 
         $this->comment('Automated user pre-warning command complete');
     }
