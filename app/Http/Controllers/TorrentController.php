@@ -83,7 +83,6 @@ class TorrentController extends Controller
             ->withoutGlobalScope(ApprovedScope::class)
             ->with([
                 'user.group',
-                'comments',
                 'category',
                 'featured',
                 'game' => [
