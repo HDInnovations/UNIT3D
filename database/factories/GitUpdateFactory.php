@@ -36,7 +36,7 @@ class GitUpdateFactory extends Factory
     {
         return [
             'name' => $this->faker->unique()->name(),
-            'hash' => $this->faker->unique()->word(),
+            'hash' => $this->faker->unique()->sha1(),
         ];
     }
 }

@@ -35,7 +35,7 @@ class GroupFactory extends Factory
     #[Override]
     public function definition(): array
     {
-        $name = $this->faker->name();
+        $name = $this->faker->unique()->name();
 
         return [
             'name'             => $name,
@@ -53,18 +53,18 @@ class GroupFactory extends Factory
             'is_modo'          => false,
             'is_torrent_modo'  => false,
             'is_editor'        => false,
-            'is_trusted'       => $this->faker->boolean(),
-            'is_immune'        => $this->faker->boolean(),
-            'is_freeleech'     => $this->faker->boolean(),
-            'is_double_upload' => $this->faker->boolean(),
-            'is_refundable'    => $this->faker->boolean(),
-            'can_chat'         => $this->faker->boolean(),
-            'can_comment'      => $this->faker->boolean(),
-            'can_invite'       => $this->faker->boolean(),
-            'can_request'      => $this->faker->boolean(),
-            'can_upload'       => $this->faker->boolean(),
-            'is_incognito'     => $this->faker->boolean(),
-            'autogroup'        => $this->faker->boolean(),
+            'is_trusted'       => false,
+            'is_immune'        => false,
+            'is_freeleech'     => false,
+            'is_double_upload' => false,
+            'is_refundable'    => false,
+            'can_chat'         => true,
+            'can_comment'      => true,
+            'can_invite'       => true,
+            'can_request'      => true,
+            'can_upload'       => true,
+            'is_incognito'     => false,
+            'autogroup'        => false,
             'system_required'  => false,
         ];
     }

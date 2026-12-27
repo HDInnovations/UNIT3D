@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\Playlist;
 use App\Models\PlaylistSuggestion;
 use App\Models\Torrent;
 use App\Models\User;
@@ -37,9 +38,10 @@ class PlaylistSuggestionFactory extends Factory
     public function definition(): array
     {
         return [
-            'torrent_id' => Torrent::factory(),
-            'user_id'    => User::factory(),
-            'message'    => $this->faker->sentence(),
+            'playlist_id' => Playlist::factory(),
+            'torrent_id'  => Torrent::factory(),
+            'user_id'     => User::factory(),
+            'message'     => $this->faker->sentence(),
         ];
     }
 }

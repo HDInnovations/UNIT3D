@@ -36,7 +36,7 @@ class ChatStatusFactory extends Factory
     {
         return [
             'name'  => $this->faker->unique()->name(),
-            'color' => $this->faker->unique()->word(),
+            'color' => $this->faker->unique()->hexColor(),
             'icon'  => $this->faker->word(),
         ];
     }
