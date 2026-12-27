@@ -309,7 +309,7 @@ class TorrentController extends Controller
                                         ->where('torrent_id', '=', $torrent->id)
                                         ->where('history.created_at', '>', $torrent->created_at->addMinutes(30))
                                 )
-                                ->where('igdb', '!=', $torrent->tmdb_tv_id)
+                                ->where('igdb', '!=', $torrent->igdb)
                                 ->whereRaw('history.created_at > torrents.created_at + INTERVAL 30 MINUTE')
                                 ->groupBy('igdb')
                                 ->orderByDesc('total')
