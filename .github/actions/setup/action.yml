@@ -49,7 +49,7 @@ runs:
         -   name: Setup Bun
             uses: oven-sh/setup-bun@v2
             with:
-                bun-version: latest
+                bun-version-file: package.json
 
         -   name: Restore Bun cache
             uses: actions/cache/restore@v4

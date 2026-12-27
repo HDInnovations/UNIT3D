@@ -1,7 +1,7 @@
 # cspell:ignore initdb,meili,mysqladmin,mysqld,nofile,ulimits,wwwgroup,wwwuser
 services:
     nginx:
-        image: 'nginx:latest'
+        image: 'nginx:1.28.3'
         ports:
             - '${HTTP_PORT:-8000}:80'
             - '${SSL_PORT:-443}:443'
@@ -122,7 +122,7 @@ services:
             - redis
         restart: unless-stopped
     mysql:
-        image: 'mysql/mysql-server:8.0'
+        image: 'mysql:9.7.4'
         ports:
             - '${FORWARD_DB_PORT:-3306}:3306'
         environment:
@@ -146,7 +146,7 @@ services:
             retries: 3
             timeout: 5s
     mariadb:
-        image: 'mariadb:11'
+        image: 'mariadb:12.3.4'
         ports:
             - '${FORWARD_MARIADB_PORT:-3307}:3306'
         environment:
@@ -166,7 +166,7 @@ services:
             retries: 3
             timeout: 5s
     redis:
-        image: 'redis:alpine'
+        image: 'redis:8.12.2-alpine'
         ports:
             - '${FORWARD_REDIS_PORT:-6379}:6379'
         volumes:
@@ -181,14 +181,14 @@ services:
             retries: 3
             timeout: 5s
     mailpit:
-        image: 'axllent/mailpit:latest'
+        image: 'axllent/mailpit:v1.35.1'
         ports:
             - '${FORWARD_MAILPIT_PORT:-1025}:1025'
             - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
         networks:
             - sail
     meilisearch:
-        image: 'getmeili/meilisearch:latest'
+        image: 'getmeili/meilisearch:v1.60.2'
         ports:
             - '${FORWARD_MEILISEARCH_PORT:-7700}:7700'
         environment:
@@ -198,7 +198,7 @@ services:
         networks:
             - sail
         healthcheck:
-            test: [ "CMD", "wget", "--no-verbose", "--spider",  "http://localhost:7700/health" ]
+            test: [ "CMD", "wget", "--no-verbose", "--spider",  "http://127.0.0.1:7700/health" ]
             retries: 3
             timeout: 5s
 networks:
