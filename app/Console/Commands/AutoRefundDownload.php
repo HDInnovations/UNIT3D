@@ -68,33 +68,41 @@ class AutoRefundDownload extends Command
 
         $refundedDownloadDelta = 'LEAST(history.downloaded, LEAST(1, history.seedtime / '.(int) $FULL_REFUND_SEEDTIME.') * torrents.size) - history.refunded_download';
 
-        DB::transaction(function () use ($refundableHistories, $refundedDownloadDelta): void {
-            // Refund each user the sum of all their torrents. A joined update only
-            // updates each user once, so it would refund just one of their torrents.
-            User::withoutTimestamps(
-                fn () => User::query()
-                    ->joinSub(
-                        (clone $refundableHistories)
-                            ->select('history.user_id')
-                            /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
-                            ->selectRaw('SUM('.$refundedDownloadDelta.') AS refunded_download_delta')
-                            ->groupBy('history.user_id'),
-                        'refunds',
-                        fn ($join) => $join->on('refunds.user_id', '=', 'users.id'),
-                    )
-                    ->update([
-                        'users.downloaded' => DB::raw('GREATEST(0, users.downloaded - refunds.refunded_download_delta)'),
-                    ])
-            );
+        // Batched by user so each transaction only briefly locks the rows the announce also writes
+        $refundableHistories->clone()
+            ->distinct()
+            ->orderBy('history.user_id')
+            ->pluck('history.user_id')
+            ->chunk(1000)
+            ->each(fn ($userIds) => DB::transaction(function () use ($refundableHistories, $refundedDownloadDelta, $userIds): void {
+                $histories = $refundableHistories->clone()->whereIn('history.user_id', $userIds);
 
-            History::withoutTimestamps(
-                fn () => (clone $refundableHistories)
-                    ->update([
-                        /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
-                        'history.refunded_download' => DB::raw('history.refunded_download + ('.$refundedDownloadDelta.')'),
-                    ])
-            );
-        }, 5);
+                // Refund each user the sum of all their torrents. A joined update only
+                // updates each user once, so it would refund just one of their torrents.
+                User::withoutTimestamps(
+                    fn () => User::query()
+                        ->joinSub(
+                            $histories->clone()
+                                ->select('history.user_id')
+                                /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
+                                ->selectRaw('SUM('.$refundedDownloadDelta.') AS refunded_download_delta')
+                                ->groupBy('history.user_id'),
+                            'refunds',
+                            fn ($join) => $join->on('refunds.user_id', '=', 'users.id'),
+                        )
+                        ->update([
+                            'users.downloaded' => DB::raw('GREATEST(0, users.downloaded - refunds.refunded_download_delta)'),
+                        ])
+                );
+
+                History::withoutTimestamps(
+                    fn () => $histories->clone()
+                        ->update([
+                            /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
+                            'history.refunded_download' => DB::raw('history.refunded_download + ('.$refundedDownloadDelta.')'),
+                        ])
+                );
+            }, 5));
 
         $this->comment('Automated download refund command complete');
     }
