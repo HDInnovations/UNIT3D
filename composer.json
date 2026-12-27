@@ -44,7 +44,7 @@
         "fruitcake/laravel-debugbar": "^4.4.5",
         "jasonmccreary/laravel-test-assertions": "^2.9.0",
         "laravel/pint": "^1.32.3",
-        "laravel/sail": "1.71.0",
+        "laravel/sail": "1.72.0",
         "nunomaduro/collision": "^8.9.6",
         "pestphp/pest": "5.4.0",
         "pestphp/pest-plugin-laravel": "5.0.1",
