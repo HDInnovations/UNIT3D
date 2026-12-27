@@ -37,8 +37,8 @@ class PeerFactory extends Factory
     public function definition(): array
     {
         return [
-            'peer_id'     => $this->faker->unique()->randomDigitNotNull(),
-            'ip'          => $this->faker->word(),
+            'peer_id'     => random_bytes(20),
+            'ip'          => inet_pton($this->faker->ipv4()),
             'port'        => $this->faker->numberBetween(1, 65535),
             'agent'       => $this->faker->word(),
             'uploaded'    => $this->faker->randomNumber(),
