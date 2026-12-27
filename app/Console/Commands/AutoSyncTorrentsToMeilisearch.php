@@ -49,17 +49,16 @@ class AutoSyncTorrentsToMeilisearch extends Command
             Torrent::removeAllFromSearch();
             Torrent::query()->selectRaw(Torrent::SEARCHABLE)->searchable();
         } else {
-            // Reindex torrents that were updated since the start of the most
-            // recently finished 15-minute period (since this cron job runs
-            // every 15 minutes, but might be delayed by a few seconds/minutes
-            // each time)
-            $since = now()->startOfHour()->addMinutes(15 * (intdiv((int) now()->diffInMinutes(now()->startOfHour(), true), 15) - 1));
+            // Reindex torrents updated since the last sync started, or every torrent if no sync has finished yet
+            $lastSyncedAt = cache()->get('meilisearch:torrents:last-synced-at');
 
             Torrent::query()
                 ->selectRaw(Torrent::SEARCHABLE)
-                ->where('updated_at', '>', $since)
+                ->when($lastSyncedAt !== null, fn ($query) => $query->where('updated_at', '>=', $lastSyncedAt))
                 ->searchable();
         }
+
+        cache()->forever('meilisearch:torrents:last-synced-at', $start);
 
         $this->comment('Synced all torrents to Meilisearch in '.((int) now()->diffInMilliseconds($start, true) / 1000).' seconds.');
     }

@@ -22,7 +22,6 @@ use App\Models\Seedbox;
 use App\Models\Torrent;
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class AutoHighspeedTag extends Command
@@ -53,23 +52,30 @@ class AutoHighspeedTag extends Command
             ->filter(fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP) !== false)
             ->map(fn ($ip) => inet_pton($ip));
 
-        Torrent::withoutTimestamps(
-            fn () => Torrent::query()
+        $highspeedTorrentIds = Peer::query()
+            ->select('torrent_id')
+            ->distinct()
+            ->where('seeder', '=', 1)
+            ->where('active', '=', 1)
+            ->whereIn('ip', $seedboxIps);
+
+        Torrent::withoutTimestamps(function () use ($highspeedTorrentIds): void {
+            Torrent::query()
                 ->withoutGlobalScope(ApprovedScope::class)
-                ->leftJoinSub(
-                    Peer::query()
-                        ->where('seeder', '=', 1)
-                        ->where('active', '=', 1)
-                        ->distinct()
-                        ->select('torrent_id')
-                        ->whereIn('ip', $seedboxIps),
-                    'highspeed_torrents',
-                    fn ($join) => $join->on('torrents.id', '=', 'highspeed_torrents.torrent_id')
-                )
+                ->where('highspeed', '=', true)
+                ->whereNotIn('id', $highspeedTorrentIds)
                 ->update([
-                    'highspeed' => DB::raw('CASE WHEN highspeed_torrents.torrent_id IS NOT NULL THEN TRUE ELSE FALSE END'),
-                ])
-        );
+                    'highspeed' => false,
+                ]);
+
+            Torrent::query()
+                ->withoutGlobalScope(ApprovedScope::class)
+                ->where('highspeed', '=', false)
+                ->whereIn('id', $highspeedTorrentIds)
+                ->update([
+                    'highspeed' => true,
+                ]);
+        });
 
         $this->comment('Automated high speed torrents command complete');
     }

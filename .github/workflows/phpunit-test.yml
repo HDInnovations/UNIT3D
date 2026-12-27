@@ -6,14 +6,14 @@ jobs:
             fail-fast: true
             matrix:
                 operating-system:
-                    - ubuntu-24.04
+                    - ubuntu-26.04
                 php-version:
-                    - '8.5'
+                    - '8.6'
         name: php ${{ matrix.php-version }} on ${{ matrix.operating-system }}
         runs-on: ${{ matrix.operating-system }}
         services:
             mysql:
-                image: mysql:8.0
+                image: mysql:9.7.4
                 env:
                     MYSQL_ALLOW_EMPTY_PASSWORD: yes
                     MYSQL_DATABASE: unit3d
@@ -26,7 +26,7 @@ jobs:
                     --health-retries=15
                     --health-start-period=0s
             redis:
-                image: redis:7.2.1
+                image: redis:8.12.2
                 ports:
                     - 6379:6379
                 options: >-
