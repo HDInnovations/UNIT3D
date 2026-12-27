@@ -1,6 +1,7 @@
 {
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build"
