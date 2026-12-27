@@ -108,7 +108,7 @@ class Kernel extends ConsoleKernel
         $schedule->command(DeleteOrphanedPeople::class)->daily();
         $schedule->command(DeleteUnparticipatedConversations::class)->daily();
         $schedule->command(AutoCorrectHistory::class)->daily();
-        $schedule->command(EmailBlacklistUpdate::class)->weekends();
+        $schedule->command(EmailBlacklistUpdate::class)->weekly();
         $schedule->command(AutoResetUserFlushes::class)->daily();
         $schedule->command(AutoRemoveTimedTorrentBuffs::class)->hourly();
         $schedule->command(AutoRefundDownload::class)->daily();
