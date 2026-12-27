@@ -84,7 +84,6 @@ class TorrentController extends Controller
             ->withoutGlobalScope(ApprovedScope::class)
             ->with([
                 'user.group',
-                'comments',
                 'category',
                 'featured',
                 'game' => [
@@ -153,12 +152,10 @@ class TorrentController extends Controller
                 $user->group->is_modo,
                 fn ($query) => $query
                     ->with([
-                        'audits.user.group',
-                        'downloads' => fn ($query) => $query->latest()->with('user.group'),
+                        // One more than shown, to know when there are more than 100
+                        'audits'    => fn ($query) => $query->latest()->limit(101)->with('user.group'),
+                        'downloads' => fn ($query) => $query->latest()->limit(101)->with('user.group'),
                         'reports',
-                    ])
-                    ->withCount([
-                        'downloads',
                     ])
             )
             ->when(
@@ -310,7 +307,7 @@ class TorrentController extends Controller
                                         ->where('torrent_id', '=', $torrent->id)
                                         ->where('history.created_at', '>', $torrent->created_at->addMinutes(30))
                                 )
-                                ->where('igdb', '!=', $torrent->tmdb_tv_id)
+                                ->where('igdb', '!=', $torrent->igdb)
                                 ->whereRaw('history.created_at > torrents.created_at + INTERVAL 30 MINUTE')
                                 ->groupBy('igdb')
                                 ->orderByDesc('total')
