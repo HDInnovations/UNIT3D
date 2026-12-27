@@ -19,6 +19,7 @@ namespace App\Models;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use AllowDynamicProperties;
 
@@ -69,5 +70,15 @@ final class Type extends Model
     public function requests(): HasMany
     {
         return $this->hasMany(TorrentRequest::class);
+    }
+
+    /**
+     * Get the categories the type can be used in.
+     *
+     * @return BelongsToMany<Category, $this>
+     */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class);
     }
 }

@@ -78,6 +78,7 @@ test('store returns an ok response', function (): void {
         'no_meta'    => false,
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($torrent->type_id);
 
     Storage::fake('torrent-files');
     Storage::fake('temporary-nfos');
@@ -166,6 +167,7 @@ test('staff store returns an ok response', function (): void {
         'no_meta'    => false,
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($torrent->type_id);
 
     Storage::fake('torrent-files');
     Storage::fake('temporary-nfos');
@@ -253,6 +255,7 @@ test('store only stores tv', function (): void {
         'no_meta'    => false,
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($torrent->type_id);
 
     Storage::fake('torrent-files');
     Storage::fake('temporary-nfos');
