@@ -108,6 +108,27 @@
                     </select>
                     <label class="form__label form__label--floating" for="meta">Meta</label>
                 </p>
+                <div class="form__group">
+                    <fieldset class="form__fieldset">
+                        <legend class="form__legend">{{ __('torrent.types') }}</legend>
+                        <div class="form__fieldset-checkbox-container">
+                            @foreach ($types as $type)
+                                <p class="form__group">
+                                    <label class="form__label">
+                                        <input
+                                            class="form__checkbox"
+                                            name="type_ids[]"
+                                            type="checkbox"
+                                            value="{{ $type->id }}"
+                                            @checked(in_array($type->id, old('type_ids', $category->types->pluck('id')->all()))))
+                                        />
+                                        {{ $type->name }}
+                                    </label>
+                                </p>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                </div>
                 <p class="form__group">
                     <button class="form__button form__button--filled">
                         {{ __('common.submit') }}

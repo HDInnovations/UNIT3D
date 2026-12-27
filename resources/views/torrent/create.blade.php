@@ -127,7 +127,6 @@
                         class="form__select"
                         required
                         x-model="cat"
-                        x-bind="categorySelect"
                     >
                         <option hidden selected disabled value=""></option>
                         @foreach ($categories as $id => $category)
@@ -144,12 +143,14 @@
                     <select name="type_id" id="autotype" class="form__select" required>
                         <option hidden disabled selected value=""></option>
                         @foreach ($types as $type)
-                            <option
-                                value="{{ $type->id }}"
-                                @selected(old('type_id') == $type->id)
-                            >
-                                {{ $type->name }}
-                            </option>
+                            <template x-if="cats[cat].type_ids.includes({{ $type->id }})">
+                                <option
+                                    value="{{ $type->id }}"
+                                    @selected(old('type_id') == $type->id)
+                                >
+                                    {{ $type->name }}
+                                </option>
+                            </template>
                         @endforeach
                     </select>
                     <label class="form__label form__label--floating" for="autotype">
@@ -682,11 +683,6 @@
                                 this.$el.value = Number(matches[1]);
                                 this.$event.preventDefault();
                             }
-                        },
-                    },
-                    categorySelect: {
-                        ['x-on:change']() {
-                            this.cats[this.cat].type = this.cats[this.$event.target.value].type;
                         },
                     },
                 }));

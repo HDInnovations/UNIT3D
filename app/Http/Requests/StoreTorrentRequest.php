@@ -27,7 +27,7 @@ use App\Models\Torrent;
 use App\Models\Type;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Validation\Rule as LaravelRule;
+use Illuminate\Validation\Rule;
 use Closure;
 use Exception;
 use Override;
@@ -128,7 +128,7 @@ class StoreTorrentRequest extends Data
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, array<Closure(string, mixed, Closure(string): never): void|\Illuminate\Validation\Rules\ProhibitedIf|\Illuminate\Validation\Rules\RequiredIf|\Illuminate\Validation\Rules\ExcludeIf|\Illuminate\Validation\ConditionalRules|\Illuminate\Validation\Rules\Unique|string>>
+     * @return array<string, array<Closure(string, mixed, Closure(string): never): void|\Illuminate\Validation\Rules\Exists|\Illuminate\Validation\Rules\ProhibitedIf|\Illuminate\Validation\Rules\RequiredIf|\Illuminate\Validation\Rules\ExcludeIf|\Illuminate\Validation\ConditionalRules|\Illuminate\Validation\Rules\Unique|string>>
      */
     public static function rules(Request $request): array
     {
@@ -141,6 +141,9 @@ class StoreTorrentRequest extends Data
         };
 
         return [
+            'type_id' => [
+                Rule::exists('category_type', 'type_id')->where('category_id', $category->id),
+            ],
             'torrent' => [
                 function (string $_attribute, mixed $value, Closure $fail): void {
                     if ($value->getClientOriginalExtension() !== 'torrent') {
@@ -182,72 +185,72 @@ class StoreTorrentRequest extends Data
                 },
             ],
             'resolution_id' => [
-                LaravelRule::when($category->movie_meta || $category->tv_meta, [
+                Rule::when($category->movie_meta || $category->tv_meta, [
                     'required'
                 ]),
-                LaravelRule::when(!$category->movie_meta && !$category->tv_meta, [
+                Rule::when(!$category->movie_meta && !$category->tv_meta, [
                     'nullable',
                 ]),
             ],
             'imdb' => [
-                LaravelRule::when($category->movie_meta || $category->tv_meta, [
+                Rule::when($category->movie_meta || $category->tv_meta, [
                     'required_with:title_exists_on_imdb',
                 ]),
-                LaravelRule::when(!($category->movie_meta || $category->tv_meta), [
+                Rule::when(!($category->movie_meta || $category->tv_meta), [
                     $mustBeNull,
                 ]),
             ],
             'tvdb' => [
-                LaravelRule::when($category->tv_meta, [
+                Rule::when($category->tv_meta, [
                     'required_with:tv_exists_on_tvdb',
                 ]),
-                LaravelRule::when(!$category->tv_meta, [
+                Rule::when(!$category->tv_meta, [
                     $mustBeNull,
                 ]),
             ],
             'tmdb_movie_id' => [
-                LaravelRule::when($category->movie_meta, [
+                Rule::when($category->movie_meta, [
                     'required_with:movie_exists_on_tmdb',
                 ]),
-                LaravelRule::when(!$category->movie_meta, [
+                Rule::when(!$category->movie_meta, [
                     $mustBeNull,
                 ]),
             ],
             'tmdb_tv_id' => [
-                LaravelRule::when($category->tv_meta, [
+                Rule::when($category->tv_meta, [
                     'required_with:tv_exists_on_tmdb',
                 ]),
-                LaravelRule::when(!$category->tv_meta, [
+                Rule::when(!$category->tv_meta, [
                     $mustBeNull,
                 ]),
             ],
             'mal' => [
-                LaravelRule::when($category->movie_meta || $category->tv_meta, [
+                Rule::when($category->movie_meta || $category->tv_meta, [
                     'required_with:anime_exists_on_mal',
                 ]),
-                LaravelRule::when(!($category->movie_meta || $category->tv_meta), [
+                Rule::when(!($category->movie_meta || $category->tv_meta), [
                     $mustBeNull,
                 ]),
             ],
             'igdb' => [
-                LaravelRule::when($category->game_meta, [
+                Rule::when($category->game_meta, [
                     'required_with:game_exists_on_igdb',
                 ]),
-                LaravelRule::when(!$category->game_meta, [
+                Rule::when(!$category->game_meta, [
                     $mustBeNull,
                 ]),
             ],
             'season_number' => [
-                LaravelRule::when($category->tv_meta, [
+                Rule::when($category->tv_meta, [
                     'required',
                 ]),
-                LaravelRule::prohibitedIf(!$category->tv_meta),
+                Rule::prohibitedIf(!$category->tv_meta),
             ],
             'episode_number' => [
-                LaravelRule::when($category->tv_meta, [
+                Rule::when($category->tv_meta, [
                     'required',
                 ]),
-                LaravelRule::prohibitedIf(!$category->tv_meta),
+                Rule::prohibitedIf(!$category->tv_meta),
             ],
         ];
     }

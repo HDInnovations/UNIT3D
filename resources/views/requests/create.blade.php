@@ -65,12 +65,14 @@
                         <select id="type_id" class="form__select" name="type_id">
                             <option selected value="">Any</option>
                             @foreach ($types as $type)
-                                <option
-                                    value="{{ $type->id }}"
-                                    @selected(old('type_id') == $type->id)
-                                >
-                                    {{ $type->name }}
-                                </option>
+                                <template x-if="cats[cat].type_ids.includes({{ $type->id }})">
+                                    <option
+                                        value="{{ $type->id }}"
+                                        @selected(old('type_id') == $type->id)
+                                    >
+                                        {{ $type->name }}
+                                    </option>
+                                </template>
                             @endforeach
                         </select>
                         <label class="form__label form__label--floating" for="type_id">
