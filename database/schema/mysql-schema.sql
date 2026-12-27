@@ -2261,7 +2261,6 @@ CREATE TABLE `torrents` (
   KEY `torrents_seeders_index` (`seeders`),
   KEY `torrents_leechers_index` (`leechers`),
   KEY `torrents_created_at_index` (`created_at`),
-  KEY `torrents_bumped_at_index` (`bumped_at`),
   KEY `torrents_season_number_index` (`season_number`),
   KEY `torrents_episode_number_index` (`episode_number`),
   KEY `torrents_idx_status_resolut_created` (`status`,`resolution_id`,`created_at`),
@@ -2280,6 +2279,7 @@ CREATE TABLE `torrents` (
   KEY `torrents_distributor_id_foreign` (`distributor_id`),
   KEY `torrents_region_id_foreign` (`region_id`),
   KEY `torrents_moderated_by_foreign` (`moderated_by`),
+  KEY `torrents_bumped_at_created_at_index` (`bumped_at`,`created_at`),
   CONSTRAINT `torrents_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `torrents_distributor_id_foreign` FOREIGN KEY (`distributor_id`) REFERENCES `distributors` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `torrents_moderated_by_foreign` FOREIGN KEY (`moderated_by`) REFERENCES `users` (`id`),
@@ -3172,3 +3172,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (387,'2026_10_12_07
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (388,'2026_10_25_061228_create_user_seed_size_history',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (389,'2026_12_23_162441_update_indexes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (390,'2026_12_25_030821_add_donations_status_created_at_index',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (391,'2026_12_26_110159_add_bumped_at_created_at_index_to_torrents_table',1);
