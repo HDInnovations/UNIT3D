@@ -99,7 +99,6 @@ class RequestController extends Controller
     {
         return view('requests.create', [
             'categories' => Category::query()->orderBy('position')
-                ->with('types:id')
                 ->get()
                 ->mapWithKeys(fn ($category) => [$category->id => [
                     'name' => $category->name,
@@ -111,7 +110,6 @@ class RequestController extends Controller
                         $category->no_meta    => 'no',
                         default               => 'no',
                     },
-                    'type_ids' => $category->types->pluck('id'),
                 ]])
                 ->toArray(),
             'types'       => Type::query()->orderBy('position')->get(),
@@ -169,7 +167,6 @@ class RequestController extends Controller
         return view('requests.edit', [
             'categories' => Category::query()
                 ->orderBy('position')
-                ->with('types:id')
                 ->get()
                 ->mapWithKeys(fn ($cat) => [
                     $cat['id'] => [
@@ -182,7 +179,6 @@ class RequestController extends Controller
                             $cat->no_meta    => 'no',
                             default          => 'no',
                         },
-                        'type_ids' => $cat->types->pluck('id'),
                     ]
                 ]),
             'types'          => Type::query()->orderBy('position')->get(),

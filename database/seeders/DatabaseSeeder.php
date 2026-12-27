@@ -33,7 +33,6 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             CategorySeeder::class,
             TypeSeeder::class,
-            CategoryTypeSeeder::class,
             ArticleSeeder::class,
             ForumSeeder::class,
             ForumPermissionSeeder::class,

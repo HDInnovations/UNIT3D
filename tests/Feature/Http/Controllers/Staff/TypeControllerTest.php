@@ -14,7 +14,6 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
-use App\Models\Category;
 use App\Models\Type;
 
 use function Pest\Laravel\assertDatabaseHas;
@@ -71,12 +70,10 @@ test('store returns an ok response', function (): void {
 
 test('update returns an ok response', function (): void {
     $type = Type::factory()->create();
-    $category = Category::factory()->create();
 
     $response = $this->patch(route('staff.types.update', ['type' => $type]), [
-        'name'         => 'test_name',
-        'position'     => 999,
-        'category_ids' => [$category->id],
+        'name'     => 'test_name',
+        'position' => 999,
     ]);
 
     $response->assertRedirect(route('staff.types.index'))->assertSessionHasNoErrors();
@@ -84,10 +81,5 @@ test('update returns an ok response', function (): void {
     assertDatabaseHas('types', [
         'name'     => 'test_name',
         'position' => 999,
-    ]);
-
-    assertDatabaseHas('category_type', [
-        'category_id' => $category->id,
-        'type_id'     => $type->id,
     ]);
 });

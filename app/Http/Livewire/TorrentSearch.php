@@ -297,7 +297,7 @@ class TorrentSearch extends Component
         get => cache()->flexible(
             'types',
             [3600, 3600 * 2],
-            fn () => Type::query()->with('categories:id')->orderBy('position')->get(),
+            fn () => Type::query()->orderBy('position')->get(),
         );
     }
 

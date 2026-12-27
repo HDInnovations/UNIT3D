@@ -15,9 +15,6 @@ declare(strict_types=1);
  */
 
 use App\Models\Category;
-use App\Models\Type;
-
-use function Pest\Laravel\assertDatabaseHas;
 
 test('create returns an ok response', function (): void {
     $this->get(route('staff.categories.create'))
@@ -52,7 +49,6 @@ test('index returns an ok response', function (): void {
 
 test('store returns an ok response', function (): void {
     $category = Category::factory()->make();
-    $type = Type::factory()->create();
     $meta = ['movie', 'tv', 'game', 'music', 'no'];
 
     $this->post(route('staff.categories.store'), [
@@ -61,18 +57,12 @@ test('store returns an ok response', function (): void {
         'image'    => $category->image,
         'icon'     => $category->icon,
         'meta'     => $meta[array_rand($meta)],
-        'type_ids' => [$type->id],
     ])
         ->assertRedirect(route('staff.categories.index'))->assertSessionHas('success', 'Category successfully added');
-
-    assertDatabaseHas('category_type', [
-        'type_id' => $type->id,
-    ]);
 });
 
 test('update returns an ok response', function (): void {
     $category = Category::factory()->create();
-    $type = Type::factory()->create();
     $meta = ['movie', 'tv', 'game', 'music', 'no'];
 
     $this->patch(route('staff.categories.update', [$category]), [
@@ -81,12 +71,6 @@ test('update returns an ok response', function (): void {
         'image'    => $category->image,
         'icon'     => $category->icon,
         'meta'     => $meta[array_rand($meta)],
-        'type_ids' => [$type->id],
     ])
         ->assertRedirect(route('staff.categories.index'))->assertSessionHas('success', 'Category successfully modified');
-
-    assertDatabaseHas('category_type', [
-        'category_id' => $category->id,
-        'type_id'     => $type->id,
-    ]);
 });

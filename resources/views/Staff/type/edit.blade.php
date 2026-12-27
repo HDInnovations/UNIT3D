@@ -65,27 +65,6 @@
                         {{ __('common.position') }}
                     </label>
                 </p>
-                <div class="form__group">
-                    <fieldset class="form__fieldset">
-                        <legend class="form__legend">{{ __('torrent.categories') }}</legend>
-                        <div class="form__fieldset-checkbox-container">
-                            @foreach ($categories as $category)
-                                <p class="form__group">
-                                    <label class="form__label">
-                                        <input
-                                            class="form__checkbox"
-                                            name="category_ids[]"
-                                            type="checkbox"
-                                            value="{{ $category->id }}"
-                                            @checked(in_array($category->id, old('category_ids', $type->categories->pluck('id')->all()))))
-                                        />
-                                        {{ $category->name }}
-                                    </label>
-                                </p>
-                            @endforeach
-                        </div>
-                    </fieldset>
-                </div>
                 <p class="form__group">
                     <button class="form__button form__button--filled">
                         {{ __('common.submit') }}

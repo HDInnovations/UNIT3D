@@ -82,7 +82,7 @@ class UpdateTorrentRequestRequest extends Data
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, array<\Illuminate\Validation\Rules\Exists|\Illuminate\Validation\ConditionalRules|string>|string>
+     * @return array<string, array<\Illuminate\Validation\ConditionalRules|string>|string>
      */
     public static function rules(Request $request): array
     {
@@ -95,9 +95,6 @@ class UpdateTorrentRequestRequest extends Data
         };
 
         return [
-            'type_id' => [
-                Rule::exists('category_type', 'type_id')->where('category_id', $category->id),
-            ],
             'imdb' => [
                 Rule::when($category->movie_meta || $category->tv_meta, [
                     'required_with:title_exists_on_imdb',

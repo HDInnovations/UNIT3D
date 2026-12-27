@@ -129,7 +129,7 @@ class UpdateTorrentRequest extends Data
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, list<\Illuminate\Validation\Rules\Exists|\Illuminate\Validation\ConditionalRules|\Illuminate\Validation\Rules\ExcludeIf|\Illuminate\Validation\Rules\RequiredIf|\Illuminate\Validation\Rules\Unique|string>>
+     * @return array<string, list<\Illuminate\Validation\ConditionalRules|\Illuminate\Validation\Rules\ExcludeIf|\Illuminate\Validation\Rules\RequiredIf|\Illuminate\Validation\Rules\Unique|string>>
      */
     public static function rules(#[RouteParameter('id')] int $id, Request $request): array
     {
@@ -145,9 +145,6 @@ class UpdateTorrentRequest extends Data
         };
 
         return [
-            'type_id' => [
-                Rule::exists('category_type', 'type_id')->where('category_id', $category->id),
-            ],
             'resolution_id' => [
                 Rule::when($category->movie_meta || $category->tv_meta, 'required'),
                 Rule::when(!$category->movie_meta && !$category->tv_meta, 'nullable'),

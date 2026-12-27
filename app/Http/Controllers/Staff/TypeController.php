@@ -19,7 +19,6 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreTypeRequest;
 use App\Http\Requests\Staff\UpdateTypeRequest;
-use App\Models\Category;
 use App\Models\Type;
 use Exception;
 
@@ -43,9 +42,7 @@ class TypeController extends Controller
      */
     public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
-        return view('Staff.type.create', [
-            'categories' => Category::query()->orderBy('position')->get(),
-        ]);
+        return view('Staff.type.create');
     }
 
     /**
@@ -53,9 +50,7 @@ class TypeController extends Controller
      */
     public function store(StoreTypeRequest $request): \Illuminate\Http\RedirectResponse
     {
-        $type = Type::query()->create($request->toArray());
-
-        $type->categories()->sync($request->categoryIds);
+        Type::query()->create($request->toArray());
 
         return to_route('staff.types.index')
             ->with('success', 'Type successfully added');
@@ -67,8 +62,7 @@ class TypeController extends Controller
     public function edit(Type $type): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.type.edit', [
-            'type'       => $type->load('categories:id'),
-            'categories' => Category::query()->orderBy('position')->get(),
+            'type' => $type,
         ]);
     }
 
@@ -78,8 +72,6 @@ class TypeController extends Controller
     public function update(UpdateTypeRequest $request, Type $type): \Illuminate\Http\RedirectResponse
     {
         $type->update($request->toArray());
-
-        $type->categories()->sync($request->categoryIds);
 
         return to_route('staff.types.index')
             ->with('success', 'Type successfully modified');

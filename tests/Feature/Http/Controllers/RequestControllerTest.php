@@ -104,7 +104,6 @@ test('store returns an ok response', function (): void {
         ->for($user)
         ->for($category)
         ->make(['bounty' => 1000]);
-    $category->types()->attach($torrentRequest->type_id);
 
     Http::fake();
 
@@ -162,7 +161,6 @@ test('update returns an ok response', function (): void {
         ->for($user)
         ->for($category)
         ->make();
-    $category->types()->attach($newTorrentRequest->type_id);
 
     Http::fake();
 
