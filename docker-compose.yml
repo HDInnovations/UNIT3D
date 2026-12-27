@@ -1,7 +1,7 @@
 # cspell:ignore initdb,meili,mysqladmin,mysqld,nofile,ulimits,wwwgroup,wwwuser
 services:
     nginx:
-        image: 'nginx:1.30.9'
+        image: 'nginx:1.28.3'
         ports:
             - '${HTTP_PORT:-8000}:80'
             - '${SSL_PORT:-443}:443'
