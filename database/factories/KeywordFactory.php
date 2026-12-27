@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\Torrent;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Keyword;
 use Override;
@@ -36,7 +37,7 @@ class KeywordFactory extends Factory
     {
         return [
             'name'       => $this->faker->unique()->name(),
-            'torrent_id' => $this->faker->unique()->randomDigitNotNull(),
+            'torrent_id' => Torrent::factory(),
             'created_at' => $this->faker->dateTime(),
             'updated_at' => $this->faker->dateTime(),
         ];

@@ -35,7 +35,7 @@ class OccupationFactory extends Factory
     public function definition(): array
     {
         return [
-            'position' => $this->faker->randomNumber(),
+            'position' => $this->faker->numberBetween(0, 32767),
             'name'     => $this->faker->name(),
         ];
     }

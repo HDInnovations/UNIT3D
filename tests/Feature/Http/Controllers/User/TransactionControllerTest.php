@@ -31,16 +31,21 @@ test('create returns an ok response', function (): void {
         ->assertViewHas('items');
 });
 
-test('store returns an ok response', function (): void {
+test('store returns an ok response', function (string $type): void {
     $this->seed(UserSeeder::class);
     $user = User::factory()->create([
         'seedbonus'  => 10000,
         'invites'    => 0,
+        'can_invite' => true,
         'downloaded' => 10000,
     ]);
     $bonExchange = BonExchange::factory()->create([
-        'cost'  => 1000,
-        'value' => 1000,
+        'cost'               => 1000,
+        'value'              => 1000,
+        'upload'             => $type === 'upload',
+        'download'           => $type === 'download',
+        'personal_freeleech' => $type === 'personal_freeleech',
+        'invite'             => $type === 'invite',
     ]);
 
     $response = $this->actingAs($user)->post(route('users.transactions.store', [$user]), [
@@ -48,4 +53,4 @@ test('store returns an ok response', function (): void {
     ])
         ->assertRedirectBack()
         ->assertSessionHas('success', __('bon.success'));
-});
+})->with(['upload', 'download', 'personal_freeleech', 'invite']);

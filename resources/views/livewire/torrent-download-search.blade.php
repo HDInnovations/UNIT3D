@@ -53,6 +53,18 @@
                     </div>
                     <div class="form__group">
                         <input
+                            id="torrentId"
+                            wire:model.live="torrentId"
+                            class="form__text"
+                            inputmode="numeric"
+                            placeholder=" "
+                        />
+                        <label class="form__label form__label--floating" for="torrentId">
+                            Torrent ID
+                        </label>
+                    </div>
+                    <div class="form__group">
+                        <input
                             id="torrentDownloadType"
                             wire:model.live="torrentDownloadType"
                             class="form__text"

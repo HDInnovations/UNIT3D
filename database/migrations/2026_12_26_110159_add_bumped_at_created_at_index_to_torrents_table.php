@@ -14,24 +14,19 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
-namespace Database\Factories;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use App\Models\User;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Override;
-
-/** @extends Factory<User> */
-class FollowFactory extends Factory
-{
+return new class () extends Migration {
     /**
-     * Define the model's default state.
+     * Run the migrations.
      */
-    #[Override]
-    public function definition(): array
+    public function up(): void
     {
-        return [
-            'user_id'   => fn () => User::factory()->create()->id,
-            'target_id' => fn () => User::factory()->create()->id,
-        ];
+        Schema::table('torrents', function (Blueprint $table): void {
+            $table->dropIndex('torrents_bumped_at_index');
+            $table->index(['bumped_at', 'created_at']);
+        });
     }
-}
+};

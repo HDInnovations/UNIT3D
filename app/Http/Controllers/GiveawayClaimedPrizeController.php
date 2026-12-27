@@ -18,6 +18,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GiveawayClaimedPrize;
 use App\Models\Giveaway;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -39,6 +40,8 @@ class GiveawayClaimedPrizeController extends Controller
         }
 
         return DB::transaction(function () use ($request, $giveaway) {
+            User::query()->whereKey($request->user()->id)->lockForUpdate()->sole();
+
             $prizeExists = GiveawayClaimedPrize::query()
                 ->whereBelongsTo($request->user())
                 ->whereBelongsTo($giveaway)

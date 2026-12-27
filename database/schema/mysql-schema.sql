@@ -166,6 +166,7 @@ CREATE TABLE `audits` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `audits_user_id_action_created_at_index` (`user_id`,`action`,`created_at`),
+  KEY `audits_auditable_type_auditable_id_created_at_index` (`auditable_type`,`auditable_id`,`created_at`),
   CONSTRAINT `audits_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1246,6 +1247,7 @@ CREATE TABLE `peers` (
   KEY `peers_idx_seeder_user_id` (`seeder`,`user_id`),
   KEY `peers_active_index` (`active`),
   KEY `peers_torrent_id_active_visible_seeder_index` (`torrent_id`,`active`,`visible`,`seeder`),
+  KEY `peers_ip_index` (`ip`),
   CONSTRAINT `peers_torrent_id_foreign` FOREIGN KEY (`torrent_id`) REFERENCES `torrents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `peers_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -2273,7 +2275,6 @@ CREATE TABLE `torrents` (
   KEY `torrents_seeders_index` (`seeders`),
   KEY `torrents_leechers_index` (`leechers`),
   KEY `torrents_created_at_index` (`created_at`),
-  KEY `torrents_bumped_at_index` (`bumped_at`),
   KEY `torrents_season_number_index` (`season_number`),
   KEY `torrents_episode_number_index` (`episode_number`),
   KEY `torrents_idx_status_resolut_created` (`status`,`resolution_id`,`created_at`),
@@ -2292,6 +2293,8 @@ CREATE TABLE `torrents` (
   KEY `torrents_distributor_id_foreign` (`distributor_id`),
   KEY `torrents_region_id_foreign` (`region_id`),
   KEY `torrents_moderated_by_foreign` (`moderated_by`),
+  KEY `torrents_bumped_at_created_at_index` (`bumped_at`,`created_at`),
+  KEY `torrents_highspeed_index` (`highspeed`),
   CONSTRAINT `torrents_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `torrents_distributor_id_foreign` FOREIGN KEY (`distributor_id`) REFERENCES `distributors` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `torrents_moderated_by_foreign` FOREIGN KEY (`moderated_by`) REFERENCES `users` (`id`),
@@ -3185,3 +3188,6 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (388,'2026_10_25_06
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (389,'2026_12_23_162441_update_indexes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (390,'2026_12_25_030821_add_donations_status_created_at_index',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (391,'2026_12_27_144350_create_category_type_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (391,'2026_12_26_110159_add_bumped_at_created_at_index_to_torrents_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (392,'2026_12_26_142541_add_highspeed_indexes_to_peers_and_torrents_tables',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (393,'2026_12_26_182931_add_auditable_index_to_audits_table',1);

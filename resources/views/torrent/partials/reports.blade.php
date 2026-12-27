@@ -38,7 +38,9 @@
                             </a>
                         </td>
                         <td>
-                            <x-user-tag :anon="false" :user="$report->reported" />
+                            @if ($report->reported !== null)
+                                <x-user-tag :anon="false" :user="$report->reported" />
+                            @endif
                         </td>
                         <td>
                             <x-user-tag :anon="false" :user="$report->reporter" />

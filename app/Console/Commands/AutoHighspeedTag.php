@@ -22,7 +22,6 @@ use App\Models\Seedbox;
 use App\Models\Torrent;
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class AutoHighspeedTag extends Command
@@ -53,23 +52,38 @@ class AutoHighspeedTag extends Command
             ->filter(fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP) !== false)
             ->map(fn ($ip) => inet_pton($ip));
 
-        Torrent::withoutTimestamps(
-            fn () => Torrent::query()
-                ->withoutGlobalScope(ApprovedScope::class)
-                ->leftJoinSub(
-                    Peer::query()
-                        ->where('seeder', '=', 1)
-                        ->where('active', '=', 1)
-                        ->distinct()
-                        ->select('torrent_id')
-                        ->whereIn('ip', $seedboxIps),
-                    'highspeed_torrents',
-                    fn ($join) => $join->on('torrents.id', '=', 'highspeed_torrents.torrent_id')
-                )
-                ->update([
-                    'highspeed' => DB::raw('CASE WHEN highspeed_torrents.torrent_id IS NOT NULL THEN TRUE ELSE FALSE END'),
-                ])
-        );
+        // Plain selects, so the updates never lock the peers rows announce writes to.
+        $highspeedTorrentIds = Peer::query()
+            ->distinct()
+            ->where('seeder', '=', 1)
+            ->where('active', '=', 1)
+            ->whereIn('ip', $seedboxIps)
+            ->pluck('torrent_id');
+
+        $taggedTorrentIds = Torrent::query()
+            ->withoutGlobalScope(ApprovedScope::class)
+            ->where('highspeed', '=', true)
+            ->pluck('id');
+
+        Torrent::withoutTimestamps(function () use ($highspeedTorrentIds, $taggedTorrentIds): void {
+            foreach ($taggedTorrentIds->diff($highspeedTorrentIds)->chunk(1000) as $torrentIds) {
+                Torrent::query()
+                    ->withoutGlobalScope(ApprovedScope::class)
+                    ->whereIntegerInRaw('id', $torrentIds)
+                    ->update([
+                        'highspeed' => false,
+                    ]);
+            }
+
+            foreach ($highspeedTorrentIds->diff($taggedTorrentIds)->chunk(1000) as $torrentIds) {
+                Torrent::query()
+                    ->withoutGlobalScope(ApprovedScope::class)
+                    ->whereIntegerInRaw('id', $torrentIds)
+                    ->update([
+                        'highspeed' => true,
+                    ]);
+            }
+        });
 
         $this->comment('Automated high speed torrents command complete');
     }

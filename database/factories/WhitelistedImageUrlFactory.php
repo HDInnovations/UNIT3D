@@ -35,7 +35,7 @@ class WhitelistedImageUrlFactory extends Factory
     public function definition(): array
     {
         return [
-            'pattern' => $this->faker->word(),
+            'pattern' => 'https://'.$this->faker->unique()->domainName().'/**',
         ];
     }
 }

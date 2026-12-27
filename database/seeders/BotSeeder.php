@@ -26,6 +26,7 @@ class BotSeeder extends Seeder
     {
         Bot::query()->upsert([
             [
+                'id'       => 1,
                 'name'     => 'SystemBot',
                 'emoji'    => '1f916',
                 'command'  => 'systembot',
@@ -49,6 +50,7 @@ Available Bots:
                 'is_nerdbot'   => false,
             ],
             [
+                'id'       => 2,
                 'name'     => 'NerdBot',
                 'emoji'    => '1f913',
                 'command'  => 'nerdbot',
