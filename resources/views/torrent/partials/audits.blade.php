@@ -1,7 +1,7 @@
 <div class="panelV2" x-data="toggle">
     <h2 class="panel__heading" style="cursor: pointer" x-on:click="toggle">
         <i class="{{ config('other.font-awesome') }} fa-clipboard-list"></i>
-        Audits ({{ $torrent->audits_count }})
+        Audits ({{ $torrent->audits->count() > 100 ? '100+' : $torrent->audits->count() }})
         <i
             class="{{ config('other.font-awesome') }} fa-plus-circle fa-pull-right"
             x-show="isToggledOff"
@@ -23,7 +23,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($torrent->audits as $audit)
+                @foreach ($torrent->audits->take(100) as $audit)
                     {{-- format-ignore-start --}}
                     @php $values = json_decode($audit->record, true); @endphp
                     {{-- format-ignore-end --}}
@@ -70,14 +70,17 @@
                     </tr>
                 @endforeach
             </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="text-align: right">
+                        <a
+                            href="{{ route('staff.audits.index', ['modelName' => 'Torrent', 'modelId' => $torrent->id]) }}"
+                        >
+                            {{ __('common.view-all') }}
+                        </a>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
-    </div>
-    <div class="panel__body" x-show="isToggledOn" x-cloak>
-        <a
-            href="{{ route('staff.audits.index', ['modelName' => 'Torrent', 'modelId' => $torrent->id]) }}"
-            class="form__button form__button--text"
-        >
-            {{ __('common.view-all') }}
-        </a>
     </div>
 </div>
