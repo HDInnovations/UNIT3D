@@ -151,12 +151,10 @@ class TorrentController extends Controller
                 $user->group->is_modo,
                 fn ($query) => $query
                     ->with([
-                        'audits.user.group',
-                        'downloads' => fn ($query) => $query->latest()->with('user.group'),
+                        // One more than shown, to know when there are more than 100
+                        'audits'    => fn ($query) => $query->latest()->limit(101)->with('user.group'),
+                        'downloads' => fn ($query) => $query->latest()->limit(101)->with('user.group'),
                         'reports',
-                    ])
-                    ->withCount([
-                        'downloads',
                     ])
             )
             ->when(
