@@ -140,10 +140,12 @@
             <div class="key-value__group">
                 <dt>Reported</dt>
                 <dd>
-                    <x-user-tag
-                        :anon="$report->torrent?->anon ?? $report->request?->anon ?? false"
-                        :user="$report->reported"
-                    />
+                    @if ($report->reported !== null)
+                        <x-user-tag
+                            :anon="$report->torrent?->anon ?? $report->request?->anon ?? false"
+                            :user="$report->reported"
+                        />
+                    @endif
                 </dd>
             </div>
             @if ($report->solved_at !== null)

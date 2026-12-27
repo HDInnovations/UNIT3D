@@ -181,10 +181,12 @@
                                 </a>
                             </td>
                             <td>
-                                <x-user-tag
-                                    :anon="$report->torrent?->anon ?? $report->request?->anon ?? true"
-                                    :user="$report->reported"
-                                />
+                                @if ($report->reported !== null)
+                                    <x-user-tag
+                                        :anon="$report->torrent?->anon ?? $report->request?->anon ?? true"
+                                        :user="$report->reported"
+                                    />
+                                @endif
                             </td>
                             <td>
                                 <x-user-tag :anon="false" :user="$report->reporter" />
