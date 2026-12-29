@@ -61,7 +61,7 @@
                                             name="category_ids[]"
                                             type="checkbox"
                                             value="{{ $category->id }}"
-                                            @checked(in_array($category->id, old('category_ids', []))))
+                                            @checked(in_array($category->id, old('category_ids', [])))
                                         />
                                         {{ $category->name }}
                                     </label>

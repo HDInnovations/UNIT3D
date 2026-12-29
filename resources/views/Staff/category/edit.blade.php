@@ -120,7 +120,7 @@
                                             name="type_ids[]"
                                             type="checkbox"
                                             value="{{ $type->id }}"
-                                            @checked(in_array($type->id, old('type_ids', $category->types->pluck('id')->all()))))
+                                            @checked(in_array($type->id, old('type_ids', $category->types->pluck('id')->all())))
                                         />
                                         {{ $type->name }}
                                     </label>
