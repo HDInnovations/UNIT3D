@@ -50,23 +50,20 @@ class AutoRecordUserSeedSizeHistory extends Command
 
         UserSeedSizeHistory::query()->where('created_at', '<', now()->subDays(15))->delete();
 
-        $seedSizes = History::query()
-            ->select([
-                'history.user_id',
-                DB::raw('SUM(torrents.size) AS seed_size'),
-            ])
-            ->join('torrents', 'torrents.id', '=', 'history.torrent_id')
-            ->whereDoesntHave('user.group', fn ($query) => $query->whereIn('slug', ['banned', 'validating', 'disabled', 'pruned']))
-            ->where('history.active', '=', true)
-            ->where('history.seeder', '=', true)
-            ->groupBy('user_id')
-            ->toBase()
-            ->get()
-            ->map(fn (object $row) => ['user_id' => $row->user_id, 'seed_size' => $row->seed_size]);
-
-        foreach ($seedSizes->chunk(1000) as $chunk) {
-            UserSeedSizeHistory::query()->insert($chunk->all());
-        }
+        // Announce upserts history in batches, so retry if it deadlocks.
+        DB::transaction(fn () => UserSeedSizeHistory::query()->insertUsing(
+            ['user_id', 'seed_size'],
+            History::query()
+                ->select([
+                    'history.user_id',
+                    DB::raw('SUM(torrents.size)')
+                ])
+                ->join('torrents', 'torrents.id', '=', 'history.torrent_id')
+                ->whereDoesntHave('user.group', fn ($query) => $query->whereIn('slug', ['banned', 'validating', 'disabled', 'pruned']))
+                ->where('history.active', '=', true)
+                ->where('history.seeder', '=', true)
+                ->groupBy('user_id'),
+        ), 5);
 
         $this->comment('Automated record user seed size history command complete in '.$start->diffInSeconds(now()).'s.');
     }
