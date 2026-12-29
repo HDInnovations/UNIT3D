@@ -199,18 +199,6 @@ parameters:
 			path: app/Http/Controllers/User/UserController.php
 
 		-
-			message: '#^Property App\\Http\\Livewire\\AttachmentUpload\:\:\$attachment has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Http/Livewire/AttachmentUpload.php
-
-		-
-			message: '#^Property App\\Http\\Livewire\\AttachmentUpload\:\:\$storedImage has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Http/Livewire/AttachmentUpload.php
-
-		-
 			message: '#^Property App\\Http\\Livewire\\BbcodeInput\:\:\$contentBbcode \(string\) does not accept array\|string\.$#'
 			identifier: assign.propertyType
 			count: 1
