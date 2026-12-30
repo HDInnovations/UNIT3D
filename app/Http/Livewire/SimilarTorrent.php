@@ -58,8 +58,6 @@ class SimilarTorrent extends Component
     #[Locked]
     public ?int $igdbId;
 
-    public string $reason;
-
     #[Url(history: true)]
     public string $name = '';
 
@@ -199,13 +197,6 @@ class SimilarTorrent extends Component
 
     #[Url(history: true)]
     public string $sortDirection = 'desc';
-
-    /**
-     * @var array<string>
-     */
-    protected $listeners = [
-        'destroy' => 'deleteRecords'
-    ];
 
     final public function boot(): void
     {
@@ -422,7 +413,7 @@ class SimilarTorrent extends Component
         );
     }
 
-    final public function deleteRecords(): void
+    final public function deleteRecords(string $reason): void
     {
         if (!auth()->user()->group->is_modo) {
             $this->dispatch('error', type: 'error', message: 'Permission denied!');
@@ -482,7 +473,7 @@ class SimilarTorrent extends Component
 
         Notification::send(
             array_map(fn ($userId) => new User(['id' => $userId]), $users),
-            new TorrentsDeleted($torrents, $title, $this->reason)
+            new TorrentsDeleted($torrents, $title, $reason)
         );
 
         $this->checked = [];
