@@ -1151,7 +1151,7 @@ final class User extends Authenticatable implements MustVerifyEmail
      */
     public function getBufferAttribute(): float
     {
-        if (config('other.ratio') === 0) {
+        if (config('other.ratio') === 0.0) {
             return INF;
         }
 

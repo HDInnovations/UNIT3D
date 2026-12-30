@@ -325,12 +325,6 @@ parameters:
 			path: app/Models/Rss.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between float\|null and 0 will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
