@@ -546,9 +546,15 @@ class SimilarTorrent extends Component
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
+        $similarTorrents = $this->torrents;
+
+        // Torrents hidden by the filters must not be deleted
+        $shownIds = collect($similarTorrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->all();
+        $this->checked = array_values(array_intersect($this->checked, $shownIds));
+
         return view('livewire.similar-torrent', [
             'user'               => auth()->user(),
-            'similarTorrents'    => $this->torrents,
+            'similarTorrents'    => $similarTorrents,
             'personalFreeleech'  => $this->personalFreeleech,
             'torrentRequests'    => $this->torrentRequests,
             'media'              => $this->work,
