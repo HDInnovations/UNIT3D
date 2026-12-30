@@ -97,12 +97,6 @@ parameters:
 			path: app/Helpers/Bencode.php
 
 		-
-			message: '#^Parameter \#3 \$callback of method Illuminate\\Cache\\Repository\:\:flexible\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/API/TorrentController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\AnnounceController\:\:index\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1

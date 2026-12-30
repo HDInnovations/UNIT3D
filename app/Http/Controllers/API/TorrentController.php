@@ -46,6 +46,7 @@ use App\Services\Unit3dAnnounce;
 use App\Traits\TorrentMeta;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Storage;
 use Meilisearch\Endpoints\Indexes;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -315,7 +316,6 @@ class TorrentController extends BaseController
         $queryString = http_build_query($queryParams);
         $cacheKey = $url.'?'.$queryString;
 
-        /** @phpstan-ignore method.unresolvableReturnType (phpstan is unable to resolve type because it's returning a phpstan-ignored line) */
         [$torrents, $hasMore] = cache()->flexible($cacheKey, [60 * 5, 60 * 6], function () use ($request, $isSqlAllowed) {
             $eagerLoads = fn (Builder $query) => $query
                 ->with(['user:id,username', 'category', 'type', 'resolution', 'distributor', 'region', 'files'])
@@ -370,6 +370,7 @@ class TorrentController extends BaseController
 
                 $hasMore = $torrents->nextCursor() !== null;
             } else {
+                /** @var Paginator<array-key, mixed> $paginator */
                 $paginator = Torrent::search(
                     $request->filled('name') ? $request->string('name')->toString() : '',
                     function (Indexes $meilisearch, string $query, array $options) use ($request, $filters) {
@@ -389,7 +390,6 @@ class TorrentController extends BaseController
 
                 $hasMore = $paginator->hasMorePages();
 
-                /** @phpstan-ignore method.notFound (this method exists at time of writing) */
                 $results = $paginator->getCollection();
                 $torrents = collect();
 
@@ -438,7 +438,6 @@ class TorrentController extends BaseController
                     ]);
                 }
 
-                /** @phpstan-ignore method.notFound (this method exists at time of writing) */
                 $torrents = $paginator->setCollection(collect($torrents));
             }
 
