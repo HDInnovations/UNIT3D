@@ -34,6 +34,7 @@ use App\Services\Unit3dAnnounce;
 use App\Traits\CastLivewireProperties;
 use App\Traits\LivewireSort;
 use App\Traits\TorrentMeta;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
@@ -422,8 +423,8 @@ class SimilarTorrent extends Component
             cache()->forget(\sprintf('torrent:%s', $torrent->info_hash));
 
             $torrent->comments()->delete();
-            $torrent->peers()->delete();
-            $torrent->history()->delete();
+            DB::transaction(fn () => $torrent->peers()->delete(), 5);
+            DB::transaction(fn () => $torrent->history()->delete(), 5);
             $torrent->warnings()->delete();
             $torrent->files()->delete();
             $torrent->playlists()->detach();

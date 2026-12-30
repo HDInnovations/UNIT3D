@@ -38,7 +38,7 @@ class WishFactory extends Factory
         return [
             'user_id'       => User::factory(),
             'title'         => $this->faker->sentence(),
-            'tmdb_movie_id' => $this->faker->randomNumber(),
+            'tmdb_movie_id' => $this->faker->randomNumber(7, true),
         ];
     }
 }
