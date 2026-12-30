@@ -21,6 +21,7 @@ use App\Http\Requests\Staff\DestroyRegionRequest;
 use App\Http\Requests\Staff\StoreRegionRequest;
 use App\Http\Requests\Staff\UpdateRegionRequest;
 use App\Models\Region;
+use App\Models\Scopes\ApprovedScope;
 use Exception;
 
 class RegionController extends Controller
@@ -82,7 +83,7 @@ class RegionController extends Controller
      */
     public function destroy(DestroyRegionRequest $request, Region $region): \Illuminate\Http\RedirectResponse
     {
-        $region->torrents()->update($request->toArray());
+        $region->torrents()->withoutGlobalScope(ApprovedScope::class)->withTrashed()->update($request->toArray());
         $region->delete();
 
         return to_route('staff.regions.index')
