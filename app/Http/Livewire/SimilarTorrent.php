@@ -38,6 +38,7 @@ use App\Traits\LivewireSort;
 use App\Traits\TorrentMeta;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -491,7 +492,7 @@ class SimilarTorrent extends Component
         $this->dispatch(
             'swal:modal',
             type: 'success',
-            message: 'Torrents deleted successfully!',
+            message: Str::plural('torrent', $torrents->count(), prependCount: true).' deleted successfully!',
             text: 'A personal message has been sent to all users that have downloaded these torrents.',
         );
     }
