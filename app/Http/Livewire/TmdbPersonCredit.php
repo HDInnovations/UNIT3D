@@ -222,22 +222,22 @@ class TmdbPersonCredit extends Component
             $medias = $groups->through(function ($group) use ($groupedTorrents, $movies, $tv) {
                 switch (true) {
                     case $group->tmdb_movie_id !== null:
-                        if ($movies->has($group->tmdb_movie_id)) {
+                        if ($movies->has($group->tmdb_movie_id) && isset($groupedTorrents['movie'][$group->tmdb_movie_id])) {
                             $media = $movies[$group->tmdb_movie_id];
                             $media->setAttribute('meta', 'movie');
-                            $media->setRelation('torrents', $groupedTorrents['movie'][$group->tmdb_movie_id] ?? []);
-                            $media->setAttribute('category_id', $media->torrents['category_id']);
+                            $media->setRelation('torrents', $groupedTorrents['movie'][$group->tmdb_movie_id]);
+                            $media->setAttribute('category_id', $groupedTorrents['movie'][$group->tmdb_movie_id]['category_id']);
                         } else {
                             $media = null;
                         }
 
                         break;
                     case $group->tmdb_tv_id !== null:
-                        if ($tv->has($group->tmdb_tv_id)) {
+                        if ($tv->has($group->tmdb_tv_id) && isset($groupedTorrents['tv'][$group->tmdb_tv_id])) {
                             $media = $tv[$group->tmdb_tv_id];
                             $media->setAttribute('meta', 'tv');
-                            $media->setRelation('torrents', $groupedTorrents['tv'][$group->tmdb_tv_id] ?? []);
-                            $media->setAttribute('category_id', $media->torrents['category_id']);
+                            $media->setRelation('torrents', $groupedTorrents['tv'][$group->tmdb_tv_id]);
+                            $media->setAttribute('category_id', $groupedTorrents['tv'][$group->tmdb_tv_id]['category_id']);
                         } else {
                             $media = null;
                         }

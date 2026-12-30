@@ -121,24 +121,6 @@ parameters:
 			path: app/Http/Controllers/TorrentDownloadController.php
 
 		-
-			message: '#^Offset ''category_id'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Torrent\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Http/Livewire/TmdbPersonCredit.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Torrent\:\:\$meta\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Livewire/TorrentSearch.php
-
-		-
-			message: '#^Offset ''category_id'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Torrent\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Http/Livewire/TorrentSearch.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between int\|null and true will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
