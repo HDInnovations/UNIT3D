@@ -528,7 +528,7 @@
             </form>
         </search>
         <section class="panelV2" x-data="torrentGroup">
-            <header class="panel__header">
+            <header class="panel__header panel__header--sticky" x-data="stickyHeader">
                 <h2 class="panel__heading">{{ __('torrent.torrents') }}</h2>
                 <div class="panel__actions">
                     @if ($checked && $user->group->is_modo)

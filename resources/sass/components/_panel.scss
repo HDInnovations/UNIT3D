@@ -127,6 +127,20 @@
     }
 }
 
+/* Usage: see resources/js/components/alpine/stickyHeader.js */
+.panel__header.panel__header--sticky {
+    position: sticky;
+    top: var(--pinned-header-height, 0);
+    z-index: 2;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    background: linear-gradient(var(--panel-head-bg) 0 100%) var(--body-bg);
+
+    @media screen and (min-width: 1101px) {
+        padding-block: 4px;
+    }
+}
+
 .panel__tabs {
     display: flex;
     overflow-x: auto;
