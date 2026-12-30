@@ -21,6 +21,7 @@ use App\Http\Requests\Staff\DestroyDistributorRequest;
 use App\Http\Requests\Staff\StoreDistributorRequest;
 use App\Http\Requests\Staff\UpdateDistributorRequest;
 use App\Models\Distributor;
+use App\Models\Scopes\ApprovedScope;
 use Exception;
 
 class DistributorController extends Controller
@@ -93,7 +94,7 @@ class DistributorController extends Controller
      */
     public function destroy(DestroyDistributorRequest $request, Distributor $distributor): \Illuminate\Http\RedirectResponse
     {
-        $distributor->torrents()->update($request->toArray());
+        $distributor->torrents()->withoutGlobalScope(ApprovedScope::class)->withTrashed()->update($request->toArray());
         $distributor->delete();
 
         return to_route('staff.distributors.index')
