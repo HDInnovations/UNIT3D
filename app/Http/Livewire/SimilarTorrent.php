@@ -18,13 +18,11 @@ namespace App\Http\Livewire;
 
 use App\DTO\TorrentSearchFiltersDTO;
 use App\Models\Category;
-use App\Models\Distributor;
 use App\Models\History;
 use App\Models\IgdbGame;
 use App\Models\PersonalFreeleech;
 use App\Models\PlaylistCategory;
 use App\Models\TmdbMovie;
-use App\Models\Region;
 use App\Models\Resolution;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
@@ -37,6 +35,7 @@ use App\Traits\CastLivewireProperties;
 use App\Traits\LivewireSort;
 use App\Traits\TorrentMeta;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -56,8 +55,6 @@ class SimilarTorrent extends Component
 
     #[Locked]
     public ?int $igdbId;
-
-    public string $reason;
 
     #[Url(history: true)]
     public string $name = '';
@@ -185,11 +182,9 @@ class SimilarTorrent extends Component
     #TODO: Update URL attributes once Livewire 3 fixes upstream bug. See: https://github.com/livewire/livewire/discussions/7746
 
     /**
-     * @var array<int, bool>
+     * @var array<int>
      */
     public array $checked = [];
-
-    public bool $selectPage = false;
 
     public bool $hideFilledRequests = true;
 
@@ -198,13 +193,6 @@ class SimilarTorrent extends Component
 
     #[Url(history: true)]
     public string $sortDirection = 'desc';
-
-    /**
-     * @var array<string>
-     */
-    protected $listeners = [
-        'destroy' => 'deleteRecords'
-    ];
 
     final public function boot(): void
     {
@@ -218,16 +206,6 @@ class SimilarTorrent extends Component
     final public function updating(string $field, mixed &$value): void
     {
         $this->castLivewireProperties($field, $value);
-    }
-
-    final public function updatedSelectPage(bool $value): void
-    {
-        $this->checked = $value ? collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->toArray() : [];
-    }
-
-    final public function updatedChecked(): void
-    {
-        $this->selectPage = false;
     }
 
     /**
@@ -402,7 +380,7 @@ class SimilarTorrent extends Component
         get => $this->work instanceof TmdbMovie ? $this->work->collections()->first()?->movies()->get() : null;
     }
 
-    final public function alertConfirm(): void
+    final public function deleteRecords(string $reason): void
     {
         if (!auth()->user()->group->is_modo) {
             $this->dispatch('error', type: 'error', message: 'Permission denied!');
@@ -410,26 +388,16 @@ class SimilarTorrent extends Component
             return;
         }
 
-        $torrents = Torrent::query()->whereKey($this->checked)->pluck('name')->toArray();
-        $names = $torrents;
-        $this->dispatch(
-            'swal:confirm',
-            type: 'warning',
-            message: 'Are you sure?',
-            body: 'If deleted, you will not be able to recover the following files!'.nl2br("\n")
-                        .nl2br(implode("\n", array_map(e(...), $names))),
-        );
-    }
+        // Staff only delete what they see, so torrents the filters hide are left alone
+        $shownIds = collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id');
+        $torrents = Torrent::query()->whereKey($shownIds->intersect($this->checked))->get();
 
-    final public function deleteRecords(): void
-    {
-        if (!auth()->user()->group->is_modo) {
-            $this->dispatch('error', type: 'error', message: 'Permission denied!');
+        if ($torrents->isEmpty()) {
+            $this->dispatch('error', type: 'error', message: 'The selected torrents are no longer shown!');
 
             return;
         }
 
-        $torrents = Torrent::query()->whereKey($this->checked)->get();
         $users = [];
         $title = match (true) {
             $this->category->movie_meta => ($movie = TmdbMovie::query()->find($this->tmdbId))->title.($movie->release_date === null ? '' : ' ('.$movie->release_date->format('Y').')'),
@@ -481,16 +449,15 @@ class SimilarTorrent extends Component
 
         Notification::send(
             array_map(fn ($userId) => new User(['id' => $userId]), $users),
-            new TorrentsDeleted($torrents, $title, $this->reason)
+            new TorrentsDeleted($torrents, $title, $reason)
         );
 
         $this->checked = [];
-        $this->selectPage = false;
 
         $this->dispatch(
             'swal:modal',
             type: 'success',
-            message: 'Torrents deleted successfully!',
+            message: Str::plural('torrent', $torrents->count(), prependCount: true).' deleted successfully!',
             text: 'A personal message has been sent to all users that have downloaded these torrents.',
         );
     }
@@ -521,28 +488,6 @@ class SimilarTorrent extends Component
         );
     }
 
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, Region>
-     */
-    final protected \Illuminate\Database\Eloquent\Collection $regions {
-        get => cache()->flexible(
-            'regions',
-            [3600, 3600 * 2],
-            fn () => Region::query()->orderBy('position')->get(),
-        );
-    }
-
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, Distributor>
-     */
-    final protected \Illuminate\Database\Eloquent\Collection $distributors {
-        get => cache()->flexible(
-            'distributors',
-            [3600, 3600 * 2],
-            fn () => Distributor::query()->orderBy('name')->get(),
-        );
-    }
-
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
         return view('livewire.similar-torrent', [
@@ -553,8 +498,6 @@ class SimilarTorrent extends Component
             'media'              => $this->work,
             'types'              => $this->types,
             'resolutions'        => $this->resolutions,
-            'regions'            => $this->regions,
-            'distributors'       => $this->distributors,
             'playlistCategories' => $this->playlistCategories,
             'collectionMovies'   => $this->collectionMovies,
         ]);
