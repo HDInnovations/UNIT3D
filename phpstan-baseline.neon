@@ -139,12 +139,6 @@ parameters:
 			path: app/Helpers/Bencode.php
 
 		-
-			message: '#^Call to an undefined method object\:\:explode\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/API/QuickSearchController.php
-
-		-
 			message: '#^Parameter \#3 \$callback of method Illuminate\\Cache\\Repository\:\:flexible\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
