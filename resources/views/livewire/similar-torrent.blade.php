@@ -537,7 +537,7 @@
                                 class="form__button form__button--filled"
                                 wire:click="alertConfirm()"
                             >
-                                Delete ({{ count($checked) }})
+                                {{ __('common.delete') }} ({{ count($checked) }})
                             </button>
                         </div>
                     @endif
@@ -545,7 +545,7 @@
                     @if ($user->group->is_modo)
                         <div class="panel__action" title="{{ __('common.select') }}">
                             <label class="form__label">
-                                Select all
+                                {{ __('common.select-all') }}
                                 <input
                                     class="form__checkbox"
                                     type="checkbox"
@@ -558,7 +558,7 @@
                     @if ($category->tv_meta)
                         <div class="panel__action">
                             <button class="form__button form__button--text" x-bind="all">
-                                Expand all
+                                {{ __('common.expand-all') }}
                             </button>
                         </div>
                     @endif
@@ -985,7 +985,7 @@
                 <div class="panel__actions">
                     <div class="panel__action">
                         <label class="form__label">
-                            Hide filled requests
+                            {{ __('request.hide-filled') }}
                             <input
                                 class="form__checkbox"
                                 type="checkbox"
