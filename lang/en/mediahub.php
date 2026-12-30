@@ -18,7 +18,7 @@ return [
     'collection'      => 'Collection',
     'collections'     => 'Collections',
     'companies'       => 'Companies',
-    'disclaimer'      => 'This product uses the TMDb API but is not endorsed or certified by TMDb.',
+    'disclaimer'      => 'This product uses the TMDB, IGDB and Discogs APIs but is not endorsed or certified by any of them.',
     'episodes'        => 'Episodes',
     'first-seen'      => 'First appeared:',
     'genres'          => 'Genres',

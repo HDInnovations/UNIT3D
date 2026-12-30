@@ -1,5 +1,5 @@
 <section class="meta">
-    @if (isset($meta) && $meta->artworks)
+    @if (isset($meta) && $meta->first_artwork_image_id)
         <img
             class="meta__backdrop"
             src="https://images.igdb.com/igdb/image/upload/t_screenshot_big/{{ $meta->first_artwork_image_id }}.jpg"
@@ -152,7 +152,7 @@
                 <i class="{{ config('other.font-awesome') }} fa-star meta-chip__icon"></i>
                 <h2 class="meta-chip__name">{{ __('torrent.rating') }}</h2>
                 <h3 class="meta-chip__value">
-                    {{ $meta->rating ?? 0 }}% ({{ $meta->rating_count ?? 0 }}
+                    {{ round($meta->rating ?? 0) }}% ({{ $meta->rating_count ?? 0 }}
                     {{ __('torrent.votes') }})
                 </h3>
             </article>

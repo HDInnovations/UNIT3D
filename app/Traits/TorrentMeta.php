@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use App\Models\DiscogsRelease;
 use App\Models\IgdbGame;
 use App\Models\TmdbMovie;
 use App\Models\TmdbTv;
@@ -51,6 +52,18 @@ trait TorrentMeta
         SQL;
 
     /**
+     * Same as META_TYPE_CASE without no-meta, for grouping torrents by their TMDB, IGDB or Discogs id.
+     */
+    public const string META_TYPE_CASE_GROUPABLE = <<<'SQL'
+        CASE
+            WHEN category_id IN (SELECT id FROM categories WHERE movie_meta = 1) THEN 'movie'
+            WHEN category_id IN (SELECT id FROM categories WHERE tv_meta = 1) THEN 'tv'
+            WHEN category_id IN (SELECT id FROM categories WHERE game_meta = 1) THEN 'game'
+            WHEN category_id IN (SELECT id FROM categories WHERE music_meta = 1) THEN 'music'
+        END
+        SQL;
+
+    /**
      * @param \Illuminate\Database\Eloquent\Collection<int, Torrent>|CursorPaginator<int, Torrent>|LengthAwarePaginator<int, Torrent>|LengthAwarePaginator<int, Torrent&object{pivot: \App\Models\PlaylistTorrent}> $torrents
      *
      * @throws ReflectionException
@@ -67,10 +80,12 @@ trait TorrentMeta
             $movieIds = collect($torrents->items())->where('meta', '=', 'movie')->pluck('tmdb_movie_id');
             $tvIds = collect($torrents->items())->where('meta', '=', 'tv')->pluck('tmdb_tv_id');
             $gameIds = collect($torrents->items())->where('meta', '=', 'game')->pluck('igdb');
+            $musicIds = collect($torrents->items())->where('meta', '=', 'music')->pluck('discogs_id');
         } else {
             $movieIds = $torrents->where('meta', '=', 'movie')->pluck('tmdb_movie_id');
             $tvIds = $torrents->where('meta', '=', 'tv')->pluck('tmdb_tv_id');
             $gameIds = $torrents->where('meta', '=', 'game')->pluck('igdb');
+            $musicIds = $torrents->where('meta', '=', 'music')->pluck('discogs_id');
         }
 
         $movies = TmdbMovie::query()
@@ -92,18 +107,24 @@ trait TorrentMeta
             ->get()
             ->keyBy('id');
         $games = IgdbGame::query()
-            ->with('genres')
+            ->with(['genres', 'platforms', 'companies'])
             ->whereIntegerInRaw('id', $gameIds)
             ->get()
             ->keyBy('id');
+        $music = DiscogsRelease::query()
+            ->with(['artists', 'labels', 'genres', 'styles', 'formats'])
+            ->whereIntegerInRaw('id', $musicIds)
+            ->get()
+            ->keyBy('id');
 
-        $setRelation = function ($torrent) use ($movies, $tv, $games) {
+        $setRelation = function ($torrent) use ($movies, $tv, $games, $music) {
             $torrent->setAttribute(
                 'meta',
                 match ($torrent->meta) {
                     'movie' => $movies[$torrent->tmdb_movie_id] ?? null,
                     'tv'    => $tv[$torrent->tmdb_tv_id] ?? null,
                     'game'  => $games[$torrent->igdb] ?? null,
+                    'music' => $music[$torrent->discogs_id] ?? null,
                     default => null,
                 },
             );
@@ -138,6 +159,10 @@ trait TorrentMeta
      *         Game: non-empty-array<string, non-empty-list<Torrent>>,
      *         category_id: int,
      *     }>,
+     *     music?: non-empty-array<int, array{
+     *         Music: non-empty-array<string, non-empty-list<Torrent>>,
+     *         category_id: int,
+     *     }>,
      * }
      */
     public static function groupTorrents(\Illuminate\Support\Collection $torrents): array
@@ -149,7 +174,7 @@ trait TorrentMeta
             // If accessing laravel's attributes array directly, it's reduced to 11ms,
             // but the attributes array is marked as protected so we can't access it.
 
-            $tmdb = (int) $torrent->getAttributeValue('tmdb_movie_id') ?: (int) $torrent->getAttributeValue('tmdb_tv_id') ?: (int) $torrent->getAttributeValue('igdb');
+            $tmdb = (int) $torrent->getAttributeValue('tmdb_movie_id') ?: (int) $torrent->getAttributeValue('tmdb_tv_id') ?: (int) $torrent->getAttributeValue('igdb') ?: (int) $torrent->getAttributeValue('discogs_id');
             $type = (string) $torrent->getRelationValue('type')->getAttributeValue('name');
             $categoryId = (int) $torrent->getAttributeValue('category_id');
             $meta = (string) $torrent->getAttributeValue('meta');
@@ -163,6 +188,11 @@ trait TorrentMeta
                 case 'movie':
                     $groupedTorrents['movie'][$tmdb]['Movie'][$type][] = $torrent;
                     $groupedTorrents['movie'][$tmdb]['category_id'] = $categoryId;
+
+                    break;
+                case 'music':
+                    $groupedTorrents['music'][$tmdb]['Music'][$type][] = $torrent;
+                    $groupedTorrents['music'][$tmdb]['category_id'] = $categoryId;
 
                     break;
                 case 'tv':
@@ -204,6 +234,12 @@ trait TorrentMeta
                 case 'movie':
                     foreach ($workTorrents as &$movieTorrents) {
                         self::sortTorrentTypes($movieTorrents['Movie']);
+                    }
+
+                    break;
+                case 'music':
+                    foreach ($workTorrents as &$musicTorrents) {
+                        self::sortTorrentTypes($musicTorrents['Music']);
                     }
 
                     break;
@@ -279,10 +315,10 @@ trait TorrentMeta
             usort(
                 $torrents,
                 fn ($a, $b) => [
-                    $a->getRelationValue('resolution')->getAttributeValue('position'),
+                    $a->getRelationValue('resolution')?->getAttributeValue('position'),
                     $a->getAttributeValue('name')
                 ] <=> [
-                    $b->getRelationValue('resolution')->getAttributeValue('position'),
+                    $b->getRelationValue('resolution')?->getAttributeValue('position'),
                     $b->getAttributeValue('name')
                 ]
             );

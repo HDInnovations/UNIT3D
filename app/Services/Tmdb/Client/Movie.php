@@ -257,7 +257,7 @@ class Movie
             )
             ->withUrlParameters(['id' => $id])
             ->get('https://api.TheMovieDB.org/3/movie/{id}', [
-                'api_key'            => config('api-keys.tmdb'),
+                'api_key'            => config('services.tmdb.key'),
                 'language'           => config('app.meta_locale'),
                 'append_to_response' => 'videos,images,credits,external_ids,keywords,recommendations,alternative_titles',
             ])

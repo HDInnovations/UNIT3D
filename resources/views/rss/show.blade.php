@@ -30,7 +30,9 @@
                             <strong>Name</strong>: {{ $torrent['name'] }}<br>
                             <strong>Category</strong>: {{ $torrent['category']['name'] }}<br>
                             <strong>Type</strong>: {{ $torrent['type']['name'] }}<br>
-                            <strong>Resolution</strong>: {{ $torrent['resolution']['name'] ?? 'No res' }}<br>
+                            @isset($torrent['resolution']['name'])
+                                <strong>Resolution</strong>: {{ $torrent['resolution']['name'] }}<br>
+                            @endisset
                             <strong>Size</strong>: {{ App\Helpers\StringHelper::formatBytes($torrent['size'], 2) }}<br>
                             <strong>Uploaded</strong>: {{ \Illuminate\Support\Carbon::createFromTimestampUTC($torrent['created_at'])->diffForHumans() }}<br>
                             <strong>Seeders</strong>: {{ $torrent['seeders'] }} |

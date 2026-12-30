@@ -31,4 +31,17 @@ return [
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
+
+    'tmdb' => [
+        'key' => env('TMDB_API_KEY', ''),
+    ],
+
+    'igdb' => [
+        'client_id'     => env('TWITCH_CLIENT_ID', ''),
+        'client_secret' => env('TWITCH_CLIENT_SECRET', ''),
+    ],
+
+    'discogs' => [
+        'token' => env('DISCOGS_TOKEN', ''),
+    ],
 ];

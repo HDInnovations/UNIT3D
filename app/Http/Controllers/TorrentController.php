@@ -43,6 +43,7 @@ use App\Models\User;
 use App\Notifications\Chatbox\TorrentCreate;
 use App\Notifications\Chatbox\TorrentFreeleechGrant;
 use App\Notifications\TorrentDeleted;
+use App\Services\Discogs\DiscogsScraper;
 use App\Services\Igdb\IgdbScraper;
 use App\Services\Tmdb\TMDBScraper;
 use App\Services\Unit3dAnnounce;
@@ -422,6 +423,7 @@ class TorrentController extends Controller
             $torrent->tmdb_tv_id !== null    => new TMDBScraper()->tv($torrent->tmdb_tv_id),
             $torrent->tmdb_movie_id !== null => new TMDBScraper()->movie($torrent->tmdb_movie_id),
             $torrent->igdb !== null          => new IgdbScraper()->game($torrent->igdb),
+            $torrent->discogs_id !== null    => new DiscogsScraper()->album($torrent->discogs_id),
             default                          => null,
         };
 
@@ -526,6 +528,7 @@ class TorrentController extends Controller
             'mal'          => $request->integer('mal') ?: null,
             'tvdb'         => $request->integer('tvdb') ?: null,
             'igdb'         => $request->integer('igdb') ?: null,
+            'discogs_id'   => $request->integer('discogs_id') ?: null,
         ]);
     }
 
@@ -605,6 +608,7 @@ class TorrentController extends Controller
             $torrent->tmdb_tv_id !== null    => new TMDBScraper()->tv($torrent->tmdb_tv_id),
             $torrent->tmdb_movie_id !== null => new TMDBScraper()->movie($torrent->tmdb_movie_id),
             $torrent->igdb !== null          => new IgdbScraper()->game($torrent->igdb),
+            $torrent->discogs_id !== null    => new DiscogsScraper()->album($torrent->discogs_id),
             default                          => null,
         };
 

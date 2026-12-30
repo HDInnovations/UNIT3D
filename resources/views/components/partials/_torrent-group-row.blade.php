@@ -31,6 +31,11 @@
                         {{ Str::of($torrent->name)->after($media->name) }}
 
                         @break
+                    @case('music')
+                        {{-- Removes the year and everything before it --}}
+                        {{ Str::of($torrent->name)->after((string) $media->year)->ltrim(') ')->whenEmpty(fn () => Str::of($torrent->name)) }}
+
+                        @break
                 @endswitch
             </a>
         </h3>

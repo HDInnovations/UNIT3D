@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NOTICE OF LICENSE.
+ *
+ * UNIT3D Community Edition is open-sourced software licensed under the GNU Affero General Public License v3.0
+ * The details is bundled with this project in the file LICENSE.txt.
+ *
+ * @project    UNIT3D Community Edition
+ *
+ * @author     HDVinnie <hdinnovations@protonmail.com>
+ * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
+ */
+
+namespace App\Http\Controllers\MediaHub;
+
+use App\Http\Controllers\Controller;
+use App\Models\DiscogsLabel;
+
+class DiscogsLabelController extends Controller
+{
+    /**
+     * Display All Labels.
+     */
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
+    {
+        return view('mediahub.label.index');
+    }
+
+    /**
+     * Show A Label.
+     */
+    public function show(int $id): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
+    {
+        return view('mediahub.label.show', [
+            'label' => DiscogsLabel::query()->findOrFail($id),
+        ]);
+    }
+}

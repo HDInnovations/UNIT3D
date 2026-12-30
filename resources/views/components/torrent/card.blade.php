@@ -8,10 +8,13 @@
         <div class="torrent-card__left-header">
             <span class="torrent-card__category">{{ $torrent->category->name }}</span>
             <span class="torrent-card__meta-separator">&bull;</span>
-            <span class="torrent-card__resolution">
-                {{ $torrent->resolution->name ?? 'No res' }}
-            </span>
-            <span class="torrent-card__meta-separator"></span>
+            @if ($torrent->resolution)
+                <span class="torrent-card__resolution">
+                    {{ $torrent->resolution->name }}
+                </span>
+                <span class="torrent-card__meta-separator"></span>
+            @endif
+
             <span class="torrent-card__type">{{ $torrent->type->name }}</span>
             <span class="torrent-card__meta-separator">&bull;</span>
             <span class="torrent-card__size">{{ $torrent->getSize() }}</span>
@@ -49,6 +52,7 @@
                 match (true) {
                     $torrent->tmdb_movie_id !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->tmdb_movie_id]),
                     $torrent->tmdb_tv_id !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->tmdb_tv_id]),
+                    $torrent->discogs_id !== null => route('torrents.similar', ['category_id' => $torrent->category_id, 'tmdb' => $torrent->discogs_id]),
                     default => '#',
                 }
             }}"
@@ -66,7 +70,7 @@
                     
                             @break
                         @case($torrent->category->music_meta)
-                            src="{{ url('img/poster-placeholder.svg') }}"
+                            src="{{ $meta->cover_image ?? url('img/poster-placeholder.svg') }}"
                     
                             @break
                         @case($torrent->category->no_meta && Storage::disk('torrent-covers')->exists("torrent-cover_$torrent->id.jpg"))
@@ -90,29 +94,84 @@
             </a>
         </h2>
         <div class="torrent-card__rating-and-genres">
-            <span
-                class="torrent-card__rating"
-                title="{{ $meta?->vote_average ?? 0 }}/10 ({{ $meta?->vote_count ?? 0 }} {{ __('torrent.votes') }})"
-            >
-                <i class="{{ \config('other.font-awesome') }} fa-star"></i>
-                {{ $meta?->vote_average ?? 0 }}
-            </span>
+            @if ($torrent->category->music_meta)
+                <span
+                    class="torrent-card__rating"
+                    title="{{ $meta?->community_rating_average ?? 0 }}/5 ({{ $meta?->community_rating_count ?? 0 }} {{ __('torrent.votes') }})"
+                >
+                    <i class="{{ \config('other.font-awesome') }} fa-star"></i>
+                    {{ round($meta?->community_rating_average ?? 0, 2) }}
+                </span>
+            @elseif ($torrent->category->game_meta)
+                <span
+                    class="torrent-card__rating"
+                    title="{{ round($meta?->rating ?? 0) }}% ({{ $meta?->rating_count ?? 0 }} {{ __('torrent.votes') }})"
+                >
+                    <i class="{{ \config('other.font-awesome') }} fa-star"></i>
+                    {{ round(($meta?->rating ?? 0) / 10, 1) }}
+                </span>
+            @else
+                <span
+                    class="torrent-card__rating"
+                    title="{{ $meta?->vote_average ?? 0 }}/10 ({{ $meta?->vote_count ?? 0 }} {{ __('torrent.votes') }})"
+                >
+                    <i class="{{ \config('other.font-awesome') }} fa-star"></i>
+                    {{ $meta?->vote_average ?? 0 }}
+                </span>
+            @endif
             <span class="torrent-card__meta-separator">&bull;</span>
             <ul class="torrent-card__genres">
                 @foreach ($meta?->genres ?? [] as $genre)
                     <li class="torrent-card__genre-item">
-                        <a
-                            class="torrent-card__genre"
-                            href="{{ route('torrents.index', ['view' => 'group', 'genreIds' => [$genre->id]]) }}"
-                        >
-                            {{ $genre->name }}
-                        </a>
+                        @if ($torrent->category->movie_meta || $torrent->category->tv_meta)
+                            <a
+                                class="torrent-card__genre"
+                                href="{{ route('torrents.index', ['view' => 'group', 'genreIds' => [$genre->id]]) }}"
+                            >
+                                {{ $genre->name }}
+                            </a>
+                        @else
+                            <span class="torrent-card__genre">{{ $genre->name }}</span>
+                        @endif
                     </li>
                 @endforeach
+
+                @if ($torrent->category->music_meta)
+                    @foreach ($meta?->styles ?? [] as $style)
+                        <li class="torrent-card__genre-item">
+                            <span class="torrent-card__genre">{{ $style->name }}</span>
+                        </li>
+                    @endforeach
+                @endif
             </ul>
         </div>
         <p class="torrent-card__plot">
-            {{ Str::of($meta?->overview ?: $meta?->summary)->stripTags()->limit(350, '...') }}
+            @if ($torrent->category->music_meta && $meta !== null)
+                @if ($meta->artists->isNotEmpty())
+                    By
+                    @foreach ($meta->artists as $artist)
+                        <a href="{{ route('mediahub.artists.show', ['id' => $artist->id]) }}">
+                            {{ $artist->name }}{{ $loop->last ? '' : ',' }}
+                        </a>
+                    @endforeach
+
+                    <br />
+                @endif
+
+                {{
+                    collect([
+                        $meta->labels->map(fn ($label) => $label->name . ($label->pivot?->catno ? ' (' . $label->pivot->catno . ')' : ''))->join(', '),
+                        $meta->formats->map(fn ($format) => $format->name . ($format->descriptions ? ', ' . $format->descriptions : ''))->join(' + '),
+                        $meta->country,
+                    ])
+                        ->filter()
+                        ->join(' · ')
+                }}
+                <br />
+                {{ Str::limit($meta->notes ?? '', 250) }}
+            @else
+                {{ Str::of($meta?->overview ?: $meta?->summary)->stripTags()->limit(350, '...') }}
+            @endif
         </p>
     </div>
     <footer class="torrent-card__footer">

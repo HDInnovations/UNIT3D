@@ -85,6 +85,8 @@ class StoreTorrentRequest extends Data
         #[Min(0)]
         public ?int $igdb = null,
         #[Min(0)]
+        public ?int $discogsId = null,
+        #[Min(0)]
         public ?int $seasonNumber = null,
         #[Min(0)]
         public ?int $episodeNumber = null,
@@ -130,6 +132,7 @@ class StoreTorrentRequest extends Data
         $properties['imdb'] = ($category->movie_meta || $category->tv_meta) ? (($properties['imdb'] ?? 0) ?: null) : null;
         $properties['mal'] = ($category->movie_meta || $category->tv_meta) ? (($properties['mal'] ?? 0) ?: null) : null;
         $properties['igdb'] = $category->game_meta ? (($properties['igdb'] ?? 0) ?: null) : null;
+        $properties['discogs_id'] = $category->music_meta ? (($properties['discogs_id'] ?? 0) ?: null) : null;
         $properties['du_until'] = \array_key_exists('du_until', $properties) && \intval($properties['du_until']) ? now()->addDays(\intval($properties['du_until'])) : null;
         $properties['fl_until'] = \array_key_exists('fl_until', $properties) && \intval($properties['fl_until']) ? now()->addDays(\intval($properties['fl_until'])) : null;
 
@@ -189,6 +192,13 @@ class StoreTorrentRequest extends Data
             'resolution_id' => [
                 Rule::when($category->movie_meta || $category->tv_meta, 'required'),
                 Rule::when(!$category->movie_meta && !$category->tv_meta, 'nullable'),
+            ],
+            'discogs_id' => [
+                Rule::when($category->music_meta, [
+                    'nullable',
+                    'decimal:0',
+                    'min:0',
+                ]),
             ],
             'season_number' => [
                 Rule::when($category->tv_meta, [

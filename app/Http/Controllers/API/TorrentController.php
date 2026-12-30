@@ -26,6 +26,7 @@ use App\Http\Resources\TorrentResource;
 use App\Http\Resources\TorrentsResource;
 use App\Models\Chatroom;
 use App\Models\FeaturedTorrent;
+use App\Models\DiscogsRelease;
 use App\Models\IgdbGame;
 use App\Models\Keyword;
 use App\Models\TmdbMovie;
@@ -40,6 +41,7 @@ use App\Notifications\Chatbox\TorrentFeatureAnonGrant;
 use App\Notifications\Chatbox\TorrentFeatureGrant;
 use App\Notifications\Chatbox\TorrentFreeleechGrant;
 use App\Notifications\Chatbox\TorrentFreeleechTemporaryGrant;
+use App\Services\Discogs\DiscogsScraper;
 use App\Services\Igdb\IgdbScraper;
 use App\Services\Tmdb\TMDBScraper;
 use App\Services\Unit3dAnnounce;
@@ -195,6 +197,7 @@ class TorrentController extends BaseController
             $torrent->tmdb_tv_id !== null    => new TMDBScraper()->tv($torrent->tmdb_tv_id),
             $torrent->tmdb_movie_id !== null => new TMDBScraper()->movie($torrent->tmdb_movie_id),
             $torrent->igdb !== null          => new IgdbScraper()->game($torrent->igdb),
+            $torrent->discogs_id !== null    => new DiscogsScraper()->album($torrent->discogs_id),
             default                          => null,
         };
 
@@ -270,6 +273,10 @@ class TorrentController extends BaseController
 
         if ($torrent->category->game_meta && $torrent->igdb) {
             $torrent->setAttribute('meta', IgdbGame::query()->with(['genres'])->find($torrent->igdb));
+        }
+
+        if ($torrent->category->music_meta && $torrent->discogs_id) {
+            $torrent->setAttribute('meta', DiscogsRelease::query()->with(['artists', 'labels', 'genres', 'styles'])->find($torrent->discogs_id));
         }
 
         TorrentResource::withoutWrapping();

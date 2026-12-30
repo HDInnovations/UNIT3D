@@ -285,7 +285,7 @@ parameters:
 		-
 			message: '#^Offset ''category_id'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Torrent\>\.$#'
 			identifier: offsetAccess.notFound
-			count: 2
+			count: 3
 			path: app/Http/Livewire/TorrentSearch.php
 
 		-

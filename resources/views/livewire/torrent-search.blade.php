@@ -971,6 +971,20 @@
                                     />
 
                                     @break
+                                @case('game')
+                                    <x-game.card
+                                        :media="$group"
+                                        :personalFreeleech="$personalFreeleech"
+                                    />
+
+                                    @break
+                                @case('music')
+                                    <x-music.card
+                                        :media="$group"
+                                        :personalFreeleech="$personalFreeleech"
+                                    />
+
+                                    @break
                             @endswitch
                         @endisset
                     @empty
@@ -1019,6 +1033,22 @@
                                     :categoryId="$group->category_id"
                                     :tv="$group->tv"
                                     :tmdb="$group->tmdb_tv_id"
+                                />
+
+                                @break
+                            @case('game')
+                                <x-game.poster
+                                    :categoryId="$group->category_id"
+                                    :game="$group->game"
+                                    :igdb="$group->igdb"
+                                />
+
+                                @break
+                            @case('music')
+                                <x-music.poster
+                                    :categoryId="$group->category_id"
+                                    :music="$group->music"
+                                    :discogsId="$group->discogs_id"
                                 />
 
                                 @break

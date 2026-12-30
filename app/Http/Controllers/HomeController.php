@@ -18,6 +18,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Comment;
+use App\Models\DiscogsRelease;
 use App\Models\FeaturedTorrent;
 use App\Models\Group;
 use App\Models\IgdbGame;
@@ -155,17 +156,20 @@ class HomeController extends Controller
                     $movieIds = $featured->where('torrent.meta', '=', 'movie')->pluck('torrent.tmdb_movie_id');
                     $tvIds = $featured->where('torrent.meta', '=', 'tv')->pluck('torrent.tmdb_tv_id');
                     $gameIds = $featured->where('torrent.meta', '=', 'game')->pluck('torrent.igdb');
+                    $musicIds = $featured->where('torrent.meta', '=', 'music')->pluck('torrent.discogs_id');
 
                     $movies = TmdbMovie::query()->with('genres')->whereIntegerInRaw('id', $movieIds)->get()->keyBy('id');
                     $tv = TmdbTv::query()->with('genres')->whereIntegerInRaw('id', $tvIds)->get()->keyBy('id');
                     $games = IgdbGame::query()->with('genres')->whereIntegerInRaw('id', $gameIds)->get()->keyBy('id');
+                    $music = DiscogsRelease::query()->with(['artists', 'labels', 'genres', 'styles', 'formats'])->whereIntegerInRaw('id', $musicIds)->get()->keyBy('id');
 
-                    return $featured->map(static function ($feature) use ($movies, $tv, $games) {
+                    return $featured->map(static function ($feature) use ($movies, $tv, $games, $music) {
                         /** @phpstan-ignore property.notFound (We set this custom SQL property above) */
                         $feature->torrent->setAttribute('meta', match ($feature->torrent->meta) {
                             'movie' => $movies[$feature->torrent->tmdb_movie_id] ?? null,
                             'tv'    => $tv[$feature->torrent->tmdb_tv_id] ?? null,
                             'game'  => $games[$feature->torrent->igdb] ?? null,
+                            'music' => $music[$feature->torrent->discogs_id] ?? null,
                             default => null,
                         });
 

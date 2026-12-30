@@ -38,6 +38,7 @@ use Override;
  * @property int|null                        $tmdb_tv_id
  * @property int|null                        $mal
  * @property int|null                        $igdb
+ * @property int|null                        $discogs_id
  * @property string                          $description
  * @property int                             $user_id
  * @property string                          $bounty
@@ -87,6 +88,7 @@ final class TorrentRequest extends Model
      *     tmdb_movie_id: 'int',
      *     tmdb_tv_id: 'int',
      *     igdb: 'int',
+     *     discogs_id: 'int',
      *     bounty: 'decimal:2',
      *     anon: 'bool'
      * }
@@ -101,6 +103,7 @@ final class TorrentRequest extends Model
             'tmdb_movie_id' => 'int',
             'tmdb_tv_id'    => 'int',
             'igdb'          => 'int',
+            'discogs_id'    => 'int',
             'bounty'        => 'decimal:2',
             'anon'          => 'bool',
         ];
@@ -213,6 +216,16 @@ final class TorrentRequest extends Model
     public function game(): BelongsTo
     {
         return $this->belongsTo(IgdbGame::class, 'igdb');
+    }
+
+    /**
+     * Get the music associated with the request.
+     *
+     * @return BelongsTo<DiscogsRelease, $this>
+     */
+    public function music(): BelongsTo
+    {
+        return $this->belongsTo(DiscogsRelease::class, 'discogs_id');
     }
 
     /**

@@ -889,6 +889,64 @@
                             </tbody>
                         @endforeach
                     </table>
+                @elseif ($category->music_meta)
+                    <section>
+                        @foreach ($pressings as $pressing)
+                            @continue(! array_key_exists($pressing->id, $similarTorrents))
+                            <details
+                                class="torrent-search--grouped__dropdown"
+                                open
+                                wire:ignore.self
+                            >
+                                <summary>
+                                    {{
+                                        collect([
+                                            $pressing->year,
+                                            $pressing->labels->map(fn ($label) => $label->name . ($label->pivot?->catno ? ' (' . $label->pivot->catno . ')' : ''))->join(', '),
+                                            $pressing->formats->map(fn ($format) => $format->name . ($format->descriptions ? ', ' . $format->descriptions : ''))->join(' + '),
+                                            $pressing->country,
+                                        ])
+                                            ->filter()
+                                            ->join(' · ')
+                                    }}
+                                </summary>
+                                <table class="similar-torrents__torrents">
+                                    @foreach ($similarTorrents[$pressing->id]['Music'] as $type => $torrents)
+                                        <tbody>
+                                            @foreach ($torrents as $torrent)
+                                                <tr>
+                                                    @if ($loop->first)
+                                                        <th
+                                                            class="similar-torrents__type"
+                                                            scope="rowgroup"
+                                                            rowspan="{{ $loop->count }}"
+                                                        >
+                                                            {{ $type }}
+                                                        </th>
+                                                    @endif
+
+                                                    @if ($user->group->is_modo)
+                                                        <td
+                                                            class="similar-torrents__checkbox"
+                                                            x-on:click.self="$el.firstElementChild.click()"
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                value="{{ $torrent->id }}"
+                                                                wire:model.live="checked"
+                                                            />
+                                                        </td>
+                                                    @endif
+
+                                                    @include('components.partials._torrent-group-row', ['media' => $pressing])
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    @endforeach
+                                </table>
+                            </details>
+                        @endforeach
+                    </section>
                 @elseif ($category->game_meta)
                     <table class="similar-torrents__torrents">
                         <thead>

@@ -18,7 +18,9 @@ namespace App\Http\Livewire;
 
 use App\DTO\TorrentSearchFiltersDTO;
 use App\Models\Category;
+use App\Models\DiscogsRelease;
 use App\Models\Distributor;
+use App\Models\IgdbGame;
 use App\Models\PersonalFreeleech;
 use App\Models\TmdbGenre;
 use App\Models\TmdbMovie;
@@ -523,7 +525,7 @@ class TorrentSearch extends Component
     }
 
     /**
-     * @var LengthAwarePaginator<int, TmdbMovie|TmdbTv|null>
+     * @var LengthAwarePaginator<int, TmdbMovie|TmdbTv|IgdbGame|DiscogsRelease|null>
      */
     final protected $groupedTorrents {
         get {
@@ -541,16 +543,19 @@ class TorrentSearch extends Component
             $isSqlAllowed = ($user->group->is_modo || $user->group->is_torrent_modo || $user->group->is_editor) && $this->driver === 'sql';
 
             $groupQuery = Torrent::query()
-                ->select('tmdb_movie_id', 'tmdb_tv_id')
+                ->select('tmdb_movie_id', 'tmdb_tv_id', 'igdb')
+                // Albums are grouped by their Discogs master, and releases without one by themselves
+                ->selectRaw('MIN(discogs_id) AS discogs_id')
+                ->selectRaw('(SELECT master_id FROM discogs_releases WHERE discogs_releases.id = torrents.discogs_id) AS discogs_master_id')
                 ->selectRaw('MAX(sticky) as sticky')
                 ->selectRaw('MAX(bumped_at) as bumped_at')
                 ->selectRaw('MAX(created_at) as created_at')
                 ->selectRaw('SUM(times_completed) as times_completed')
-                ->selectRaw('MIN('.self::META_TYPE_CASE_MOVIE_TV.') AS meta')
+                ->selectRaw('MIN('.self::META_TYPE_CASE_GROUPABLE.') AS meta')
                 ->havingNotNull('meta')
-                ->where(fn ($query) => $query->whereNotNull('tmdb_movie_id')->orWhereNotNull('tmdb_tv_id'))
-                ->whereNotNull('imdb')
-                ->groupBy('tmdb_movie_id', 'tmdb_tv_id')
+                ->where(fn ($query) => $query->whereNotNull('tmdb_movie_id')->orWhereNotNull('tmdb_tv_id')->orWhereNotNull('igdb')->orWhereNotNull('discogs_id'))
+                ->groupBy('tmdb_movie_id', 'tmdb_tv_id', 'igdb', 'discogs_master_id')
+                ->groupByRaw('IF(discogs_master_id IS NULL, torrents.discogs_id, NULL)')
                 ->latest('sticky')
                 ->orderBy($this->sortField, $this->sortDirection);
 
@@ -575,6 +580,8 @@ class TorrentSearch extends Component
                     'episode_number',
                     'tmdb_movie_id',
                     'tmdb_tv_id',
+                    'igdb',
+                    'discogs_id',
                     'free',
                     'doubleup',
                     'highspeed',
@@ -586,7 +593,7 @@ class TorrentSearch extends Component
                     'resolution_id',
                     'personal_release',
                 ])
-                ->selectRaw(self::META_TYPE_CASE_MOVIE_TV.' AS meta')
+                ->selectRaw(self::META_TYPE_CASE_GROUPABLE.' AS meta')
                 ->withCount([
                     'comments',
                 ])
@@ -622,41 +629,57 @@ class TorrentSearch extends Component
                     ->index(config('scout.prefix').'torrents')
                     ->search($this->name, [
                         'sort'                 => ['sticky:desc', $this->sortField.':'.$this->sortDirection,],
-                        'filter'               => [...$this->filters()->toMeilisearchFilter(), 'imdb IS NOT NULL', ['tmdb_movie_id IS NOT NULL', 'tmdb_tv_id IS NOT NULL']],
+                        'filter'               => [...$this->filters()->toMeilisearchFilter(), 'group_key IS NOT NULL'],
                         'matchingStrategy'     => 'all',
                         'page'                 => (int) $this->getPage(),
                         'hitsPerPage'          => min($this->perPage, 100),
-                        'attributesToRetrieve' => ['tmdb_movie_id', 'tmdb_tv_id'],
-                        'distinct'             => 'imdb',
+                        'attributesToRetrieve' => ['tmdb_movie_id', 'tmdb_tv_id', 'igdb', 'discogs_id', 'group_key'],
+                        'distinct'             => 'group_key',
                     ]);
 
-                $ids = [];
-
-                foreach ($results->getHits() as $result) {
-                    if ($result['tmdb_movie_id']) {
-                        $ids[] = "tmdb-movie:{$result['tmdb_movie_id']}";
-                    } elseif ($result['tmdb_tv_id']) {
-                        $ids[] = "tmdb-tv:{$result['tmdb_tv_id']}";
-                    }
-                }
+                $ids = array_column($results->getHits(), 'group_key');
 
                 $groups = $groupQuery
                     ->where(
                         fn ($query) => $query
                             ->whereIntegerInRaw('tmdb_movie_id', array_filter(array_column($results->getHits(), 'tmdb_movie_id')))
                             ->orWhereIntegerInRaw('tmdb_tv_id', array_filter(array_column($results->getHits(), 'tmdb_tv_id')))
+                            ->orWhereIntegerInRaw('igdb', array_filter(array_column($results->getHits(), 'igdb')))
+                            ->orWhereIntegerInRaw('discogs_id', array_filter(array_column($results->getHits(), 'discogs_id')))
                     )
                     ->get()
-                    ->sortBy(fn ($group) => array_search($group->tmdb_movie_id ? "tmdb-movie:{$group->tmdb_movie_id}" : "tmdb-tv:{$group->tmdb_tv_id}", $ids));
+                    ->sortBy(fn ($group) => array_search(
+                        match (true) {
+                            $group->tmdb_movie_id !== null     => "tmdb-movie:{$group->tmdb_movie_id}",
+                            $group->tmdb_tv_id !== null        => "tmdb-tv:{$group->tmdb_tv_id}",
+                            $group->igdb !== null              => "igdb:{$group->igdb}",
+                            $group->discogs_master_id !== null => "discogs-master:{$group->discogs_master_id}", /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+                            default                            => "discogs:{$group->discogs_id}",
+                        },
+                        $ids
+                    ));
 
                 $groups = new LengthAwarePaginator($groups, min(1000, $results->getTotalHits()), $this->perPage, $this->getPage());
             }
 
             $movieIds = $groups->getCollection()->where('meta', '=', 'movie')->pluck('tmdb_movie_id');
             $tvIds = $groups->getCollection()->where('meta', '=', 'tv')->pluck('tmdb_tv_id');
+            $gameIds = $groups->getCollection()->where('meta', '=', 'game')->pluck('igdb');
+            $musicGroups = $groups->getCollection()->where('meta', '=', 'music');
 
             $movies = TmdbMovie::query()->with('genres', 'directors')->whereIntegerInRaw('id', $movieIds)->get()->keyBy('id');
             $tv = TmdbTv::query()->with('genres', 'creators')->whereIntegerInRaw('id', $tvIds)->get()->keyBy('id');
+            $games = IgdbGame::query()->with('genres', 'platforms')->whereIntegerInRaw('id', $gameIds)->get()->keyBy('id');
+            $music = DiscogsRelease::query()
+                ->with('artists', 'genres', 'styles', 'labels', 'formats')
+                ->where(
+                    fn ($query) => $query
+                        ->whereIntegerInRaw('master_id', $musicGroups->pluck('discogs_master_id')->filter())
+                        ->orWhereIntegerInRaw('id', $musicGroups->whereNull('discogs_master_id')->pluck('discogs_id'))
+                )
+                ->get()
+                ->keyBy('id');
+            $musicIds = $music->keys();
 
             if ($isSqlAllowed) {
                 $torrents = Torrent::query()
@@ -671,6 +694,16 @@ class TorrentSearch extends Component
                                 fn ($query) => $query
                                     ->whereRelation('category', 'tv_meta', '=', true)
                                     ->whereIntegerInRaw('tmdb_tv_id', $tvIds)
+                            )
+                            ->orWhere(
+                                fn ($query) => $query
+                                    ->whereRelation('category', 'game_meta', '=', true)
+                                    ->whereIntegerInRaw('igdb', $gameIds)
+                            )
+                            ->orWhere(
+                                fn ($query) => $query
+                                    ->whereRelation('category', 'music_meta', '=', true)
+                                    ->whereIntegerInRaw('discogs_id', $musicIds)
                             )
                     )
                     ->where($this->filters()->toSqlQueryBuilder());
@@ -687,7 +720,9 @@ class TorrentSearch extends Component
                             ...$this->filters()->toMeilisearchFilter(),
                             [
                                 'tmdb_movie_id IN '.json_encode($movieIds->values()),
-                                'tmdb_tv_id IN '.json_encode($tvIds->values())
+                                'tmdb_tv_id IN '.json_encode($tvIds->values()),
+                                'igdb IN '.json_encode($gameIds->values()),
+                                'discogs_id IN '.json_encode($musicIds->values()),
                             ]
                         ],
                         'matchingStrategy'     => 'all',
@@ -706,7 +741,7 @@ class TorrentSearch extends Component
 
             $groupedTorrents = self::groupTorrents($torrents);
 
-            $medias = $groups->through(function ($group) use ($groupedTorrents, $movies, $tv) {
+            $medias = $groups->through(function ($group) use ($groupedTorrents, $movies, $tv, $games, $music) {
                 switch ($group->meta) {
                     case 'movie':
                         if ($movies->has($group->tmdb_movie_id)) {
@@ -725,6 +760,36 @@ class TorrentSearch extends Component
                             $media->setAttribute('meta', 'tv');
                             $media->setRelation('torrents', $groupedTorrents['tv'][$group->tmdb_tv_id] ?? []);
                             $media->setAttribute('category_id', $media->torrents['category_id']);
+                        } else {
+                            $media = null;
+                        }
+
+                        break;
+                    case 'game':
+                        if ($games->has($group->igdb)) {
+                            $media = $games[$group->igdb];
+                            $media->setAttribute('meta', 'game');
+                            $media->setRelation('torrents', $groupedTorrents['game'][$group->igdb] ?? []);
+                            $media->setAttribute('category_id', $media->torrents['category_id']);
+                        } else {
+                            $media = null;
+                        }
+
+                        break;
+                    case 'music':
+                        $musicTorrents = $groupedTorrents['music'] ?? [];
+
+                        // The album's pressings with torrents, oldest first
+                        $pressings = $music
+                            ->filter(fn ($release) => isset($musicTorrents[$release->id]) && ($group->discogs_master_id === null ? $release->id === $group->discogs_id : $release->master_id === (int) $group->discogs_master_id)) /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+                            ->sortBy(fn ($release) => [$release->year ?: PHP_INT_MAX, $release->id])
+                            ->each(fn ($release) => $release->setAttribute('meta', 'music')->setRelation('torrents', $musicTorrents[$release->id]['Music']))
+                            ->values();
+
+                        if ($pressings->isNotEmpty()) {
+                            $media = $pressings->first();
+                            $media->setRelation('pressings', $pressings);
+                            $media->setAttribute('category_id', $musicTorrents[$media->id]['category_id']);
                         } else {
                             $media = null;
                         }
@@ -758,53 +823,65 @@ class TorrentSearch extends Component
                 ->index(config('scout.prefix').'torrents')
                 ->search($this->name, [
                     'sort'                 => ['sticky:desc', $this->sortField.':'.$this->sortDirection,],
-                    'filter'               => [...$this->filters()->toMeilisearchFilter(), 'imdb IS NOT NULL', ['tmdb_movie_id IS NOT NULL', 'tmdb_tv_id IS NOT NULL']],
+                    'filter'               => [...$this->filters()->toMeilisearchFilter(), 'group_key IS NOT NULL'],
                     'matchingStrategy'     => 'all',
                     'page'                 => (int) $this->getPage(),
                     'hitsPerPage'          => min($this->perPage, 100),
-                    'attributesToRetrieve' => ['tmdb_movie_id', 'tmdb_tv_id'],
-                    'distinct'             => 'imdb',
+                    'attributesToRetrieve' => ['tmdb_movie_id', 'tmdb_tv_id', 'igdb', 'discogs_id', 'group_key'],
+                    'distinct'             => 'group_key',
                 ]);
 
-            $ids = [];
-
-            foreach ($results->getHits() as $result) {
-                if ($result['tmdb_movie_id']) {
-                    $ids[] = "tmdb-movie:{$result['tmdb_movie_id']}";
-                } elseif ($result['tmdb_tv_id']) {
-                    $ids[] = "tmdb-tv:{$result['tmdb_tv_id']}";
-                }
-            }
+            $ids = array_column($results->getHits(), 'group_key');
 
             $groups = Torrent::query()
-                ->select('tmdb_movie_id', 'tmdb_tv_id')
+                ->select('tmdb_movie_id', 'tmdb_tv_id', 'igdb')
+                // Albums are grouped by their Discogs master, and releases without one by themselves
+                ->selectRaw('MIN(discogs_id) AS discogs_id')
+                ->selectRaw('(SELECT master_id FROM discogs_releases WHERE discogs_releases.id = torrents.discogs_id) AS discogs_master_id')
                 ->selectRaw('MAX(sticky) as sticky')
                 ->selectRaw('MAX(bumped_at) as bumped_at')
                 ->selectRaw('SUM(times_completed) as times_completed')
                 ->selectRaw('MIN(category_id) as category_id')
-                ->selectRaw('MIN('.self::META_TYPE_CASE_MOVIE_TV.') AS meta')
+                ->selectRaw('MIN('.self::META_TYPE_CASE_GROUPABLE.') AS meta')
                 ->havingNotNull('meta')
-                ->where(fn ($query) => $query->whereNotNull('tmdb_movie_id')->orWhereNotNull('tmdb_tv_id'))
-                ->groupBy('tmdb_movie_id', 'tmdb_tv_id')
+                ->where(fn ($query) => $query->whereNotNull('tmdb_movie_id')->orWhereNotNull('tmdb_tv_id')->orWhereNotNull('igdb')->orWhereNotNull('discogs_id'))
+                ->where($this->filters()->toSqlQueryBuilder())
+                ->groupBy('tmdb_movie_id', 'tmdb_tv_id', 'igdb', 'discogs_master_id')
+                ->groupByRaw('IF(discogs_master_id IS NULL, torrents.discogs_id, NULL)')
                 ->latest('sticky')
                 ->orderBy($this->sortField, $this->sortDirection)
                 ->where(
                     fn ($query) => $query
                         ->whereIntegerInRaw('tmdb_movie_id', array_filter(array_column($results->getHits(), 'tmdb_movie_id')))
                         ->orWhereIntegerInRaw('tmdb_tv_id', array_filter(array_column($results->getHits(), 'tmdb_tv_id')))
+                        ->orWhereIntegerInRaw('igdb', array_filter(array_column($results->getHits(), 'igdb')))
+                        ->orWhereIntegerInRaw('discogs_id', array_filter(array_column($results->getHits(), 'discogs_id')))
                 )
                 ->get()
-                ->sortBy(fn ($group) => array_search($group->tmdb_movie_id ? "tmdb-movie:{$group->tmdb_movie_id}" : "tmdb-tv:{$group->tmdb_tv_id}", $ids));
+                ->sortBy(fn ($group) => array_search(
+                    match (true) {
+                        $group->tmdb_movie_id !== null     => "tmdb-movie:{$group->tmdb_movie_id}",
+                        $group->tmdb_tv_id !== null        => "tmdb-tv:{$group->tmdb_tv_id}",
+                        $group->igdb !== null              => "igdb:{$group->igdb}",
+                        $group->discogs_master_id !== null => "discogs-master:{$group->discogs_master_id}", /** @phpstan-ignore property.notFound (This property is selected in the query but doesn't exist on the model) */
+                        default                            => "discogs:{$group->discogs_id}",
+                    },
+                    $ids
+                ));
 
             $groups = new LengthAwarePaginator($groups, min(1000, $results->getTotalHits()), $this->perPage, $this->getPage());
 
             $movieIds = $groups->getCollection()->where('meta', '=', 'movie')->pluck('tmdb_movie_id');
             $tvIds = $groups->getCollection()->where('meta', '=', 'tv')->pluck('tmdb_tv_id');
+            $gameIds = $groups->getCollection()->where('meta', '=', 'game')->pluck('igdb');
+            $musicIds = $groups->getCollection()->where('meta', '=', 'music')->pluck('discogs_id');
 
             $movies = TmdbMovie::query()->with('genres', 'directors')->whereIntegerInRaw('id', $movieIds)->get()->keyBy('id');
             $tv = TmdbTv::query()->with('genres', 'creators')->whereIntegerInRaw('id', $tvIds)->get()->keyBy('id');
+            $games = IgdbGame::query()->with('genres', 'platforms')->whereIntegerInRaw('id', $gameIds)->get()->keyBy('id');
+            $music = DiscogsRelease::query()->with('artists', 'genres', 'styles', 'labels', 'formats')->whereIntegerInRaw('id', $musicIds)->get()->keyBy('id');
 
-            $groups = $groups->through(function ($group) use ($movies, $tv) {
+            $groups = $groups->through(function ($group) use ($movies, $tv, $games, $music) {
                 switch ($group->meta) {
                     case 'movie':
                         $group->setAttribute('movie', $movies[$group->tmdb_movie_id] ?? null);
@@ -812,6 +889,14 @@ class TorrentSearch extends Component
                         break;
                     case 'tv':
                         $group->setAttribute('tv', $tv[$group->tmdb_tv_id] ?? null);
+
+                        break;
+                    case 'game':
+                        $group->setAttribute('game', $games[$group->igdb] ?? null);
+
+                        break;
+                    case 'music':
+                        $group->setAttribute('music', $music[$group->discogs_id] ?? null);
 
                         break;
                 }

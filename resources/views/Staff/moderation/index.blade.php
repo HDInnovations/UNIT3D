@@ -57,7 +57,7 @@
                                 ></i>
                             </td>
                             <td>{{ $torrent->type->name }}</td>
-                            <td>{{ $torrent->resolution->name ?? 'No res' }}</td>
+                            <td>{{ $torrent->resolution?->name }}</td>
                             <td>{{ $torrent->getSize() }}</td>
                             <td>
                                 <x-user-tag :anon="false" :user="$torrent->user" />
@@ -151,7 +151,7 @@
                                 ></i>
                             </td>
                             <td>{{ $torrent->type->name }}</td>
-                            <td>{{ $torrent->resolution->name ?? 'No res' }}</td>
+                            <td>{{ $torrent->resolution?->name }}</td>
                             <td>{{ $torrent->getSize() }}</td>
                             <td>
                                 <x-user-tag :anon="false" :user="$torrent->user" />
@@ -258,7 +258,7 @@
                                 ></i>
                             </td>
                             <td>{{ $torrent->type->name }}</td>
-                            <td>{{ $torrent->resolution->name ?? 'No res' }}</td>
+                            <td>{{ $torrent->resolution?->name }}</td>
                             <td>{{ $torrent->getSize() }}</td>
                             <td>
                                 <x-user-tag :anon="false" :user="$torrent->user" />

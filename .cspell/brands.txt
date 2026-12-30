@@ -1,6 +1,7 @@
 authy
 bdinfo
 bitwarden
+discogs
 gnutella
 igdb
 imdb

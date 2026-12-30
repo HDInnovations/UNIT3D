@@ -18,6 +18,7 @@ namespace App\Notifications;
 
 use App\Models\Article;
 use App\Models\Comment;
+use App\Models\DiscogsRelease;
 use App\Models\Playlist;
 use App\Models\Ticket;
 use App\Models\Torrent;
@@ -33,7 +34,7 @@ class NewComment extends Notification
     /**
      * NewComment Constructor.
      */
-    public function __construct(public Torrent|TorrentRequest|Ticket|Playlist|Article $model, public Comment $comment)
+    public function __construct(public Torrent|TorrentRequest|Ticket|Playlist|DiscogsRelease|Article $model, public Comment $comment)
     {
     }
 
@@ -130,6 +131,11 @@ class NewComment extends Notification
                 'title' => 'Article comment',
                 'body'  => $username.' commented on article '.$this->model->title,
                 'url'   => '/articles/'.$this->model->id.'#comment-'.$this->comment->id,
+            ],
+            DiscogsRelease::class => [
+                'title' => 'Music comment',
+                'body'  => $username.' commented on release '.$this->model->title,
+                'url'   => '/torrents/similar/'.($this->model->torrents()->value('category_id') ?? 1).'.'.$this->model->id,
             ],
         };
     }

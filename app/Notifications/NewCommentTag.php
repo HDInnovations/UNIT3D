@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Article;
+use App\Models\DiscogsRelease;
 use App\Models\IgdbGame;
 use App\Models\TmdbCollection;
 use App\Models\TmdbMovie;
@@ -38,7 +39,7 @@ class NewCommentTag extends Notification implements ShouldQueue
     /**
      * NewCommentTag Constructor.
      */
-    public function __construct(public Torrent|TorrentRequest|Ticket|Playlist|TmdbCollection|TmdbMovie|TmdbTv|IgdbGame|Article $model, public Comment $comment)
+    public function __construct(public Torrent|TorrentRequest|Ticket|Playlist|TmdbCollection|TmdbMovie|TmdbTv|IgdbGame|DiscogsRelease|Article $model, public Comment $comment)
     {
     }
 
@@ -145,6 +146,11 @@ class NewCommentTag extends Notification implements ShouldQueue
                 'title' => $title,
                 'body'  => $username.' tagged you on article '.$this->model->title,
                 'url'   => '/articles/'.$this->model->id,
+            ],
+            DiscogsRelease::class => [
+                'title' => $title,
+                'body'  => $username.' tagged you on release '.$this->model->title,
+                'url'   => '/torrents/similar/'.($this->model->torrents()->value('category_id') ?? 1).'.'.$this->model->id,
             ],
         };
     }

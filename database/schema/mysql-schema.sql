@@ -453,6 +453,230 @@ CREATE TABLE `conversations` (
   KEY `conversations_created_at_index` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_artist_discogs_release`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_artist_discogs_release` (
+  `discogs_artist_id` int unsigned NOT NULL,
+  `discogs_release_id` int unsigned NOT NULL,
+  `anv` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `join_field` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `role` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`discogs_artist_id`,`discogs_release_id`),
+  KEY `discogs_artist_discogs_release_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_artist_discogs_release_discogs_artist_id_foreign` FOREIGN KEY (`discogs_artist_id`) REFERENCES `discogs_artists` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `discogs_artist_discogs_release_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_artists`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_artists` (
+  `id` int unsigned NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `realname` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `profile` mediumtext COLLATE utf8mb4_unicode_ci,
+  `image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_artists_name_index` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_companies`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_companies` (
+  `id` int unsigned NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entity_type_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_companies_name_index` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_company_discogs_release`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_company_discogs_release` (
+  `discogs_company_id` int unsigned NOT NULL,
+  `discogs_release_id` int unsigned NOT NULL,
+  `catno` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `entity_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `entity_type_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`discogs_company_id`,`discogs_release_id`),
+  KEY `discogs_company_discogs_release_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_company_discogs_release_discogs_company_id_foreign` FOREIGN KEY (`discogs_company_id`) REFERENCES `discogs_companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `discogs_company_discogs_release_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_extraartist_discogs_release`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_extraartist_discogs_release` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `discogs_artist_id` int unsigned NOT NULL,
+  `discogs_release_id` int unsigned NOT NULL,
+  `anv` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `role` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_extraartist_discogs_release_discogs_artist_id_foreign` (`discogs_artist_id`),
+  KEY `discogs_extraartist_discogs_release_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_extraartist_discogs_release_discogs_artist_id_foreign` FOREIGN KEY (`discogs_artist_id`) REFERENCES `discogs_artists` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `discogs_extraartist_discogs_release_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_formats`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_formats` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `discogs_release_id` int unsigned NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `qty` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `descriptions` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_formats_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_formats_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_genre_discogs_release`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_genre_discogs_release` (
+  `discogs_genre_id` int unsigned NOT NULL,
+  `discogs_release_id` int unsigned NOT NULL,
+  PRIMARY KEY (`discogs_genre_id`,`discogs_release_id`),
+  KEY `discogs_genre_discogs_release_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_genre_discogs_release_discogs_genre_id_foreign` FOREIGN KEY (`discogs_genre_id`) REFERENCES `discogs_genres` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `discogs_genre_discogs_release_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_genres`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_genres` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `discogs_genres_name_unique` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_identifiers`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_identifiers` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `discogs_release_id` int unsigned NOT NULL,
+  `type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_identifiers_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_identifiers_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_label_discogs_release`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_label_discogs_release` (
+  `discogs_label_id` int unsigned NOT NULL,
+  `discogs_release_id` int unsigned NOT NULL,
+  `catno` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`discogs_label_id`,`discogs_release_id`),
+  KEY `discogs_label_discogs_release_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_label_discogs_release_discogs_label_id_foreign` FOREIGN KEY (`discogs_label_id`) REFERENCES `discogs_labels` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `discogs_label_discogs_release_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_labels`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_labels` (
+  `id` int unsigned NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `profile` mediumtext COLLATE utf8mb4_unicode_ci,
+  `contact_info` mediumtext COLLATE utf8mb4_unicode_ci,
+  `image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_labels_name_index` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_release_discogs_style`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_release_discogs_style` (
+  `discogs_release_id` int unsigned NOT NULL,
+  `discogs_style_id` int unsigned NOT NULL,
+  PRIMARY KEY (`discogs_release_id`,`discogs_style_id`),
+  KEY `discogs_release_discogs_style_discogs_style_id_foreign` (`discogs_style_id`),
+  CONSTRAINT `discogs_release_discogs_style_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `discogs_release_discogs_style_discogs_style_id_foreign` FOREIGN KEY (`discogs_style_id`) REFERENCES `discogs_styles` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_releases`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_releases` (
+  `id` int unsigned NOT NULL,
+  `master_id` int unsigned DEFAULT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `year` smallint unsigned DEFAULT NULL,
+  `country` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` mediumtext COLLATE utf8mb4_unicode_ci,
+  `cover_image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `released` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `format_quantity` smallint unsigned DEFAULT NULL,
+  `data_quality` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `community_rating_average` double DEFAULT NULL,
+  `community_rating_count` int unsigned DEFAULT NULL,
+  `community_have` int unsigned DEFAULT NULL,
+  `community_want` int unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_releases_master_id_index` (`master_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_styles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_styles` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `discogs_styles_name_unique` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_tracks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_tracks` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `discogs_release_id` int unsigned NOT NULL,
+  `position` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `duration` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'track',
+  PRIMARY KEY (`id`),
+  KEY `discogs_tracks_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_tracks_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discogs_videos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discogs_videos` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `discogs_release_id` int unsigned NOT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `uri` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `duration` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discogs_videos_discogs_release_id_foreign` (`discogs_release_id`),
+  CONSTRAINT `discogs_videos_discogs_release_id_foreign` FOREIGN KEY (`discogs_release_id`) REFERENCES `discogs_releases` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `distributors`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1509,6 +1733,7 @@ CREATE TABLE `requests` (
   `tvdb` int unsigned DEFAULT NULL,
   `mal` int unsigned DEFAULT NULL,
   `igdb` int unsigned DEFAULT NULL,
+  `discogs_id` int unsigned DEFAULT NULL,
   `season_number` int unsigned DEFAULT NULL,
   `episode_number` int unsigned DEFAULT NULL,
   `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -1545,6 +1770,7 @@ CREATE TABLE `requests` (
   KEY `requests_season_number_episode_number_index` (`season_number`,`episode_number`),
   KEY `requests_episode_number_index` (`episode_number`),
   KEY `requests_bumped_at_index` (`bumped_at`),
+  KEY `requests_discogs_id_index` (`discogs_id`),
   CONSTRAINT `requests_approved_by_foreign` FOREIGN KEY (`approved_by`) REFERENCES `users` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `requests_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `requests_filled_by_foreign` FOREIGN KEY (`filled_by`) REFERENCES `users` (`id`) ON UPDATE CASCADE,
@@ -2225,6 +2451,7 @@ CREATE TABLE `torrents` (
   `tvdb` int unsigned DEFAULT NULL,
   `mal` int unsigned DEFAULT NULL,
   `igdb` int unsigned DEFAULT NULL,
+  `discogs_id` int unsigned DEFAULT NULL,
   `season_number` int unsigned DEFAULT NULL,
   `episode_number` int unsigned DEFAULT NULL,
   `free` smallint NOT NULL DEFAULT '0',
@@ -2283,6 +2510,7 @@ CREATE TABLE `torrents` (
   KEY `torrents_moderated_by_foreign` (`moderated_by`),
   KEY `torrents_bumped_at_created_at_index` (`bumped_at`,`created_at`),
   KEY `torrents_highspeed_index` (`highspeed`),
+  KEY `torrents_discogs_id_index` (`discogs_id`),
   CONSTRAINT `torrents_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `torrents_distributor_id_foreign` FOREIGN KEY (`distributor_id`) REFERENCES `distributors` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `torrents_moderated_by_foreign` FOREIGN KEY (`moderated_by`) REFERENCES `users` (`id`),
@@ -3178,3 +3406,5 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (390,'2026_12_25_03
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (391,'2026_12_26_110159_add_bumped_at_created_at_index_to_torrents_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (392,'2026_12_26_142541_add_highspeed_indexes_to_peers_and_torrents_tables',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (393,'2026_12_26_182931_add_auditable_index_to_audits_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (394,'2026_12_27_064505_add_discogs_id_to_torrents_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (395,'2026_12_27_064516_create_discogs_tables',1);

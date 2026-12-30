@@ -18,6 +18,7 @@ namespace App\Http\Livewire;
 
 use App\DTO\TorrentSearchFiltersDTO;
 use App\Models\Category;
+use App\Models\DiscogsRelease;
 use App\Models\Distributor;
 use App\Models\History;
 use App\Models\IgdbGame;
@@ -50,13 +51,15 @@ class SimilarTorrent extends Component
 
     public Category $category;
 
-    public TmdbMovie|TmdbTv|IgdbGame $work;
+    public TmdbMovie|TmdbTv|IgdbGame|DiscogsRelease $work;
 
     #[Locked]
     public ?int $tmdbId;
 
     #[Locked]
     public ?int $igdbId;
+
+    public ?int $discogsId;
 
     public string $reason;
 
@@ -210,9 +213,10 @@ class SimilarTorrent extends Component
     final public function boot(): void
     {
         $this->work->setAttribute('meta', match ($this->work::class) {
-            TmdbMovie::class => 'movie',
-            TmdbTv::class    => 'tv',
-            IgdbGame::class  => 'game',
+            TmdbMovie::class      => 'movie',
+            TmdbTv::class         => 'tv',
+            IgdbGame::class       => 'game',
+            DiscogsRelease::class => 'music',
         });
     }
 
@@ -240,7 +244,10 @@ class SimilarTorrent extends Component
      *             'Episodes': non-empty-array<string, array<string, non-empty-list<Torrent>>>,
      *         }>,
      *         category_id?: int,
-     *     }
+     *     }|array<int, array{
+     *         Music: non-empty-array<string, non-empty-list<Torrent>>,
+     *         category_id: int,
+     *     }>
      * }
      */
     final protected array $torrents {
@@ -295,6 +302,13 @@ class SimilarTorrent extends Component
                         ->where('igdb', '=', $this->igdbId)
                         ->selectRaw("'game' as meta"),
                 )
+                ->when(
+                    $this->category->music_meta,
+                    fn ($query) => $query
+                        ->whereRelation('category', 'music_meta', '=', true)
+                        ->whereIn('discogs_id', $this->albumReleaseIds)
+                        ->selectRaw("'music' as meta"),
+                )
                 ->where((new TorrentSearchFiltersDTO(
                     name: $this->name,
                     description: $this->description,
@@ -342,9 +356,10 @@ class SimilarTorrent extends Component
                 ->get();
 
             return match ($this->work::class) {
-                TmdbMovie::class => self::groupTorrents($torrents)['movie'][$this->tmdbId]['Movie'] ?? [],
-                TmdbTv::class    => self::groupTorrents($torrents)['tv'][$this->tmdbId] ?? [],
-                IgdbGame::class  => self::groupTorrents($torrents)['game'][$this->igdbId]['Game'] ?? [],
+                TmdbMovie::class      => self::groupTorrents($torrents)['movie'][$this->tmdbId]['Movie'] ?? [],
+                TmdbTv::class         => self::groupTorrents($torrents)['tv'][$this->tmdbId] ?? [],
+                IgdbGame::class       => self::groupTorrents($torrents)['game'][$this->igdbId]['Game'] ?? [],
+                DiscogsRelease::class => self::groupTorrents($torrents)['music'] ?? [],
             };
         }
     }
@@ -360,6 +375,7 @@ class SimilarTorrent extends Component
             ->when($this->category->movie_meta, fn ($query) => $query->where('tmdb_movie_id', '=', $this->tmdbId))
             ->when($this->category->tv_meta, fn ($query) => $query->where('tmdb_tv_id', '=', $this->tmdbId))
             ->when($this->category->game_meta, fn ($query) => $query->where('igdb', '=', $this->igdbId))
+            ->when($this->category->music_meta, fn ($query) => $query->whereIn('discogs_id', $this->albumReleaseIds))
             ->where('category_id', '=', $this->category->id)
             ->when(
                 $this->hideFilledRequests,
@@ -389,11 +405,48 @@ class SimilarTorrent extends Component
                     ->when($this->category->movie_meta, fn ($query) => $query->whereRelation('torrents', 'tmdb_movie_id', '=', $this->tmdbId))
                     ->when($this->category->tv_meta, fn ($query) => $query->whereRelation('torrents', 'tmdb_tv_id', '=', $this->tmdbId))
                     ->when($this->category->game_meta, fn ($query) => $query->whereRelation('torrents', 'igdb', '=', $this->igdbId))
-                    ->when(!($this->category->movie_meta || $this->category->tv_meta || $this->category->game_meta), fn ($query) => $query->whereRaw('0 = 1'))
+                    ->when($this->category->music_meta, fn ($query) => $query->whereHas('torrents', fn ($query) => $query->whereIn('discogs_id', $this->albumReleaseIds)))
+                    ->when(!($this->category->movie_meta || $this->category->tv_meta || $this->category->game_meta || $this->category->music_meta), fn ($query) => $query->whereRaw('0 = 1'))
             ])
             ->orderBy('position')
             ->get()
             ->filter(fn ($category) => $category->playlists->isNotEmpty());
+    }
+
+    /**
+     * Ids of every pressing of the album, as a subquery.
+     *
+     * @var \Illuminate\Database\Eloquent\Builder<DiscogsRelease>
+     */
+    final protected \Illuminate\Database\Eloquent\Builder $albumReleaseIds {
+        get {
+            $masterId = $this->work instanceof DiscogsRelease ? $this->work->master_id : null;
+
+            return DiscogsRelease::query()
+                ->select('id')
+                ->where(
+                    fn ($query) => $query
+                        ->whereKey($this->discogsId)
+                        ->when($masterId !== null, fn ($query) => $query->orWhere('master_id', '=', $masterId))
+                );
+        }
+    }
+
+    /**
+     * The album's pressings, oldest first.
+     *
+     * @var ?\Illuminate\Support\Collection<int, DiscogsRelease>
+     */
+    final protected ?\Illuminate\Support\Collection $pressings {
+        get => $this->work instanceof DiscogsRelease
+            ? DiscogsRelease::query()
+                ->with(['labels', 'formats'])
+                ->whereIn('id', $this->albumReleaseIds)
+                ->get()
+                ->sortBy(fn ($release) => [$release->year ?: PHP_INT_MAX, $release->id])
+                ->each(fn ($release) => $release->setAttribute('meta', 'music'))
+                ->values()
+            : null;
     }
 
     /**
@@ -558,6 +611,7 @@ class SimilarTorrent extends Component
             'distributors'       => $this->distributors,
             'playlistCategories' => $this->playlistCategories,
             'collectionMovies'   => $this->collectionMovies,
+            'pressings'          => $this->pressings,
         ]);
     }
 }

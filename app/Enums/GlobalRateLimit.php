@@ -24,6 +24,7 @@ enum GlobalRateLimit: string
     case CHAT = 'chat';
     case CONFIRM_PASSWORD = 'confirm-password';
     case CONFIRM_TWO_FACTOR = 'confirm-two-factor';
+    case DISCOGS = 'discogs';
     case EMAIL_VERIFICATION = 'email-verification';
     case FORGOT_PASSWORD = 'forgot-password';
     case IGDB = 'igdb';

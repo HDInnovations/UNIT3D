@@ -77,7 +77,7 @@ class ProcessIgdbGameJob implements ShouldQueue
             'id'                     => $this->id,
             'name'                   => $fetchedGame['name'] ?? null,
             'summary'                => $fetchedGame['summary'] ?? '',
-            'first_artwork_image_id' => $fetchedGame['artworks'][0]['image_id'] ?? null,
+            'first_artwork_image_id' => collect($fetchedGame['artworks'] ?? [])->sortByDesc('width')->first()['image_id'] ?? null,
             'first_release_date'     => ($fetchedGame['first_release_date'] ?? null) ? Carbon::createFromTimestampUTC($fetchedGame['first_release_date']) : null,
             'cover_image_id'         => $fetchedGame['cover']['image_id'] ?? null,
             'url'                    => $fetchedGame['url'] ?? null,
