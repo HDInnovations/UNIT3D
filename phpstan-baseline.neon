@@ -37,12 +37,6 @@ parameters:
 			path: app/Console/Commands/AutoGroup.php
 
 		-
-			message: '#^Property Illuminate\\Console\\Command\:\:\$output \(Illuminate\\Console\\OutputStyle\) does not accept Symfony\\Component\\Console\\Output\\ConsoleOutput\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Console/Commands/GitUpdater.php
-
-		-
 			message: '#^Method App\\Helpers\\Bencode\:\:bdecode\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
