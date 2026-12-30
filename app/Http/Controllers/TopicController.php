@@ -375,6 +375,7 @@ class TopicController extends Controller
      */
     public function latestPermalink(int $id): \Illuminate\Http\RedirectResponse
     {
+        /** @var (Post&object{post_count: int})|null $post */
         $post = Post::query()
             ->selectRaw('MAX(id) as id')
             ->selectRaw('count(*) as post_count')
