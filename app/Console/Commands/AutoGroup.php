@@ -75,24 +75,32 @@ class AutoGroup extends Command
 
         $userQuery->eachById(function (User $user) use ($groups, $timestamp): void {
             foreach ($groups as $group) {
-                /** @var User&object{seedsize: ?float, actual_uploaded: ?string, avg_seed_size: ?string, avg_seedtime: ?string, uploads: int} $user */
                 if (
                     ($group->min_uploaded === null || $user->uploaded >= $group->min_uploaded)
+                    // @phpstan-ignore property.notFound ($user->actual_uploaded is a custom selector in withSum)
                     && ($group->min_actual_uploaded === null || $user->actual_uploaded >= $group->min_actual_uploaded)
                     && ($group->min_ratio === null || $user->ratio >= $group->min_ratio)
                     && ($group->min_age === null || $timestamp - $user->created_at->getTimestamp() >= $group->min_age)
+                    // @phpstan-ignore property.notFound ($user->avg_seedtime is a custom selector in withAvg)
                     && ($group->min_avg_seedtime === null || $user->avg_seedtime >= $group->min_avg_seedtime)
+                    // @phpstan-ignore property.notFound ($user->seedsize is a custom selector in withSum)
                     && ($group->min_seedsize === null || $user->seedsize >= $group->min_seedsize)
+                    // @phpstan-ignore property.notFound ($user->avg_seed_size is a custom selector in withAvg)
                     && ($group->min_avg_seedsize === null || $user->avg_seed_size >= $group->min_avg_seedsize)
+                    // @phpstan-ignore property.notFound ($user->uploads is a custom selector in withCount)
                     && ($group->min_uploads === null || $user->uploads >= $group->min_uploads)
                 ) {
                     $user->group_id = $group->id;
 
                     // Leech ratio dropped below sites minimum
                     if ($user->group_id === UserGroup::LEECH->value) {
-                        $user->can_download = false;
+                        // Keep these as 0/1 instead of false/true
+                        // because it reduces 6% custom casting overhead
+                        // @phpstan-ignore assign.propertyType
+                        $user->can_download = 0;
                     } elseif ($user->warnings_count < config('hitrun.max_warnings')) {
-                        $user->can_download = true;
+                        // @phpstan-ignore assign.propertyType
+                        $user->can_download = 1;
                     }
 
                     $user->save();
