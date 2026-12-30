@@ -43,12 +43,6 @@ parameters:
 			path: app/Console/Commands/GitUpdater.php
 
 		-
-			message: '#^Method App\\Exceptions\\TrackerException\:\:__construct\(\) has parameter \$replace with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Exceptions/TrackerException.php
-
-		-
 			message: '#^Method App\\Helpers\\Bencode\:\:bdecode\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -211,12 +205,6 @@ parameters:
 			path: app/Http/Livewire/LaravelLogViewer.php
 
 		-
-			message: '#^Property App\\Http\\Livewire\\MissingMediaSearch\:\:\$categories type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Livewire/MissingMediaSearch.php
-
-		-
 			message: '#^Property App\\Http\\Livewire\\SimilarTorrent\:\:\$checked \(array\<int, bool\>\) does not accept array\<int, int\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -241,12 +229,6 @@ parameters:
 			path: app/Http/Livewire/TorrentSearch.php
 
 		-
-			message: '#^Method App\\Http\\Requests\\Staff\\UpdateAutomaticTorrentFreeleechRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Requests/Staff/UpdateAutomaticTorrentFreeleechRequest.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between int\|null and true will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -263,12 +245,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Listeners/AchievementUnlocked.php
-
-		-
-			message: '#^Class App\\Models\\Rss has PHPDoc tag @property for property \$json_torrent with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Rss.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between float\|null and 0 will always evaluate to false\.$#'
