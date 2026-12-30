@@ -259,18 +259,6 @@ parameters:
 			path: app/Notifications/Chatbox/AchievementUnlock.php
 
 		-
-			message: '#^Parameter \#1 \$string of function rtrim expects string, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/FortifyServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$to of function redirect expects string\|null, string\|true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/FortifyServiceProvider.php
-
-		-
 			message: '#^Parameter \$when of method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:retry\(\) expects \(callable\(Throwable, Illuminate\\Http\\Client\\PendingRequest, string\|null\)\: bool\)\|null, Closure\(Exception\)\: bool given\.$#'
 			identifier: argument.type
 			count: 1
@@ -348,50 +336,3 @@ parameters:
 			count: 1
 			path: resources/views/vendor/notifications/email.blade.php
 
-		-
-			message: '#^Parameter \#1 \$root of static method Illuminate\\Routing\\UrlGenerator\:\:forceRootUrl\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/announce.php
-
-		-
-			message: '#^Parameter \#1 \$scheme of static method Illuminate\\Support\\Facades\\URL\:\:forceScheme\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/announce.php
-
-		-
-			message: '#^Parameter \#1 \$root of static method Illuminate\\Routing\\UrlGenerator\:\:forceRootUrl\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/api.php
-
-		-
-			message: '#^Parameter \#1 \$scheme of static method Illuminate\\Support\\Facades\\URL\:\:forceScheme\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/api.php
-
-		-
-			message: '#^Parameter \#1 \$root of static method Illuminate\\Routing\\UrlGenerator\:\:forceRootUrl\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/rss.php
-
-		-
-			message: '#^Parameter \#1 \$scheme of static method Illuminate\\Support\\Facades\\URL\:\:forceScheme\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/rss.php
-
-		-
-			message: '#^Parameter \#1 \$root of static method Illuminate\\Routing\\UrlGenerator\:\:forceRootUrl\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/web.php
-
-		-
-			message: '#^Parameter \#1 \$scheme of static method Illuminate\\Support\\Facades\\URL\:\:forceScheme\(\) expects string\|null, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: routes/web.php
