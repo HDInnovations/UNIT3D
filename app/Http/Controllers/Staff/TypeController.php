@@ -19,6 +19,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreTypeRequest;
 use App\Http\Requests\Staff\UpdateTypeRequest;
+use App\Models\Scopes\ApprovedScope;
 use App\Models\Type;
 use Exception;
 
@@ -84,6 +85,11 @@ class TypeController extends Controller
      */
     public function destroy(Type $type): \Illuminate\Http\RedirectResponse
     {
+        if ($type->torrents()->withoutGlobalScope(ApprovedScope::class)->withTrashed()->exists() || $type->requests()->exists()) {
+            return to_route('staff.types.index')
+                ->withErrors('Can\'t delete type that still contains torrents or requests');
+        }
+
         $type->delete();
 
         return to_route('staff.types.index')

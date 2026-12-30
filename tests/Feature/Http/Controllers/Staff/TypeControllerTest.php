@@ -14,6 +14,9 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use App\Enums\ModerationStatus;
+use App\Models\Torrent;
+use App\Models\TorrentRequest;
 use App\Models\Type;
 
 use function Pest\Laravel\assertDatabaseHas;
@@ -32,6 +35,36 @@ test('destroy returns an ok response', function (): void {
         ->assertSessionHasNoErrors();
 
     $this->assertModelMissing($type);
+});
+
+test('destroy keeps a type with pending torrents', function (): void {
+    $type = Type::factory()->create();
+    Torrent::factory()->create(['type_id' => $type->id, 'status' => ModerationStatus::PENDING]);
+
+    $this->delete(route('staff.types.destroy', [$type]))
+        ->assertRedirect(route('staff.types.index'))->assertSessionHasErrors();
+
+    $this->assertModelExists($type);
+});
+
+test('destroy keeps a type with deleted torrents', function (): void {
+    $type = Type::factory()->create();
+    Torrent::factory()->create(['type_id' => $type->id])->delete();
+
+    $this->delete(route('staff.types.destroy', [$type]))
+        ->assertRedirect(route('staff.types.index'))->assertSessionHasErrors();
+
+    $this->assertModelExists($type);
+});
+
+test('destroy keeps a type with requests', function (): void {
+    $type = Type::factory()->create();
+    TorrentRequest::factory()->create(['type_id' => $type->id]);
+
+    $this->delete(route('staff.types.destroy', [$type]))
+        ->assertRedirect(route('staff.types.index'))->assertSessionHasErrors();
+
+    $this->assertModelExists($type);
 });
 
 test('edit returns an ok response', function (): void {
