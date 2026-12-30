@@ -20,6 +20,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreCategoryRequest;
 use App\Http\Requests\Staff\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Models\Scopes\ApprovedScope;
 use Exception;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
@@ -116,6 +117,11 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category): \Illuminate\Http\RedirectResponse
     {
+        if ($category->torrents()->withoutGlobalScope(ApprovedScope::class)->withTrashed()->exists() || $category->requests()->exists()) {
+            return to_route('staff.categories.index')
+                ->withErrors('Can\'t delete category that still contains torrents or requests');
+        }
+
         $category->delete();
 
         return to_route('staff.categories.index')
