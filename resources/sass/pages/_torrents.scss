@@ -945,6 +945,32 @@ td.torrent-search--grouped__age time {
     border-collapse: collapse;
 }
 
+/* Spaces the buttons of the panels evenly and ends them where the last column of the list does */
+@media screen and (min-width: 1101px) {
+    .similar-torrents-list .panel__actions {
+        gap: 0;
+        padding-right: 0;
+
+        /* Segoe UI sets its letters 1px too low */
+        .form__button {
+            padding-block: 7px 9px;
+        }
+
+        .form__checkbox {
+            translate: 0 1px;
+        }
+
+        > .panel__action:has(> .form__button--filled) {
+            margin-right: 12px;
+        }
+
+        > .panel__action:last-child > * {
+            margin-right: 0;
+            padding-right: 12px;
+        }
+    }
+}
+
 .similar-torrents__filters {
     margin: 0 calc(-1 * max(0px, 45vw - 800px) + max(12px, 45vw - 600px)); /* Inverses the magic numbers used in main layout styles for high resolution then adds own magic numbers */
 }
