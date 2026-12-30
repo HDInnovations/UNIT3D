@@ -163,12 +163,6 @@ parameters:
 			path: app/Http/Controllers/TorrentDownloadController.php
 
 		-
-			message: '#^Property App\\Http\\Livewire\\BbcodeInput\:\:\$contentBbcode \(string\) does not accept array\|string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Http/Livewire/BbcodeInput.php
-
-		-
 			message: '#^Offset ''category_id'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Torrent\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
