@@ -50,7 +50,8 @@ class AutoRecordUserSeedSizeHistory extends Command
 
         UserSeedSizeHistory::query()->where('created_at', '<', now()->subDays(15))->delete();
 
-        UserSeedSizeHistory::query()->insertUsing(
+        // Announce upserts history in batches, so retry if it deadlocks.
+        DB::transaction(fn () => UserSeedSizeHistory::query()->insertUsing(
             ['user_id', 'seed_size'],
             History::query()
                 ->select([
@@ -62,7 +63,7 @@ class AutoRecordUserSeedSizeHistory extends Command
                 ->where('history.active', '=', true)
                 ->where('history.seeder', '=', true)
                 ->groupBy('user_id'),
-        );
+        ), 5);
 
         $this->comment('Automated record user seed size history command complete in '.$start->diffInSeconds(now()).'s.');
     }
