@@ -301,12 +301,6 @@ parameters:
 			path: app/Http/Requests/Staff/UpdateAutomaticTorrentFreeleechRequest.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between int\|null and true will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Http/Resources/TorrentResource.php
-
-		-
 			message: '#^Access to an undefined property Assada\\Achievements\\Model\\AchievementProgress\:\:\$achiever_id\.$#'
 			identifier: property.notFound
 			count: 1
