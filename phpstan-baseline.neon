@@ -157,12 +157,6 @@ parameters:
 			path: app/Http/Controllers/AnnounceController.php
 
 		-
-			message: '#^Binary operation "\+\=" between string and int results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: app/Http/Controllers/Staff/DonationController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Post\:\:\$post_count\.$#'
 			identifier: property.notFound
 			count: 1
@@ -173,18 +167,6 @@ parameters:
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: app/Http/Controllers/TorrentDownloadController.php
-
-		-
-			message: '#^Binary operation "\+" between string\|null and int results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Http/Controllers/User/ResurrectionController.php
-
-		-
-			message: '#^Binary operation "/" between string\|null and 1000000 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Http/Controllers/User/UserController.php
 
 		-
 			message: '#^Property App\\Http\\Livewire\\BbcodeInput\:\:\$contentBbcode \(string\) does not accept array\|string\.$#'
