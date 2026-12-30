@@ -1006,6 +1006,21 @@ th.similar-torrents__type {
     align-self: center;
 }
 
+/* Every season and episode has its own table, so only fixed widths line up */
+@media screen and (min-width: 901px) {
+    .torrent-search--grouped__dropdown > .similar-torrents__torrents {
+        table-layout: fixed;
+
+        .similar-torrents__type {
+            width: 96px;
+        }
+
+        .similar-torrents__checkbox {
+            width: 32px;
+        }
+    }
+}
+
 @media screen and (max-width: 900px) {
     .similar-torrents__torrents > tbody > tr {
         display: grid;
