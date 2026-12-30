@@ -283,13 +283,13 @@ parameters:
 			path: app/Services/Tmdb/Client/TV.php
 
 		-
-			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, bool\|string given\.$#'
+			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, bool\|string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: config/cache.php
 
 		-
-			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, bool\|string given\.$#'
+			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, bool\|string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: config/session.php
