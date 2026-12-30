@@ -1,42 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$actual_uploaded\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/AutoGroup.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$avg_seedtime\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/AutoGroup.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$seedsize\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/AutoGroup.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$uploads\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/AutoGroup.php
-
-		-
-			message: '#^Binary operation "\-" between float\|int\|string and float\|int\|string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Console/Commands/AutoGroup.php
-
-		-
-			message: '#^Property App\\Models\\User\:\:\$can_download \(bool\) does not accept int\.$#'
-			identifier: assign.propertyType
-			count: 2
-			path: app/Console/Commands/AutoGroup.php
-
-		-
 			message: '#^Method App\\Helpers\\Bencode\:\:bdecode\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

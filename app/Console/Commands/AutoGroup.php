@@ -48,7 +48,7 @@ class AutoGroup extends Command
     final public function handle(): void
     {
         $now = now();
-        $timestamp = $now->timestamp;
+        $timestamp = $now->getTimestamp();
 
         $groups = Group::query()
             ->where('autogroup', '=', 1)
@@ -73,16 +73,16 @@ class AutoGroup extends Command
             $userQuery->whereIntegerInRaw('group_id', $groups->pluck('id'));
         }
 
-        $userQuery->eachById(function ($user) use ($groups, $timestamp): void {
+        $userQuery->eachById(function (User $user) use ($groups, $timestamp): void {
             foreach ($groups as $group) {
+                /** @var User&object{seedsize: ?float, actual_uploaded: ?string, avg_seed_size: ?string, avg_seedtime: ?string, uploads: int} $user */
                 if (
                     ($group->min_uploaded === null || $user->uploaded >= $group->min_uploaded)
                     && ($group->min_actual_uploaded === null || $user->actual_uploaded >= $group->min_actual_uploaded)
                     && ($group->min_ratio === null || $user->ratio >= $group->min_ratio)
-                    && ($group->min_age === null || $timestamp - $user->created_at->timestamp >= $group->min_age)
+                    && ($group->min_age === null || $timestamp - $user->created_at->getTimestamp() >= $group->min_age)
                     && ($group->min_avg_seedtime === null || $user->avg_seedtime >= $group->min_avg_seedtime)
                     && ($group->min_seedsize === null || $user->seedsize >= $group->min_seedsize)
-                    // @phpstan-ignore property.notFound ($user->avg_seed_size is a custom selector in withAvg)
                     && ($group->min_avg_seedsize === null || $user->avg_seed_size >= $group->min_avg_seedsize)
                     && ($group->min_uploads === null || $user->uploads >= $group->min_uploads)
                 ) {
@@ -90,11 +90,9 @@ class AutoGroup extends Command
 
                     // Leech ratio dropped below sites minimum
                     if ($user->group_id === UserGroup::LEECH->value) {
-                        // Keep these as 0/1 instead of false/true
-                        // because it reduces 6% custom casting overhead
-                        $user->can_download = 0;
+                        $user->can_download = false;
                     } elseif ($user->warnings_count < config('hitrun.max_warnings')) {
-                        $user->can_download = 1;
+                        $user->can_download = true;
                     }
 
                     $user->save();
