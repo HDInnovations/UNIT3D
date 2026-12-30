@@ -193,18 +193,6 @@ parameters:
 			path: app/Http/Livewire/BbcodeInput.php
 
 		-
-			message: '#^Cannot access offset 0 on list\<string\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Livewire/LaravelLogViewer.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_shift expects array, list\<string\>\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Livewire/LaravelLogViewer.php
-
-		-
 			message: '#^Property App\\Http\\Livewire\\SimilarTorrent\:\:\$checked \(array\<int, bool\>\) does not accept array\<int, int\>\.$#'
 			identifier: assign.propertyType
 			count: 1
