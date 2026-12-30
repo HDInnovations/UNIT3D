@@ -1,0 +1,37 @@
+/**
+ * Usage: see resources/js/components/alpine/bulkSelect.js
+ */
+
+/* Dragging from here selects rows instead of text, and scrolls no touch screen */
+.bulk-select__item,
+.bulk-select__group {
+    cursor: pointer;
+    user-select: none;
+    touch-action: pan-x;
+}
+
+.bulk-select__item > input,
+.bulk-select__group > input {
+    display: block;
+    margin: 0 auto;
+    cursor: inherit;
+}
+
+/* The padding makes the checkbox easier to hit, as a click beside it folds the group */
+.bulk-select__group {
+    display: inline-flex;
+    padding: 8px 10px 8px 4px;
+    margin: -8px 0;
+}
+
+.bulk-select__heading {
+    display: flex;
+    align-items: center;
+}
+
+/* The cells, as the background of a row covers a cell that spans the rows below it too */
+tr:has(> .bulk-select__item > :checked) > td {
+    background-image: linear-gradient(
+        color-mix(in srgb, currentcolor 12%, transparent) 0 100%
+    );
+}

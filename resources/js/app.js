@@ -37,6 +37,7 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.c
 
 // Custom AlpineJS Components
 import './components/alpine/chatbox';
+import bulkSelect from './components/alpine/bulkSelect';
 import checkboxGrid from './components/alpine/checkboxGrid';
 import clipboardButton from './components/alpine/clipboardButton';
 import comparison from './components/alpine/comparison';
@@ -45,11 +46,13 @@ import formSubmit from './components/alpine/formSubmit';
 import likeButton from './components/alpine/likeButton';
 import posterRow from './components/alpine/posterRow';
 import smallBookmarkButton from './components/alpine/smallBookmarkButton';
+import stickyHeader from './components/alpine/stickyHeader';
 import tabs from './components/alpine/tabs';
 import ternaryCheckMark from './components/alpine/ternaryCheckMark';
 import toggle from './components/alpine/toggle';
 import torrentGrouping from './components/alpine/torrentGrouping';
 
+Alpine.data('bulkSelect', bulkSelect);
 Alpine.data('checkboxGrid', checkboxGrid);
 Alpine.data('clipboardButton', clipboardButton);
 Alpine.data('comparison', comparison);
@@ -58,6 +61,7 @@ Alpine.data('formSubmit', formSubmit);
 Alpine.data('likeButton', likeButton);
 Alpine.data('posterRow', posterRow);
 Alpine.data('bookmark', smallBookmarkButton);
+Alpine.data('stickyHeader', stickyHeader);
 Alpine.data('tabs', tabs);
 Alpine.data('ternaryCheckMark', ternaryCheckMark);
 Alpine.data('toggle', toggle);

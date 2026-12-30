@@ -1006,6 +1006,81 @@ th.similar-torrents__type {
     align-self: center;
 }
 
+/* Ends the buttons of the panels where the last column of the list does, and spaces them evenly: the
+   padding of a filled button is part of what is seen of it. */
+@media screen and (min-width: 1101px) {
+    .similar-torrents-list .panel__actions {
+        gap: 0;
+        padding-right: 0;
+
+        > .panel__action:has(> .form__button--filled) {
+            margin-right: 12px;
+        }
+
+        > .panel__action:last-child > * {
+            margin-right: 0;
+            padding-right: 12px;
+        }
+    }
+
+    /* Fits both of its English labels, so that the buttons beside it stay in place */
+    .similar-torrents__expand {
+        justify-content: flex-end;
+        min-width: 7em;
+    }
+}
+
+/* Segoe UI sets its letters below the middle of the line, which shows on a background */
+@supports (text-box: trim-both cap alphabetic) {
+    .similar-torrents-list .panel__action > .form__button--filled > span {
+        margin-block: calc((1lh - 1cap) / 2);
+        text-box: trim-both cap alphabetic;
+    }
+}
+
+/* As wide as the field for the reason: the dialog leaves 1.6em beside its text and 2em beside a field */
+.torrent-deletion {
+    padding: 0 0.4em;
+}
+
+/* Scrolls, so that a long list keeps the reason and the buttons in view */
+.torrent-deletion__list {
+    max-height: 30vh;
+    margin: 12px 0 0;
+    padding: 8px 12px 8px 28px;
+    border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
+    border-radius: 4px;
+    background-color: color-mix(in srgb, currentcolor 6%, transparent);
+    overflow-y: auto;
+    scrollbar-color: color-mix(in srgb, currentcolor 60%, transparent)
+        transparent;
+    text-align: left;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Every season and episode has a table of its own: fixed widths line their columns up */
+@media screen and (min-width: 901px) {
+    th.similar-torrents__type {
+        width: 96px;
+    }
+
+    .similar-torrents__checkbox {
+        width: 32px;
+    }
+
+    /* With the padding of the cells, 10px from the name like the checkbox of a group */
+    .similar-torrents__checkbox > input,
+    .similar-torrents__checkbox-header > input {
+        display: block;
+        margin: 0 5px 0 auto;
+    }
+
+    .similar-torrents__headers > .similar-torrents__checkbox-header {
+        padding-inline: 1px;
+    }
+}
+
 @media screen and (max-width: 900px) {
     .similar-torrents__torrents > tbody > tr {
         display: grid;
@@ -1013,6 +1088,17 @@ th.similar-torrents__type {
             'type checkbox overview overview overview overview overview overview overview overview'
             'type . size age seeders leechers completed edit bookmark download';
         grid-template-columns: 13% 28px 1.5fr 1.5fr 1fr 1fr 1fr 7.5% 7.5% 7.5%;
+    }
+
+    /* The cells leave gaps in the grid, and no cell spans rows here */
+    .similar-torrents__torrents
+        > tbody
+        > tr:has(> .bulk-select__item > :checked) {
+        background-color: color-mix(in srgb, currentcolor 12%, transparent);
+
+        > td {
+            background-image: none;
+        }
     }
 
     .similar-torrents__headers {

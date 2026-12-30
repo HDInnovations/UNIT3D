@@ -1,5 +1,10 @@
 <div class="similar-torrents-list">
-    <div style="display: flex; flex-direction: column; gap: 16px">
+    <div
+        style="display: flex; flex-direction: column; gap: 16px"
+        @if ($user->group->is_modo)
+            x-data="bulkSelect($wire.entangle('checked'))"
+        @endif
+    >
         <search class="compact-search similar-torrents__filters" x-data="toggle">
             <div class="compact-search__visible-default">
                 <p class="form__group">
@@ -528,37 +533,63 @@
             </form>
         </search>
         <section class="panelV2" x-data="torrentGroup">
-            <header class="panel__header">
+            <header
+                class="panel__header panel__header--sticky"
+                data-select-header
+                x-data="stickyHeader"
+            >
                 <h2 class="panel__heading">{{ __('torrent.torrents') }}</h2>
                 <div class="panel__actions">
-                    @if ($checked && $user->group->is_modo)
-                        <div class="panel__action">
+                    @if ($user->group->is_modo)
+                        <div
+                            class="panel__action"
+                            x-cloak
+                            x-data="torrentDeletion"
+                            x-show="selected.length"
+                        >
                             <button
                                 class="form__button form__button--filled"
-                                wire:click="alertConfirm()"
+                                type="button"
+                                x-on:click="confirmDeletion"
                             >
-                                Delete ({{ count($checked) }})
+                                <span
+                                    x-text="{{ Js::from(__('common.delete')) }} + ' (' + selected.length + ')'"
+                                ></span>
                             </button>
                         </div>
-                    @endif
-
-                    @if ($user->group->is_modo)
-                        <div class="panel__action" title="{{ __('common.select') }}">
-                            <label class="form__label">
-                                Select all
+                        <div class="panel__action">
+                            <label class="form__button form__button--text">
+                                {{ __('common.select-all') }}
                                 <input
                                     class="form__checkbox"
                                     type="checkbox"
-                                    wire:model.live="selectPage"
+                                    x-bind="selectAll"
                                 />
                             </label>
+                        </div>
+                        <div class="panel__action">
+                            <button
+                                class="form__button form__button--text"
+                                type="button"
+                                x-bind="deselectAll"
+                            >
+                                {{ __('common.deselect-all') }}
+                            </button>
                         </div>
                     @endif
 
                     @if ($category->tv_meta)
                         <div class="panel__action">
-                            <button class="form__button form__button--text" x-bind="all">
-                                Expand all
+                            <button
+                                class="form__button form__button--text similar-torrents__expand"
+                                x-bind="all"
+                                x-text="
+                                    expanded
+                                        ? {{ Js::from(__('common.collapse-all')) }}
+                                        : {{ Js::from(__('common.expand-all')) }}
+                                "
+                            >
+                                {{ __('common.expand-all') }}
                             </button>
                         </div>
                     @endif
@@ -570,15 +601,22 @@
                         @if (array_key_exists('Complete Pack', $similarTorrents))
                             <details
                                 class="torrent-search--grouped__dropdown"
+                                data-select-group
                                 open
                                 wire:ignore.self
                             >
-                                <summary x-bind="complete">Complete pack</summary>
+                                <summary class="bulk-select__heading" x-bind="complete">
+                                    @if ($user->group->is_modo)
+                                        <x-bulk-select.group />
+                                    @endif
+
+                                    Complete pack
+                                </summary>
                                 <table class="similar-torrents__torrents">
                                     <tbody>
                                         @foreach ($similarTorrents['Complete Pack'] as $type => $torrents)
                                             @foreach ($torrents as $torrent)
-                                                <tr>
+                                                <tr wire:key="torrent-{{ $torrent->id }}">
                                                     @if ($loop->first)
                                                         <th
                                                             class="similar-torrents__type"
@@ -590,16 +628,11 @@
                                                     @endif
 
                                                     @if ($user->group->is_modo)
-                                                        <td
+                                                        <x-bulk-select.item
                                                             class="similar-torrents__checkbox"
-                                                            x-on:click.self="$el.firstElementChild.click()"
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                value="{{ $torrent->id }}"
-                                                                wire:model.live="checked"
-                                                            />
-                                                        </td>
+                                                            :value="$torrent->id"
+                                                            :data-name="$torrent->name"
+                                                        />
                                                     @endif
 
                                                     @include('components.partials._torrent-group-row')
@@ -614,26 +647,40 @@
                         @if (array_key_exists('Specials', $similarTorrents))
                             <details
                                 class="torrent-search--grouped__dropdown"
+                                data-select-group
                                 @if ($checked || (! array_key_exists('Complete Pack', $similarTorrents) && ! array_key_exists('Seasons', $similarTorrents)))
                                     open
                                 @endif
                                 wire:ignore.self
                             >
-                                <summary x-bind="specials">Specials</summary>
+                                <summary class="bulk-select__heading" x-bind="specials">
+                                    @if ($user->group->is_modo)
+                                        <x-bulk-select.group />
+                                    @endif
+
+                                    Specials
+                                </summary>
                                 @foreach ($similarTorrents['Specials'] as $specialName => $special)
                                     <details
                                         class="torrent-search--grouped__dropdown"
+                                        data-select-group
                                         @if ($checked || $loop->first)
                                             open
                                         @endif
                                         wire:ignore.self
                                     >
-                                        <summary x-bind="special">{{ $specialName }}</summary>
+                                        <summary class="bulk-select__heading" x-bind="special">
+                                            @if ($user->group->is_modo)
+                                                <x-bulk-select.group />
+                                            @endif
+
+                                            {{ $specialName }}
+                                        </summary>
                                         <table class="similar-torrents__torrents">
                                             @foreach ($special as $type => $torrents)
                                                 <tbody>
                                                     @foreach ($torrents as $torrent)
-                                                        <tr>
+                                                        <tr wire:key="torrent-{{ $torrent->id }}">
                                                             @if ($loop->first)
                                                                 <th
                                                                     class="similar-torrents__type"
@@ -645,16 +692,11 @@
                                                             @endif
 
                                                             @if ($user->group->is_modo)
-                                                                <td
+                                                                <x-bulk-select.item
                                                                     class="similar-torrents__checkbox"
-                                                                    x-on:click.self="$el.firstElementChild.click()"
-                                                                >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        value="{{ $torrent->id }}"
-                                                                        wire:model.live="checked"
-                                                                    />
-                                                                </td>
+                                                                    :value="$torrent->id"
+                                                                    :data-name="$torrent->name"
+                                                                />
                                                             @endif
 
                                                             @include('components.partials._torrent-group-row')
@@ -671,18 +713,25 @@
                         @foreach ($similarTorrents['Seasons'] ?? [] as $seasonName => $season)
                             <details
                                 class="torrent-search--grouped__dropdown"
+                                data-select-group
                                 @if ($checked || $loop->first)
                                     open
                                 @endif
                                 wire:ignore.self
                             >
-                                <summary x-bind="season">{{ $seasonName }}</summary>
+                                <summary class="bulk-select__heading" x-bind="season">
+                                    @if ($user->group->is_modo)
+                                        <x-bulk-select.group />
+                                    @endif
+
+                                    {{ $seasonName }}
+                                </summary>
                                 @if (array_key_exists('Season Pack', $season) && ! array_key_exists('Episodes', $season))
                                     <table class="similar-torrents__torrents">
                                         @foreach ($season['Season Pack'] as $type => $torrents)
                                             <tbody>
                                                 @foreach ($torrents as $torrent)
-                                                    <tr>
+                                                    <tr wire:key="torrent-{{ $torrent->id }}">
                                                         @if ($loop->first)
                                                             <th
                                                                 class="similar-torrents__type"
@@ -694,16 +743,11 @@
                                                         @endif
 
                                                         @if ($user->group->is_modo)
-                                                            <td
+                                                            <x-bulk-select.item
                                                                 class="similar-torrents__checkbox"
-                                                                x-on:click.self="$el.firstElementChild.click()"
-                                                            >
-                                                                <input
-                                                                    type="checkbox"
-                                                                    value="{{ $torrent->id }}"
-                                                                    wire:model.live="checked"
-                                                                />
-                                                            </td>
+                                                                :value="$torrent->id"
+                                                                :data-name="$torrent->name"
+                                                            />
                                                         @endif
 
                                                         @include('components.partials._torrent-group-row')
@@ -716,14 +760,21 @@
                                     <details
                                         open
                                         class="torrent-search--grouped__dropdown"
+                                        data-select-group
                                         wire:ignore.self
                                     >
-                                        <summary x-bind="pack">Season pack</summary>
+                                        <summary class="bulk-select__heading" x-bind="pack">
+                                            @if ($user->group->is_modo)
+                                                <x-bulk-select.group />
+                                            @endif
+
+                                            Season pack
+                                        </summary>
                                         <table class="similar-torrents__torrents">
                                             @foreach ($season['Season Pack'] as $type => $torrents)
                                                 <tbody>
                                                     @foreach ($torrents as $torrent)
-                                                        <tr>
+                                                        <tr wire:key="torrent-{{ $torrent->id }}">
                                                             @if ($loop->first)
                                                                 <th
                                                                     class="similar-torrents__type"
@@ -735,16 +786,11 @@
                                                             @endif
 
                                                             @if ($user->group->is_modo)
-                                                                <td
+                                                                <x-bulk-select.item
                                                                     class="similar-torrents__checkbox"
-                                                                    x-on:click.self="$el.firstElementChild.click()"
-                                                                >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        value="{{ $torrent->id }}"
-                                                                        wire:model.live="checked"
-                                                                    />
-                                                                </td>
+                                                                    :value="$torrent->id"
+                                                                    :data-name="$torrent->name"
+                                                                />
                                                             @endif
 
                                                             @include('components.partials._torrent-group-row')
@@ -759,17 +805,24 @@
                                 @foreach ($season['Episodes'] ?? [] as $episodeName => $episode)
                                     <details
                                         class="torrent-search--grouped__dropdown"
+                                        data-select-group
                                         @if ($checked || ($loop->first && ! array_key_exists('Season Pack', $season)))
                                             open
                                         @endif
                                         wire:ignore.self
                                     >
-                                        <summary x-bind="episode">{{ $episodeName }}</summary>
+                                        <summary class="bulk-select__heading" x-bind="episode">
+                                            @if ($user->group->is_modo)
+                                                <x-bulk-select.group />
+                                            @endif
+
+                                            {{ $episodeName }}
+                                        </summary>
                                         <table class="similar-torrents__torrents">
                                             @foreach ($episode as $type => $torrents)
                                                 <tbody>
                                                     @foreach ($torrents as $torrent)
-                                                        <tr>
+                                                        <tr wire:key="torrent-{{ $torrent->id }}">
                                                             @if ($loop->first)
                                                                 <th
                                                                     class="similar-torrents__type"
@@ -781,16 +834,11 @@
                                                             @endif
 
                                                             @if ($user->group->is_modo)
-                                                                <td
+                                                                <x-bulk-select.item
                                                                     class="similar-torrents__checkbox"
-                                                                    x-on:click.self="$el.firstElementChild.click()"
-                                                                >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        value="{{ $torrent->id }}"
-                                                                        wire:model.live="checked"
-                                                                    />
-                                                                </td>
+                                                                    :value="$torrent->id"
+                                                                    :data-name="$torrent->name"
+                                                                />
                                                             @endif
 
                                                             @include('components.partials._torrent-group-row')
@@ -818,7 +866,7 @@
                                     >
                                         <input
                                             type="checkbox"
-                                            wire:model.live="selectPage"
+                                            x-bind="selectAll"
                                             style="vertical-align: middle"
                                         />
                                     </th>
@@ -859,7 +907,7 @@
                         @foreach ($similarTorrents as $type => $torrents)
                             <tbody>
                                 @foreach ($torrents as $torrent)
-                                    <tr>
+                                    <tr wire:key="torrent-{{ $torrent->id }}">
                                         @if ($loop->first)
                                             <th
                                                 class="similar-torrents__type"
@@ -871,16 +919,11 @@
                                         @endif
 
                                         @if ($user->group->is_modo)
-                                            <td
+                                            <x-bulk-select.item
                                                 class="similar-torrents__checkbox"
-                                                x-on:click.self="$el.firstElementChild.click()"
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    value="{{ $torrent->id }}"
-                                                    wire:model.live="checked"
-                                                />
-                                            </td>
+                                                :value="$torrent->id"
+                                                :data-name="$torrent->name"
+                                            />
                                         @endif
 
                                         @include('components.partials._torrent-group-row')
@@ -903,7 +946,7 @@
                                     >
                                         <input
                                             type="checkbox"
-                                            wire:model.live="selectPage"
+                                            x-bind="selectAll"
                                             style="vertical-align: middle"
                                         />
                                     </th>
@@ -944,7 +987,7 @@
                         @foreach ($similarTorrents as $type => $torrents)
                             <tbody>
                                 @foreach ($torrents as $torrent)
-                                    <tr>
+                                    <tr wire:key="torrent-{{ $torrent->id }}">
                                         @if ($loop->first)
                                             <th
                                                 class="similar-torrents__type"
@@ -956,16 +999,11 @@
                                         @endif
 
                                         @if ($user->group->is_modo)
-                                            <td
+                                            <x-bulk-select.item
                                                 class="similar-torrents__checkbox"
-                                                x-on:click.self="$el.firstElementChild.click()"
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    value="{{ $torrent->id }}"
-                                                    wire:model.live="checked"
-                                                />
-                                            </td>
+                                                :value="$torrent->id"
+                                                :data-name="$torrent->name"
+                                            />
                                         @endif
 
                                         @include('components.partials._torrent-group-row')
@@ -984,7 +1022,7 @@
                 </h2>
                 <div class="panel__actions">
                     <div class="panel__action">
-                        <label class="form__label">
+                        <label class="form__button form__button--text">
                             Hide filled requests
                             <input
                                 class="form__checkbox"
@@ -1156,41 +1194,64 @@
 @section('javascripts')
     @if ($user->group->is_modo)
         <script nonce="{{ HDVinnie\SecureHeaders\SecureHeaders::nonce('script') }}">
-            window.addEventListener('swal:modal', event => {
-              Swal.fire({
-                title: event.detail.message,
-                text: event.detail.text,
-                icon: event.detail.type,
-              })
-            })
+            window.addEventListener('swal:modal', (event) => {
+                Swal.fire({
+                    title: event.detail.message,
+                    text: event.detail.text,
+                    icon: event.detail.type,
+                });
+            });
 
-            window.addEventListener('swal:confirm', event => {
-              const { value: text } = Swal.fire({
-                input: 'textarea',
-                inputLabel: 'Delete reason',
-                inputPlaceholder: 'Type your reason here...',
-                inputAttributes: {
-                  'aria-label': 'Type your reason here'
-                },
-                inputValidator: (value) => {
-                  if (!value) {
-                    return 'You need to write something!'
-                  }
-                },
-                title: event.detail.message,
-                html: event.detail.body,
-                icon: event.detail.type,
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!',
-              }).then((result) => {
-                if (result.isConfirmed) {
-                @this.set('reason', result.value);
-                  Livewire.dispatch('destroy')
-                }
-              })
-            })
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('torrentDeletion', () => ({
+                    confirmDeletion() {
+                        const torrents = this.$wire.$el.querySelectorAll(
+                            '[data-name]:has(:checked)',
+                        );
+                        const list = document.createElement('ul');
+                        const body = document.createElement('div');
+
+                        list.className = 'torrent-deletion__list';
+                        body.className = 'torrent-deletion';
+                        torrents.forEach((torrent) => {
+                            const name = document.createElement('li');
+
+                            name.textContent = torrent.dataset.name;
+                            list.append(name);
+                        });
+                        body.append(
+                            `If deleted, you will not be able to recover the following files (${torrents.length})!`,
+                            list,
+                        );
+
+                        Swal.fire({
+                            input: 'textarea',
+                            inputLabel: 'Delete reason',
+                            inputPlaceholder: 'Type your reason here...',
+                            inputAttributes: {
+                                'aria-label': 'Type your reason here',
+                            },
+                            inputValidator: (value) => {
+                                if (!value) {
+                                    return 'You need to write something!';
+                                }
+                            },
+                            title: 'Are you sure?',
+                            width: 'min(640px, 100%)',
+                            html: body,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Yes, delete it!',
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                this.$wire.deleteRecords(result.value);
+                            }
+                        });
+                    },
+                }));
+            });
         </script>
     @endif
 @endsection
