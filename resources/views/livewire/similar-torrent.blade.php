@@ -531,25 +531,22 @@
             <header class="panel__header">
                 <h2 class="panel__heading">{{ __('torrent.torrents') }}</h2>
                 <div class="panel__actions">
-                    @if ($checked && $user->group->is_modo)
-                        <div class="panel__action">
+                    @if ($user->group->is_modo)
+                        <div class="panel__action" x-cloak x-show="$wire.checked.length">
                             <button
                                 class="form__button form__button--filled"
                                 wire:click="alertConfirm()"
-                            >
-                                Delete ({{ count($checked) }})
-                            </button>
+                                x-text="'Delete (' + $wire.checked.length + ')'"
+                            ></button>
                         </div>
-                    @endif
-
-                    @if ($user->group->is_modo)
                         <div class="panel__action" title="{{ __('common.select') }}">
                             <label class="form__label">
                                 Select all
                                 <input
                                     class="form__checkbox"
                                     type="checkbox"
-                                    wire:model.live="selectPage"
+                                    wire:model="selectPage"
+                                    wire:change="selectAll"
                                 />
                             </label>
                         </div>
@@ -597,7 +594,8 @@
                                                             <input
                                                                 type="checkbox"
                                                                 value="{{ $torrent->id }}"
-                                                                wire:model.live="checked"
+                                                                wire:model="checked"
+                                                                x-on:change="$wire.selectPage = false"
                                                             />
                                                         </td>
                                                     @endif
@@ -652,7 +650,8 @@
                                                                     <input
                                                                         type="checkbox"
                                                                         value="{{ $torrent->id }}"
-                                                                        wire:model.live="checked"
+                                                                        wire:model="checked"
+                                                                        x-on:change="$wire.selectPage = false"
                                                                     />
                                                                 </td>
                                                             @endif
@@ -701,7 +700,8 @@
                                                                 <input
                                                                     type="checkbox"
                                                                     value="{{ $torrent->id }}"
-                                                                    wire:model.live="checked"
+                                                                    wire:model="checked"
+                                                                    x-on:change="$wire.selectPage = false"
                                                                 />
                                                             </td>
                                                         @endif
@@ -742,7 +742,8 @@
                                                                     <input
                                                                         type="checkbox"
                                                                         value="{{ $torrent->id }}"
-                                                                        wire:model.live="checked"
+                                                                        wire:model="checked"
+                                                                        x-on:change="$wire.selectPage = false"
                                                                     />
                                                                 </td>
                                                             @endif
@@ -788,7 +789,8 @@
                                                                     <input
                                                                         type="checkbox"
                                                                         value="{{ $torrent->id }}"
-                                                                        wire:model.live="checked"
+                                                                        wire:model="checked"
+                                                                        x-on:change="$wire.selectPage = false"
                                                                     />
                                                                 </td>
                                                             @endif
@@ -818,7 +820,8 @@
                                     >
                                         <input
                                             type="checkbox"
-                                            wire:model.live="selectPage"
+                                            wire:model="selectPage"
+                                            wire:change="selectAll"
                                             style="vertical-align: middle"
                                         />
                                     </th>
@@ -878,7 +881,8 @@
                                                 <input
                                                     type="checkbox"
                                                     value="{{ $torrent->id }}"
-                                                    wire:model.live="checked"
+                                                    wire:model="checked"
+                                                    x-on:change="$wire.selectPage = false"
                                                 />
                                             </td>
                                         @endif
@@ -903,7 +907,8 @@
                                     >
                                         <input
                                             type="checkbox"
-                                            wire:model.live="selectPage"
+                                            wire:model="selectPage"
+                                            wire:change="selectAll"
                                             style="vertical-align: middle"
                                         />
                                     </th>
@@ -963,7 +968,8 @@
                                                 <input
                                                     type="checkbox"
                                                     value="{{ $torrent->id }}"
-                                                    wire:model.live="checked"
+                                                    wire:model="checked"
+                                                    x-on:change="$wire.selectPage = false"
                                                 />
                                             </td>
                                         @endif
