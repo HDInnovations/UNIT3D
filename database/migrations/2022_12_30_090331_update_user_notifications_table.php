@@ -54,10 +54,10 @@ return new class () extends Migration {
 
         $migrate = function ($jsonGroups) use ($allowedGroups) {
             $new = [];
-            $old = json_decode($jsonGroups);
+            $old = json_decode($jsonGroups, true);
 
-            if (\is_object($old) && \is_object($old->default_groups)) {
-                foreach ($old->default_groups as $groupId => $acceptsNotifications) {
+            if (\is_array($old) && \is_array($old['default_groups'] ?? null)) {
+                foreach ($old['default_groups'] as $groupId => $acceptsNotifications) {
                     if (!$acceptsNotifications && \in_array($groupId, $allowedGroups)) {
                         $new[] = (int) $groupId;
                     }

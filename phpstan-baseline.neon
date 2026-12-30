@@ -103,12 +103,6 @@ parameters:
 			path: app/Http/Controllers/AnnounceController.php
 
 		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: app/Http/Controllers/TorrentDownloadController.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between int\|null and true will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -137,30 +131,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Notifications/Chatbox/AchievementUnlock.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$default_groups\.$#'
-			identifier: property.notFound
-			count: 1
-			path: database/migrations/2022_12_30_090331_update_user_notifications_table.php
-
-		-
-			message: '#^Argument of an invalid type object supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: database/migrations/2022_12_30_090331_update_user_notifications_table.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$default_groups\.$#'
-			identifier: property.notFound
-			count: 1
-			path: database/migrations/2022_12_30_090351_update_user_privacy_table.php
-
-		-
-			message: '#^Argument of an invalid type object supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: database/migrations/2022_12_30_090351_update_user_privacy_table.php
 
 		-
 			message: '#^Variable \$level might not be defined\.$#'
