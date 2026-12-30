@@ -578,7 +578,7 @@
                                     <tbody>
                                         @foreach ($similarTorrents['Complete Pack'] as $type => $torrents)
                                             @foreach ($torrents as $torrent)
-                                                <tr>
+                                                <tr wire:key="torrent-{{ $torrent->id }}">
                                                     @if ($loop->first)
                                                         <th
                                                             class="similar-torrents__type"
@@ -633,7 +633,7 @@
                                             @foreach ($special as $type => $torrents)
                                                 <tbody>
                                                     @foreach ($torrents as $torrent)
-                                                        <tr>
+                                                        <tr wire:key="torrent-{{ $torrent->id }}">
                                                             @if ($loop->first)
                                                                 <th
                                                                     class="similar-torrents__type"
@@ -682,7 +682,7 @@
                                         @foreach ($season['Season Pack'] as $type => $torrents)
                                             <tbody>
                                                 @foreach ($torrents as $torrent)
-                                                    <tr>
+                                                    <tr wire:key="torrent-{{ $torrent->id }}">
                                                         @if ($loop->first)
                                                             <th
                                                                 class="similar-torrents__type"
@@ -723,7 +723,7 @@
                                             @foreach ($season['Season Pack'] as $type => $torrents)
                                                 <tbody>
                                                     @foreach ($torrents as $torrent)
-                                                        <tr>
+                                                        <tr wire:key="torrent-{{ $torrent->id }}">
                                                             @if ($loop->first)
                                                                 <th
                                                                     class="similar-torrents__type"
@@ -769,7 +769,7 @@
                                             @foreach ($episode as $type => $torrents)
                                                 <tbody>
                                                     @foreach ($torrents as $torrent)
-                                                        <tr>
+                                                        <tr wire:key="torrent-{{ $torrent->id }}">
                                                             @if ($loop->first)
                                                                 <th
                                                                     class="similar-torrents__type"
@@ -859,7 +859,7 @@
                         @foreach ($similarTorrents as $type => $torrents)
                             <tbody>
                                 @foreach ($torrents as $torrent)
-                                    <tr>
+                                    <tr wire:key="torrent-{{ $torrent->id }}">
                                         @if ($loop->first)
                                             <th
                                                 class="similar-torrents__type"
@@ -944,7 +944,7 @@
                         @foreach ($similarTorrents as $type => $torrents)
                             <tbody>
                                 @foreach ($torrents as $torrent)
-                                    <tr>
+                                    <tr wire:key="torrent-{{ $torrent->id }}">
                                         @if ($loop->first)
                                             <th
                                                 class="similar-torrents__type"
