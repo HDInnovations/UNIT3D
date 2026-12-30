@@ -185,7 +185,7 @@ class SimilarTorrent extends Component
     #TODO: Update URL attributes once Livewire 3 fixes upstream bug. See: https://github.com/livewire/livewire/discussions/7746
 
     /**
-     * @var array<int, bool>
+     * @var array<int, int|string>
      */
     public array $checked = [];
 
