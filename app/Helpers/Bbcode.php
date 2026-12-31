@@ -336,7 +336,7 @@ class Bbcode
         $source = preg_replace_callback(
             '/\[comparison=(.*?)]\s*(.*?)\s*\[\/comparison]/is',
             function ($matches) {
-                $comparates = preg_split('/\s*,\s*/', $matches[1]);
+                $comparates = preg_split('/\s*,\s*/', htmlspecialchars_decode($matches[1], ENT_QUOTES | ENT_HTML5));
                 $urls = preg_split('/\s*(?:,|\s)\s*/', $matches[2]);
 
                 if ($comparates === false || $urls === false) {
