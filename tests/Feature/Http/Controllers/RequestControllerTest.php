@@ -58,13 +58,12 @@ test('destroy returns an ok response', function (): void {
 });
 
 test('edit returns an ok response', function (): void {
-    $torrentRequest = TorrentRequest::factory()->create();
-    $user = User::factory()->create();
+    $torrentRequest = TorrentRequest::factory()->create(['filled_by' => null]);
     Category::factory()->times(3)->create();
     Type::factory()->times(3)->create();
     Resolution::factory()->times(3)->create();
 
-    $this->actingAs($user)->get(route('requests.edit', [$torrentRequest]))
+    $this->actingAs($torrentRequest->user)->get(route('requests.edit', [$torrentRequest]))
         ->assertOk()
         ->assertViewIs('requests.edit')
         ->assertViewHas('categories')
@@ -72,6 +71,14 @@ test('edit returns an ok response', function (): void {
         ->assertViewHas('resolutions')
         ->assertViewHas('user')
         ->assertViewHas('torrentRequest');
+});
+
+test('edit aborts with a 403 for another user', function (): void {
+    $torrentRequest = TorrentRequest::factory()->create();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('requests.edit', [$torrentRequest]))
+        ->assertForbidden();
 });
 
 test('index returns an ok response', function (): void {
