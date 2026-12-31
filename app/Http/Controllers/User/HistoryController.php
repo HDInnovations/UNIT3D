@@ -36,10 +36,7 @@ class HistoryController extends Controller
                 ->withTrashed()
                 ->where('user_id', '=', $user->id)
                 ->where('created_at', '>', $user->created_at)
-                ->selectRaw('sum(actual_uploaded) as upload')
-                ->selectRaw('sum(uploaded) as credited_upload')
-                ->selectRaw('sum(actual_downloaded) as download')
-                ->selectRaw('sum(downloaded) as credited_download')
+                ->transferStatistics()
                 ->first(),
         ]);
     }

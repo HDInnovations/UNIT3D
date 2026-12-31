@@ -683,6 +683,7 @@
         </div>
         {{ $histories->links('partials.pagination') }}
     </section>
+    <x-user.transfer-statistics :title="__('user.filtered-statistics')" :stats="$filteredStats" />
     <script nonce="{{ HDVinnie\SecureHeaders\SecureHeaders::nonce('script') }}">
         document.addEventListener('alpine:init', () => {
             Alpine.data('userHistory', () => ({
