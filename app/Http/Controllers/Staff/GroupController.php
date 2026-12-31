@@ -112,7 +112,7 @@ class GroupController extends Controller
                 ->with('error', 'Cannot delete system required group: '.$group->name);
         }
 
-        if ($group->users()->withTrashed()->exists()) {
+        if ($group->users()->withoutGlobalScopes()->exists()) {
             $userIds = $group->users()->pluck('id')->toArray();
 
             $defaultGroup = Group::query()
@@ -125,7 +125,7 @@ class GroupController extends Controller
                     ->with('error', 'Cannot find default User group to reassign users.');
             }
 
-            $group->users()->withTrashed()->update(['group_id' => $defaultGroup->id]);
+            $group->users()->withoutGlobalScopes()->update(['group_id' => $defaultGroup->id]);
 
             if ($userIds !== []) {
                 Artisan::call('auto:group', ['user_ids' => $userIds]);
