@@ -71,3 +71,16 @@ test('update returns an ok response', function (): void {
         ...$newArticle->toArray(),
     ]);
 });
+
+test('update keeps the image when no new image is uploaded', function (): void {
+    $article = Article::factory()->create(['image' => 'article-image.png']);
+    $newArticle = Article::factory()->make()->makeHidden(['user_id', 'image']);
+
+    $this->post(route('staff.articles.update', [$article]), $newArticle->toArray())
+        ->assertRedirect(route('staff.articles.index'));
+
+    $this->assertDatabaseHas('articles', [
+        'id'    => $article->id,
+        'image' => 'article-image.png',
+    ]);
+});
