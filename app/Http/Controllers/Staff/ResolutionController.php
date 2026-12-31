@@ -20,7 +20,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreResolutionRequest;
 use App\Http\Requests\Staff\UpdateResolutionRequest;
 use App\Models\Resolution;
-use App\Models\Scopes\ApprovedScope;
 use Exception;
 
 class ResolutionController extends Controller
@@ -82,7 +81,7 @@ class ResolutionController extends Controller
      */
     public function destroy(Resolution $resolution): \Illuminate\Http\RedirectResponse
     {
-        if ($resolution->torrents()->withoutGlobalScope(ApprovedScope::class)->withTrashed()->exists() || $resolution->requests()->exists()) {
+        if ($resolution->torrents()->withoutGlobalScopes()->exists() || $resolution->requests()->exists()) {
             return to_route('staff.resolutions.index')
                 ->withErrors('Can\'t delete resolution that still contains torrents or requests');
         }
