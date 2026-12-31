@@ -18,6 +18,7 @@ use App\Enums\ModerationStatus;
 use App\Models\Category;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
+use Illuminate\Support\Facades\Storage;
 
 test('create returns an ok response', function (): void {
     $this->get(route('staff.categories.create'))
@@ -32,6 +33,19 @@ test('destroy returns an ok response', function (): void {
         ->assertRedirect(route('staff.categories.index'))->assertSessionHas('success', 'Category successfully deleted');
 
     $this->assertModelMissing($category);
+});
+
+test('destroy deletes the category image', function (): void {
+    Storage::fake('category-images');
+    Storage::disk('category-images')->put('category-image.png', 'image');
+
+    $category = Category::factory()->create(['image' => 'category-image.png']);
+
+    $this->delete(route('staff.categories.destroy', [$category]))
+        ->assertRedirect(route('staff.categories.index'));
+
+    $this->assertModelMissing($category);
+    Storage::disk('category-images')->assertMissing('category-image.png');
 });
 
 test('destroy keeps a category with pending torrents', function (): void {
