@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 
 use App\Models\Giveaway;
+use App\Models\GiveawayPrize;
 
 test('create returns an ok response', function (): void {
     $this->get(route('staff.giveaways.create'))
@@ -29,6 +30,17 @@ test('destroy returns an ok response', function (): void {
         ->assertRedirectToRoute('staff.giveaways.index');
 
     $this->assertModelMissing($giveaway);
+});
+
+test('destroy deletes the giveaway prizes', function (): void {
+    $giveaway = Giveaway::factory()->create();
+    $prize = GiveawayPrize::factory()->create(['giveaway_id' => $giveaway->id]);
+
+    $this->delete(route('staff.giveaways.destroy', [$giveaway]))
+        ->assertRedirectToRoute('staff.giveaways.index');
+
+    $this->assertModelMissing($giveaway);
+    $this->assertModelMissing($prize);
 });
 
 test('edit returns an ok response', function (): void {

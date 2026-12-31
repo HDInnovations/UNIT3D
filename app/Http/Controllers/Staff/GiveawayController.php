@@ -69,6 +69,7 @@ class GiveawayController extends Controller
                 ->withErrors('Cannot delete giveaway because users have claimed prizes. You can mark it as inactive instead.');
         }
 
+        $giveaway->prizes()->delete();
         $giveaway->delete();
 
         return to_route('staff.giveaways.index');
