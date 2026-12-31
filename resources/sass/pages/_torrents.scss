@@ -964,7 +964,7 @@ td.torrent-search--grouped__age time {
 /* Not the whole row, as its background would also fill the type, which spans several rows */
 @media screen and (min-width: 901px) {
     tr:has(> .similar-torrents__checkbox > :checked) > td {
-        background-color: color-mix(in srgb, currentcolor 12%, transparent);
+        background-color: var(--torrent-row-selected-bg);
     }
 }
 
@@ -1023,7 +1023,7 @@ th.similar-torrents__type {
     }
 
     tr:has(> .similar-torrents__checkbox > :checked) {
-        background-color: color-mix(in srgb, currentcolor 12%, transparent);
+        background-color: var(--torrent-row-selected-bg);
     }
 
     .similar-torrents__headers {
