@@ -14,7 +14,10 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use App\Enums\ModerationStatus;
 use App\Models\Resolution;
+use App\Models\Torrent;
+use App\Models\TorrentRequest;
 
 test('create returns an ok response', function (): void {
     $response = $this->get(route('staff.resolutions.create'))
@@ -28,6 +31,36 @@ test('destroy returns an ok response', function (): void {
     $this->delete(route('staff.resolutions.destroy', [$resolution]))
         ->assertRedirectToRoute('staff.resolutions.index');
     $this->assertModelMissing($resolution);
+});
+
+test('destroy keeps a resolution with pending torrents', function (): void {
+    $resolution = Resolution::factory()->create();
+    Torrent::factory()->create(['resolution_id' => $resolution->id, 'status' => ModerationStatus::PENDING]);
+
+    $this->delete(route('staff.resolutions.destroy', [$resolution]))
+        ->assertRedirect(route('staff.resolutions.index'))->assertSessionHasErrors();
+
+    $this->assertModelExists($resolution);
+});
+
+test('destroy keeps a resolution with deleted torrents', function (): void {
+    $resolution = Resolution::factory()->create();
+    Torrent::factory()->create(['resolution_id' => $resolution->id])->delete();
+
+    $this->delete(route('staff.resolutions.destroy', [$resolution]))
+        ->assertRedirect(route('staff.resolutions.index'))->assertSessionHasErrors();
+
+    $this->assertModelExists($resolution);
+});
+
+test('destroy keeps a resolution with requests', function (): void {
+    $resolution = Resolution::factory()->create();
+    TorrentRequest::factory()->create(['resolution_id' => $resolution->id]);
+
+    $this->delete(route('staff.resolutions.destroy', [$resolution]))
+        ->assertRedirect(route('staff.resolutions.index'))->assertSessionHasErrors();
+
+    $this->assertModelExists($resolution);
 });
 
 test('edit returns an ok response', function (): void {
