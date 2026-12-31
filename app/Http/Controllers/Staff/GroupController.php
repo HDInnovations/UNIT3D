@@ -112,7 +112,7 @@ class GroupController extends Controller
                 ->with('error', 'Cannot delete system required group: '.$group->name);
         }
 
-        if ($group->users()->exists()) {
+        if ($group->users()->withTrashed()->exists()) {
             $userIds = $group->users()->pluck('id')->toArray();
 
             $defaultGroup = Group::query()
@@ -125,9 +125,11 @@ class GroupController extends Controller
                     ->with('error', 'Cannot find default User group to reassign users.');
             }
 
-            $group->users()->update(['group_id' => $defaultGroup->id]);
+            $group->users()->withTrashed()->update(['group_id' => $defaultGroup->id]);
 
-            Artisan::call('auto:group', ['user_ids' => $userIds]);
+            if ($userIds !== []) {
+                Artisan::call('auto:group', ['user_ids' => $userIds]);
+            }
         }
 
         Unit3dAnnounce::removeGroup($group);
