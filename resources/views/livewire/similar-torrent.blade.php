@@ -536,7 +536,7 @@
                             <button
                                 class="form__button form__button--filled"
                                 wire:click="alertConfirm()"
-                                x-text="'Delete (' + $wire.checked.length + ')'"
+                                x-text="{{ Js::from(__('common.delete')) }} + ' (' + $wire.checked.length + ')'"
                             ></button>
                         </div>
                         <div class="panel__action" title="{{ __('common.select') }}">
