@@ -20,6 +20,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreMediaLanguageRequest;
 use App\Http\Requests\Staff\UpdateMediaLanguageRequest;
 use App\Models\MediaLanguage;
+use App\Models\Subtitle;
 use Exception;
 
 class MediaLanguageController extends Controller
@@ -81,6 +82,11 @@ class MediaLanguageController extends Controller
      */
     public function destroy(MediaLanguage $mediaLanguage): \Illuminate\Http\RedirectResponse
     {
+        if (Subtitle::query()->withoutGlobalScopes()->whereBelongsTo($mediaLanguage, 'language')->exists()) {
+            return to_route('staff.media_languages.index')
+                ->withErrors('Can\'t delete media language that is still used by subtitles');
+        }
+
         $mediaLanguage->delete();
 
         return to_route('staff.media_languages.index')
