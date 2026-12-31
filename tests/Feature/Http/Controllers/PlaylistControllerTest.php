@@ -19,6 +19,7 @@ use App\Models\PlaylistCategory;
 use App\Models\User;
 use Database\Seeders\UserSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('create returns an ok response', function (): void {
     $user = User::factory()->create();
@@ -40,6 +41,23 @@ test('destroy returns an ok response', function (): void {
     $this->assertDatabaseMissing('playlists', [
         'id' => $playlist->id,
     ]);
+});
+
+test('destroy deletes the playlist cover image', function (): void {
+    Storage::fake('playlist-images');
+    Storage::disk('playlist-images')->put('playlist-cover.png', 'image');
+
+    $user = User::factory()->create();
+    $playlist = Playlist::factory()->create([
+        'user_id'     => $user->id,
+        'cover_image' => 'playlist-cover.png',
+    ]);
+
+    $this->actingAs($user)->delete(route('playlists.destroy', [$playlist]))
+        ->assertRedirect(route('playlists.index'));
+
+    $this->assertModelMissing($playlist);
+    Storage::disk('playlist-images')->assertMissing('playlist-cover.png');
 });
 
 test('destroy aborts with a 403', function (): void {
