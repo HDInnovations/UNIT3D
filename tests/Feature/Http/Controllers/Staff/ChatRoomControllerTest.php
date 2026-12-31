@@ -51,6 +51,18 @@ test('destroy moves deleted users to the system chatroom', function (): void {
     $this->assertDatabaseHas('users', ['id' => $user->id, 'chatroom_id' => Chatroom::systemChatroom()->id]);
 });
 
+test('destroy keeps the system chatroom', function (): void {
+    $this->seed(ChatroomSeeder::class);
+
+    $chatroom = Chatroom::systemChatroom();
+
+    $this->delete(route('staff.chatrooms.destroy', [$chatroom]))
+        ->assertRedirect(route('staff.chatrooms.index'))
+        ->assertSessionHasErrors();
+
+    $this->assertModelExists($chatroom);
+});
+
 test('edit returns an ok response', function (): void {
     $chatroom = Chatroom::factory()->create();
 
