@@ -14,7 +14,9 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use App\Enums\ModerationStatus;
 use App\Models\MediaLanguage;
+use App\Models\Subtitle;
 
 test('create returns an ok response', function (): void {
     $response = $this->get(route('staff.media_languages.create'))
@@ -29,6 +31,17 @@ test('destroy returns an ok response', function (): void {
         ->assertRedirectToRoute('staff.media_languages.index')
         ->assertSessionHas('success', 'Media language has successfully been deleted');
     $this->assertModelMissing($mediaLanguage);
+});
+
+test('destroy keeps a media language with pending subtitles', function (): void {
+    $mediaLanguage = MediaLanguage::factory()->create();
+    Subtitle::factory()->create(['language_id' => $mediaLanguage->id, 'status' => ModerationStatus::PENDING]);
+
+    $this->delete(route('staff.media_languages.destroy', [$mediaLanguage]))
+        ->assertRedirectToRoute('staff.media_languages.index')
+        ->assertSessionHasErrors();
+
+    $this->assertModelExists($mediaLanguage);
 });
 
 test('edit returns an ok response', function (): void {
