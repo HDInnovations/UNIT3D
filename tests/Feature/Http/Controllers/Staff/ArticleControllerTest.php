@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 
 use App\Models\Article;
+use Illuminate\Support\Facades\Storage;
 
 test('create returns an ok response', function (): void {
     $response = $this->get(route('staff.articles.create'));
@@ -30,6 +31,19 @@ test('destroy returns an ok response', function (): void {
         ->assertSessionHas('success', 'Article has successfully been deleted');
 
     $this->assertModelMissing($article);
+});
+
+test('destroy deletes the article image', function (): void {
+    Storage::fake('article-images');
+    Storage::disk('article-images')->put('article-image.png', 'image');
+
+    $article = Article::factory()->create(['image' => 'article-image.png']);
+
+    $this->delete(route('staff.articles.destroy', [$article]))
+        ->assertRedirect(route('staff.articles.index'));
+
+    $this->assertModelMissing($article);
+    Storage::disk('article-images')->assertMissing('article-image.png');
 });
 
 test('edit returns an ok response', function (): void {
