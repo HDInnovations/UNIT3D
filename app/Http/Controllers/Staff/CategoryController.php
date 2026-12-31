@@ -121,6 +121,10 @@ class CategoryController extends Controller
                 ->withErrors('Can\'t delete category that still contains torrents or requests');
         }
 
+        if ($category->image !== null) {
+            Storage::disk('category-images')->delete($category->image);
+        }
+
         $category->delete();
 
         return to_route('staff.categories.index')
