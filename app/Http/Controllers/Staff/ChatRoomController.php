@@ -87,6 +87,11 @@ class ChatRoomController extends Controller
     {
         $default = Chatroom::systemChatroom()->id;
 
+        if ($chatroom->id === $default) {
+            return to_route('staff.chatrooms.index')
+                ->withErrors('Can\'t delete the system chatroom');
+        }
+
         User::query()->whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
 
         $chatroom->delete();
