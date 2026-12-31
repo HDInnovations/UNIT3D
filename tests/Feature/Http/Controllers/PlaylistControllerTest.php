@@ -174,6 +174,27 @@ test('update returns an ok response', function (): void {
     ]);
 });
 
+test('update keeps the cover image when no new cover is uploaded', function (): void {
+    $user = User::factory()->create();
+    $playlist = Playlist::factory()->create([
+        'user_id'     => $user->id,
+        'cover_image' => 'playlist-cover.png',
+    ]);
+
+    $this->actingAs($user)->patch(route('playlists.update', [$playlist]), [
+        'name'                 => 'Test Playlist Name Updated',
+        'playlist_category_id' => PlaylistCategory::factory()->create()->id,
+        'description'          => 'Test Playlist Description Updated',
+        'is_private'           => false,
+    ])
+        ->assertRedirect(route('playlists.show', ['playlist' => $playlist]));
+
+    $this->assertDatabaseHas('playlists', [
+        'id'          => $playlist->id,
+        'cover_image' => 'playlist-cover.png',
+    ]);
+});
+
 test('update aborts with a 403', function (): void {
     $user = User::factory()->create();
     $playlist = Playlist::factory()->create([
