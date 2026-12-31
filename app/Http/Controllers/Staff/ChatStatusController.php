@@ -84,7 +84,7 @@ class ChatStatusController extends Controller
      */
     public function destroy(ChatStatus $chatStatus): \Illuminate\Http\RedirectResponse
     {
-        if ($chatStatus->users()->withTrashed()->exists()) {
+        if ($chatStatus->users()->withoutGlobalScopes()->exists()) {
             return to_route('staff.statuses.index')
                 ->withErrors('Can\'t delete chat status that is still used by users');
         }
