@@ -242,16 +242,16 @@ class PostController extends Controller
 
         $forum = $topic->forum;
         $lastRepliedTopic = $forum->lastRepliedTopicSlow;
-        $latestPost = $lastRepliedTopic->latestPostSlow;
-        $latestPoster = $latestPost->user;
+        $latestPost = $lastRepliedTopic?->latestPostSlow;
+        $latestPoster = $latestPost?->user;
 
         $forum->update([
             'num_post'             => $forum->posts()->count(),
             'num_topic'            => $forum->topics()->count(),
-            'last_post_id'         => $latestPost->id,
-            'last_post_user_id'    => $latestPoster->id,
-            'last_topic_id'        => $lastRepliedTopic->id,
-            'last_post_created_at' => $latestPost->created_at,
+            'last_post_id'         => $latestPost?->id,
+            'last_post_user_id'    => $latestPoster?->id,
+            'last_topic_id'        => $lastRepliedTopic?->id,
+            'last_post_created_at' => $latestPost?->created_at,
         ]);
 
         if ($isTopicDeleted === true) {
