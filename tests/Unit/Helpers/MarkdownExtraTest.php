@@ -235,8 +235,8 @@ function extendedSyntax(): iterable
     yield 'footnotes' => [
         <<<'HTML'
 <p>Here is a simple footnote<sup id="fnref:1"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup>. With some additional<sup id="fnref:2"><a class="footnote-ref" href="#fn:2" role="doc-noteref">2</a></sup> text after it.</p>
-<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1" role="doc-endnote"><p>Another footnote.&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a></p></li>
-<li class="footnote" id="fn:2" role="doc-endnote"><p>My reference.
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1"><p>Another footnote.&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:2"><p>My reference.
 Some more text here.</p>
 <p>Continuing here.&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:2" role="doc-backlink">↩</a></p></li></ol></div>
 HTML,
