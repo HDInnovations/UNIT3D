@@ -544,7 +544,7 @@
 
                     @if ($user->group->is_modo)
                         <div class="panel__action" title="{{ __('common.select') }}">
-                            <label class="form__button form__button--text">
+                            <label class="form__label">
                                 Select all
                                 <input
                                     class="form__checkbox"
@@ -984,7 +984,7 @@
                 </h2>
                 <div class="panel__actions">
                     <div class="panel__action">
-                        <label class="form__button form__button--text">
+                        <label class="form__label">
                             Hide filled requests
                             <input
                                 class="form__checkbox"

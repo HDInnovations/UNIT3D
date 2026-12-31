@@ -947,17 +947,16 @@ td.torrent-search--grouped__age time {
 
 /* Spaces the buttons of the panels evenly and ends them where the last column of the list does */
 @media screen and (min-width: 1101px) {
-    .similar-torrents-list .panel__actions {
+    .similar-torrents-list .panel__actions:has(.form__label, .form__button) {
+        align-items: baseline;
         gap: 0;
         padding-right: 0;
 
-        /* Segoe UI sets its letters 1px too low */
-        .form__button {
-            padding-block: 7px 9px;
-        }
-
-        .form__checkbox {
-            translate: 0 1px;
+        .form__label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 15px;
         }
 
         > .panel__action:has(> .form__button--filled) {
