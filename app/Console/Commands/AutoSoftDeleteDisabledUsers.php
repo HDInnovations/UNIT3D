@@ -36,6 +36,7 @@ use App\Models\User;
 use App\Services\Unit3dAnnounce;
 use Illuminate\Console\Command;
 use Exception;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class AutoSoftDeleteDisabledUsers extends Command
@@ -104,8 +105,8 @@ class AutoSoftDeleteDisabledUsers extends Command
             Message::query()->where('user_id', '=', $user->id)->delete();
             Like::query()->where('user_id', '=', $user->id)->delete();
             Thank::query()->where('user_id', '=', $user->id)->delete();
-            Peer::query()->where('user_id', '=', $user->id)->delete();
-            History::query()->where('user_id', '=', $user->id)->delete();
+            DB::transaction(fn () => Peer::query()->where('user_id', '=', $user->id)->delete(), 5);
+            DB::transaction(fn () => History::query()->where('user_id', '=', $user->id)->delete(), 5);
             FailedLoginAttempt::query()->where('user_id', '=', $user->id)->delete();
 
             // Removes all follows for user

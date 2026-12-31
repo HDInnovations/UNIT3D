@@ -103,12 +103,6 @@ parameters:
 			path: app/Http/Controllers/AnnounceController.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between int\|null and true will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Http/Resources/TorrentResource.php
-
-		-
 			message: '#^Access to an undefined property Assada\\Achievements\\Model\\AchievementProgress\:\:\$achiever_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -121,12 +115,6 @@ parameters:
 			path: app/Listeners/AchievementUnlocked.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between float\|null and 0 will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -137,4 +125,3 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: resources/views/vendor/notifications/email.blade.php
-
