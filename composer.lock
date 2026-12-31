@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e1daf8e424a02c73462695fa087a973d",
+    "content-hash": "6393c4a6218d17c772de9fb712ac1381",
     "packages": [
         {
             "name": "assada/laravel-achievements",
@@ -10153,16 +10153,16 @@
         },
         {
             "name": "calebdw/phpstan-laravel",
-            "version": "v1.12.2",
+            "version": "v1.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/calebdw/phpstan-laravel.git",
-                "reference": "c6d8e6fd7ad911dc6ff01352dc9073941028130f"
+                "reference": "c954eabaf7e32eedf28d4901e3cb9e8fc6c1338c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/calebdw/phpstan-laravel/zipball/c6d8e6fd7ad911dc6ff01352dc9073941028130f",
-                "reference": "c6d8e6fd7ad911dc6ff01352dc9073941028130f",
+                "url": "https://api.github.com/repos/calebdw/phpstan-laravel/zipball/c954eabaf7e32eedf28d4901e3cb9e8fc6c1338c",
+                "reference": "c954eabaf7e32eedf28d4901e3cb9e8fc6c1338c",
                 "shasum": ""
             },
             "require": {
@@ -10174,16 +10174,20 @@
                 "illuminate/pipeline": "^12.67.0 || ^13.38.0",
                 "illuminate/support": "^12.67.0 || ^13.38.0",
                 "php": "^8.3",
-                "phpstan/phpstan": "^2.3.5",
+                "phpstan/phpstan": "^2.4.0",
                 "symfony/finder": "^7.2 || ^8.0",
                 "webmozart/assert": "^2.4"
+            },
+            "conflict": {
+                "iamcal/sql-parser": "<0.8"
             },
             "require-dev": {
                 "boundwize/structarmed": "^0.19.3",
                 "calebdw/pg-schema-parser": "^1.0",
                 "doctrine/coding-standard": "^14.0",
-                "iamcal/sql-parser": "^0.7.0",
+                "iamcal/sql-parser": "^0.8.0",
                 "laravel/framework": "^12.67.0 || ^13.38.0",
+                "laravel/scout": "^11.11",
                 "mockery/mockery": "^1.6",
                 "nikic/php-parser": "^5.6",
                 "orchestra/canvas": "^10.0 || ^11",
@@ -10244,7 +10248,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-29T01:38:22+00:00"
+            "time": "2026-12-28T03:53:17+00:00",
+            "published-time": "2026-12-28T11:56:52+00:00"
         },
         {
             "name": "entropy/entropy",

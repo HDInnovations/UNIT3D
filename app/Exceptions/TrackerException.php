@@ -79,6 +79,8 @@ class TrackerException extends Exception
 
     /**
      * TrackerException constructor.
+     *
+     * @param array<string, int|string|null>|null $replace
      */
     public function __construct(int $code = 999, ?array $replace = null, ?Throwable $throwable = null)
     {

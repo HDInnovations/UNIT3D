@@ -171,20 +171,18 @@ class FortifyServiceProvider extends ServiceProvider
                 ]);
             }
 
-            if ($password === true) {
-                $user->load('group:id,slug');
+            $user->load('group:id,slug');
 
-                // Check if user is banned
-                if ($user->group->slug === 'banned') {
-                    $request->session()->invalidate();
+            // Check if user is banned
+            if ($user->group->slug === 'banned') {
+                $request->session()->invalidate();
 
-                    throw ValidationException::withMessages([
-                        Fortify::username() => __('auth.banned'),
-                    ]);
-                }
-
-                return $user;
+                throw ValidationException::withMessages([
+                    Fortify::username() => __('auth.banned'),
+                ]);
             }
+
+            return $user;
         });
     }
 }

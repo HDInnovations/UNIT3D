@@ -57,8 +57,6 @@ class WorkTmdbActorCredits extends Component
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
-        return view('livewire.work-tmdb-actor-credits', [
-            'credits' => $this->credits,
-        ]);
+        return view('livewire.work-tmdb-actor-credits');
     }
 }

@@ -39,7 +39,7 @@
     },
     "require-dev": {
         "calebdw/larastan-livewire": "^2.6.0",
-        "calebdw/phpstan-laravel": "^1.12.2",
+        "calebdw/phpstan-laravel": "^1.16.0",
         "fakerphp/faker": "^1.24.1",
         "fruitcake/laravel-debugbar": "^4.4.6",
         "jasonmccreary/laravel-test-assertions": "^2.9.0",

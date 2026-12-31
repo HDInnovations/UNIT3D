@@ -105,7 +105,7 @@ return [
     | Min Ratio
     |--------------------------------------------------------------------------
     |
-    | Minimum Ratio To Download
+    | Minimum Ratio To Download, as a float (e.g. 0.4). Set to 0.0 to disable.
     |
     */
 
