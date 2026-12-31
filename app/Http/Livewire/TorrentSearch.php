@@ -707,24 +707,24 @@ class TorrentSearch extends Component
             $groupedTorrents = self::groupTorrents($torrents);
 
             $medias = $groups->through(function ($group) use ($groupedTorrents, $movies, $tv) {
-                switch ($group->meta) {
+                switch ($group->getAttributeValue('meta')) {
                     case 'movie':
-                        if ($movies->has($group->tmdb_movie_id)) {
+                        if ($movies->has($group->tmdb_movie_id) && isset($groupedTorrents['movie'][$group->tmdb_movie_id])) {
                             $media = $movies[$group->tmdb_movie_id];
                             $media->setAttribute('meta', 'movie');
-                            $media->setRelation('torrents', $groupedTorrents['movie'][$group->tmdb_movie_id] ?? []);
-                            $media->setAttribute('category_id', $media->torrents['category_id']);
+                            $media->setRelation('torrents', $groupedTorrents['movie'][$group->tmdb_movie_id]);
+                            $media->setAttribute('category_id', $groupedTorrents['movie'][$group->tmdb_movie_id]['category_id']);
                         } else {
                             $media = null;
                         }
 
                         break;
                     case 'tv':
-                        if ($tv->has($group->tmdb_tv_id)) {
+                        if ($tv->has($group->tmdb_tv_id) && isset($groupedTorrents['tv'][$group->tmdb_tv_id])) {
                             $media = $tv[$group->tmdb_tv_id];
                             $media->setAttribute('meta', 'tv');
-                            $media->setRelation('torrents', $groupedTorrents['tv'][$group->tmdb_tv_id] ?? []);
-                            $media->setAttribute('category_id', $media->torrents['category_id']);
+                            $media->setRelation('torrents', $groupedTorrents['tv'][$group->tmdb_tv_id]);
+                            $media->setAttribute('category_id', $groupedTorrents['tv'][$group->tmdb_tv_id]['category_id']);
                         } else {
                             $media = null;
                         }
@@ -805,7 +805,7 @@ class TorrentSearch extends Component
             $tv = TmdbTv::query()->with('genres', 'creators')->whereIntegerInRaw('id', $tvIds)->get()->keyBy('id');
 
             $groups = $groups->through(function ($group) use ($movies, $tv) {
-                switch ($group->meta) {
+                switch ($group->getAttributeValue('meta')) {
                     case 'movie':
                         $group->setAttribute('movie', $movies[$group->tmdb_movie_id] ?? null);
 

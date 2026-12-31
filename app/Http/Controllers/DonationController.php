@@ -38,7 +38,7 @@ class DonationController extends Controller
     /**
      * Store A Donation.
      */
-    public function store(StoreDonationRequest $request)
+    public function store(StoreDonationRequest $request): \Illuminate\Http\RedirectResponse
     {
         Donation::query()->create([
             ...$request->toArray(),

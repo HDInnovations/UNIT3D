@@ -77,10 +77,6 @@ class TorrentDownloadController extends Controller
                 ->withErrors('Torrent file not found! Please report this torrent!');
         }
 
-        if (!$request->user() && !($rsskey && $user)) {
-            return to_route('login');
-        }
-
         $torrentDownload = new TorrentDownload();
         $torrentDownload->user_id = $user->id;
         $torrentDownload->torrent_id = $id;

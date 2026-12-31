@@ -19,6 +19,7 @@ namespace App\Services\Igdb\Client;
 use App\Exceptions\MetaFetchNotFoundException;
 use Illuminate\Support\Facades\Http;
 use Exception;
+use Throwable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 
@@ -120,7 +121,7 @@ class Game
             ->withToken($accessToken)
             ->retry(
                 [1000, 5000, 15000],
-                when: fn (Exception $exception) => !($exception instanceof RequestException && $exception->response->notFound()),
+                when: fn (Throwable $exception) => !($exception instanceof RequestException && $exception->response->notFound()),
                 throw: false
             )
             ->withBody(

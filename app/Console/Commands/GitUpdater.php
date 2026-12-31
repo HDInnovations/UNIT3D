@@ -21,9 +21,6 @@ use Exception;
 use FilesystemIterator;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
-use Symfony\Component\Console\Input\ArgvInput;
-use Symfony\Component\Console\Output\ConsoleOutput;
-use Symfony\Component\Console\Style\SymfonyStyle;
 use RuntimeException;
 use Throwable;
 use RecursiveDirectoryIterator;
@@ -92,9 +89,7 @@ class GitUpdater extends Command
      */
     final public function handle(): void
     {
-        $this->input = new ArgvInput();
-        $this->output = new ConsoleOutput();
-        $this->io = new SymfonyStyle($this->input, $this->output);
+        $this->io = $this->output;
 
         $this->logFile = storage_path('logs/git-updater-'.now()->format('Y-m-d').'.log');
         $this->log('Starting GitUpdater');
