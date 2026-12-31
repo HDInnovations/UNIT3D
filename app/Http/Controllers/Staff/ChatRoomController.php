@@ -87,7 +87,7 @@ class ChatRoomController extends Controller
     {
         $default = Chatroom::systemChatroom()->id;
 
-        User::query()->whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
+        User::query()->withTrashed()->whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
 
         $chatroom->delete();
 
