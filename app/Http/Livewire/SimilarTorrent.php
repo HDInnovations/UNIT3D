@@ -492,7 +492,7 @@ class SimilarTorrent extends Component
         $this->dispatch(
             'swal:modal',
             type: 'success',
-            message: Str::plural('torrent', $torrents->count(), prependCount: true).' deleted successfully!',
+            message: number_format($torrents->count(), 0, null, "\u{202F}").' '.Str::plural('torrent', $torrents->count()).' deleted successfully!',
             text: 'A personal message has been sent to all users that have downloaded these torrents.',
         );
     }
