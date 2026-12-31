@@ -19,6 +19,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreTicketPriorityRequest;
 use App\Http\Requests\Staff\UpdateTicketPriorityRequest;
+use App\Models\Ticket;
 use App\Models\TicketPriority;
 use Exception;
 
@@ -84,6 +85,11 @@ class TicketPriorityController extends Controller
      */
     public function destroy(TicketPriority $ticketPriority): \Illuminate\Http\RedirectResponse
     {
+        if (Ticket::query()->whereBelongsTo($ticketPriority, 'priority')->exists()) {
+            return to_route('staff.ticket_priorities.index')
+                ->withErrors('Can\'t delete ticket priority that is still used by tickets');
+        }
+
         $ticketPriority->delete();
 
         return to_route('staff.ticket_priorities.index')

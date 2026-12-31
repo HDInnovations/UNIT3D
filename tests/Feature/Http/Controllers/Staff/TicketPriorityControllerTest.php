@@ -14,6 +14,7 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use App\Models\Ticket;
 use App\Models\TicketPriority;
 
 test('create returns an ok response', function (): void {
@@ -29,6 +30,16 @@ test('destroy returns an ok response', function (): void {
         ->assertRedirectToRoute('staff.ticket_priorities.index')
         ->assertSessionHas('success', 'Ticket priority successfully deleted');
     $this->assertModelMissing($ticketPriority);
+});
+
+test('destroy keeps a ticket priority with tickets', function (): void {
+    $ticketPriority = TicketPriority::factory()->create();
+    Ticket::factory()->create(['priority_id' => $ticketPriority->id]);
+
+    $this->delete(route('staff.ticket_priorities.destroy', [$ticketPriority]))
+        ->assertRedirectToRoute('staff.ticket_priorities.index')
+        ->assertSessionHasErrors();
+    $this->assertModelExists($ticketPriority);
 });
 
 test('edit returns an ok response', function (): void {
