@@ -959,6 +959,10 @@ td.torrent-search--grouped__age time {
             padding: 0 15px;
         }
 
+        .form__button {
+            font-size: inherit;
+        }
+
         > .panel__action:has(> .form__button--filled) {
             margin-right: 12px;
         }
