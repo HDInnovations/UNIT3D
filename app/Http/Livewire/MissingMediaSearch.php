@@ -36,6 +36,9 @@ class MissingMediaSearch extends Component
     #[Url(history: true)]
     public ?int $year = null;
 
+    /**
+     * @var array<mixed>
+     */
     #[Url(history: true)]
     public array $categories = [];
 

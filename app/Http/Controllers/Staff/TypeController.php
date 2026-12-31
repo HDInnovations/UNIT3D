@@ -92,6 +92,11 @@ class TypeController extends Controller
      */
     public function destroy(Type $type): \Illuminate\Http\RedirectResponse
     {
+        if ($type->torrents()->withoutGlobalScopes()->exists() || $type->requests()->exists()) {
+            return to_route('staff.types.index')
+                ->withErrors('Can\'t delete type that still contains torrents or requests');
+        }
+
         $type->delete();
 
         return to_route('staff.types.index')

@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 use App\Models\Forum;
 use App\Models\Group;
+use App\Models\User;
 
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -23,6 +24,22 @@ test('create returns an ok response', function (): void {
     $this->get(route('staff.groups.create'))
         ->assertOk()
         ->assertViewIs('Staff.group.create');
+});
+
+test('destroy moves deleted users to the default group', function (): void {
+    $group = Group::factory()->create();
+    $user = User::factory()->create(['group_id' => $group->id]);
+    $user->delete();
+
+    $this->delete(route('staff.groups.destroy', [$group]))
+        ->assertRedirect(route('staff.groups.index'))
+        ->assertSessionHas('success');
+
+    $this->assertModelMissing($group);
+    assertDatabaseHas('users', [
+        'id'       => $user->id,
+        'group_id' => Group::query()->where('system_required', '=', true)->where('name', '=', 'User')->sole()->id,
+    ]);
 });
 
 test('edit returns an ok response', function (): void {

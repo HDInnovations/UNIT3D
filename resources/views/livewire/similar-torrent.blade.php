@@ -1188,8 +1188,7 @@
                 confirmButtonText: 'Yes, delete it!',
               }).then((result) => {
                 if (result.isConfirmed) {
-                @this.set('reason', result.value);
-                  Livewire.dispatch('destroy')
+                  @this.deleteRecords(result.value)
                 }
               })
             })

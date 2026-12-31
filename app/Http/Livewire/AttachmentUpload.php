@@ -22,6 +22,7 @@ use App\Models\User;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 class AttachmentUpload extends Component
@@ -34,9 +35,7 @@ class AttachmentUpload extends Component
     public ?int $ticket = null;
 
     #[Validate('image|max:1024')]
-    public $attachment;
-
-    public $storedImage;
+    public ?TemporaryUploadedFile $attachment = null;
 
     final public function mount(int $id): void
     {

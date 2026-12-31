@@ -85,8 +85,8 @@ class DonationController extends Controller
         $donation->user->uploaded += $donation->package->upload_value ?? 0;
         $donation->user->is_donor = true;
         $donation->user->is_lifetime = $donation->package->donor_value === null;
-        $donation->user->seedbonus += $donation->package->bonus_value ?? 0;
         $donation->user->save();
+        $donation->user->increment('seedbonus', $donation->package->bonus_value ?? 0);
 
         $conversation = Conversation::query()->create(['subject' => 'Your donation from '.$donation->created_at.', has been approved by '.$request->user()->username]);
         $conversation->users()->sync([$request->user()->id => ['read' => true], $donation->user_id]);

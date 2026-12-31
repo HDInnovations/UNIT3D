@@ -82,7 +82,7 @@ class RegionController extends Controller
      */
     public function destroy(DestroyRegionRequest $request, Region $region): \Illuminate\Http\RedirectResponse
     {
-        $region->torrents()->update($request->toArray());
+        $region->torrents()->withoutGlobalScopes()->update($request->toArray());
         $region->delete();
 
         return to_route('staff.regions.index')

@@ -383,7 +383,7 @@ class TopicController extends Controller
 
         return to_route('topics.show', [
             'id'   => $id,
-            'page' => intdiv($post?->post_count === null ? 0 : $post->post_count - 1, 25) + 1
+            'page' => intdiv($post?->post_count === null ? 0 : $post->post_count - 1, 25) + 1 // @phpstan-ignore property.notFound ($post->post_count is a custom selector above)
         ])
             ->withFragment('post-'.($post->id ?? 0));
     }

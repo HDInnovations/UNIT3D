@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 
 use App\Models\ChatStatus;
+use App\Models\User;
 
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -32,6 +33,17 @@ test('destroy returns an ok response', function (): void {
         ->assertSessionHasNoErrors();
 
     $this->assertModelMissing($chatStatus);
+});
+
+test('destroy keeps a chat status used by deleted users', function (): void {
+    $chatStatus = ChatStatus::factory()->create();
+    User::factory()->create(['chat_status_id' => $chatStatus->id])->delete();
+
+    $this->delete(route('staff.statuses.destroy', [$chatStatus]))
+        ->assertRedirect(route('staff.statuses.index'))
+        ->assertSessionHasErrors();
+
+    $this->assertModelExists($chatStatus);
 });
 
 test('edit returns an ok response', function (): void {

@@ -81,6 +81,11 @@ class ResolutionController extends Controller
      */
     public function destroy(Resolution $resolution): \Illuminate\Http\RedirectResponse
     {
+        if ($resolution->torrents()->withoutGlobalScopes()->exists() || $resolution->requests()->exists()) {
+            return to_route('staff.resolutions.index')
+                ->withErrors('Can\'t delete resolution that still contains torrents or requests');
+        }
+
         $resolution->delete();
 
         return to_route('staff.resolutions.index')

@@ -46,6 +46,9 @@ class UpdateAutomaticTorrentFreeleechRequest extends Data
     ) {
     }
 
+    /**
+     * @return array<string, Closure>
+     */
     public static function rules(): array
     {
         return [

@@ -71,8 +71,7 @@ class CheatedTorrentController extends Controller
                         ->orWhereColumn(DB::raw('NOW() - INTERVAL 1 HOUR'), '<', 'completed_at')
                 )
                 // Tolerance of 5%
-                // @phpstan-ignore argument.type (This function works with DB::raw() even though larastan doesn't think so)
-                ->havingBetween('current_balance', [DB::raw('-0.05 * size'), DB::raw('0.05 * size')], 'and', true)
+                ->whereNotBetween(DB::raw('balance + balance_offset'), [DB::raw('-0.05 * size'), DB::raw('0.05 * size')])
                 ->orderByDesc('times_cheated')
                 ->paginate(25),
         ]);

@@ -37,7 +37,10 @@ class BbcodeInput extends Component
         $this->name = $name;
         $this->label = $label;
         $this->isRequired = $required;
-        $this->contentBbcode = $content ?? old($name) ?? '';
+
+        $old = old($name);
+
+        $this->contentBbcode = $content ?? (\is_string($old) ? $old : '');
     }
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application

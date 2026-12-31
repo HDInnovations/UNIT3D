@@ -39,6 +39,7 @@ use App\Models\User;
 use App\Services\Unit3dAnnounce;
 use Illuminate\Http\Request;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @see \Tests\Todo\Feature\Http\Controllers\UserControllerTest
@@ -153,8 +154,8 @@ class UserController extends Controller
         Message::query()->where('user_id', '=', $user->id)->delete();
         Like::query()->where('user_id', '=', $user->id)->delete();
         Thank::query()->where('user_id', '=', $user->id)->delete();
-        Peer::query()->where('user_id', '=', $user->id)->delete();
-        History::query()->where('user_id', '=', $user->id)->delete();
+        DB::transaction(fn () => Peer::query()->where('user_id', '=', $user->id)->delete(), 5);
+        DB::transaction(fn () => History::query()->where('user_id', '=', $user->id)->delete(), 5);
         FailedLoginAttempt::query()->where('user_id', '=', $user->id)->delete();
 
         // Removes all follows for user
