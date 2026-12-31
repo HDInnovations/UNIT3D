@@ -15,9 +15,11 @@ declare(strict_types=1);
  */
 
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use App\Models\TicketCategory;
 use App\Models\TicketPriority;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 test('close returns an ok response', function (): void {
     $ticket = Ticket::factory()->create();
@@ -61,6 +63,20 @@ test('destroy returns an ok response', function (): void {
         ->assertSessionHas('success', __('ticket.deleted-success'));
 
     $this->assertModelMissing($ticket);
+});
+
+test('destroy deletes the ticket attachment files', function (): void {
+    Storage::fake('attachment-files');
+    Storage::disk('attachment-files')->put('attachment.png', 'image');
+
+    $attachment = TicketAttachment::factory()->create(['file_name' => 'attachment.png']);
+    $user = User::factory()->moderator()->create();
+
+    $this->actingAs($user)->delete(route('tickets.destroy', [$attachment->ticket]))
+        ->assertRedirectToRoute('tickets.index');
+
+    $this->assertModelMissing($attachment);
+    Storage::disk('attachment-files')->assertMissing('attachment.png');
 });
 
 test('index returns an ok response', function (): void {
