@@ -22,6 +22,7 @@ use App\Models\TicketAttachment;
 use App\Models\TicketCategory;
 use App\Models\TicketPriority;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller
 {
@@ -104,6 +105,7 @@ class TicketController extends Controller
 
         $ticket->notes()->delete();
         $ticket->comments()->delete();
+        Storage::disk('attachment-files')->delete($ticket->attachments()->pluck('file_name')->all());
         $ticket->attachments()->delete();
         $ticket->delete();
 
