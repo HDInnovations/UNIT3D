@@ -54,6 +54,7 @@ return [
     'filled-by'           => 'Filled by',
     'for'                 => 'for',
     'fulfill'             => 'Fulfill',
+    'hide-filled'         => 'Hide filled requests',
     'last-vote'           => 'Last vote',
     'my-requests'         => 'My requests',
     'my-filled'           => 'My filled',
