@@ -170,6 +170,10 @@ class PlaylistController extends Controller
     {
         abort_unless($request->user()->id == $playlist->user_id || $request->user()->group->is_modo, 403);
 
+        if ($playlist->cover_image !== null) {
+            Storage::disk('playlist-images')->delete($playlist->cover_image);
+        }
+
         $playlist->torrents()->detach();
         $playlist->comments()->delete();
         $playlist->delete();
