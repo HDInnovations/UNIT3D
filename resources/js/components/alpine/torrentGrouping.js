@@ -1,12 +1,14 @@
+const ALL_DROPDOWNS = ['complete', 'specials', 'special', 'season', 'pack', 'episode'];
+
 export default () => ({
     complete: {
         ['x-on:click.ctrl.prevent']() {
-            this.toggle(document, ['complete', 'specials', 'special', 'season', 'pack', 'episode']);
+            this.toggle(document, ALL_DROPDOWNS);
         },
     },
     specials: {
         ['x-on:click.ctrl.prevent']() {
-            this.toggle(document, ['complete', 'specials', 'special', 'season', 'pack', 'episode']);
+            this.toggle(document, ALL_DROPDOWNS);
         },
     },
     special: {
@@ -16,7 +18,7 @@ export default () => ({
     },
     season: {
         ['x-on:click.ctrl.prevent']() {
-            this.toggle(document, ['complete', 'specials', 'special', 'season', 'pack', 'episode']);
+            this.toggle(document, ALL_DROPDOWNS);
         },
     },
     pack: {},
@@ -27,13 +29,11 @@ export default () => ({
     },
     all: {
         ['x-on:click.prevent']() {
-            this.toggle(document, ['complete', 'specials', 'special', 'season', 'pack', 'episode']);
+            this.toggle(document, ALL_DROPDOWNS);
         },
     },
     toggle(root, dropdowns) {
         let query = dropdowns.map((dropdown) => `details:has([x-bind="${dropdown}"])`).join();
-
-        console.log(query);
 
         let elements = root.querySelectorAll(query);
 
