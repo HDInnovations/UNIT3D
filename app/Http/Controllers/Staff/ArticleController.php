@@ -130,6 +130,10 @@ class ArticleController extends Controller
      */
     public function destroy(Article $article): \Illuminate\Http\RedirectResponse
     {
+        if ($article->image !== null) {
+            Storage::disk('article-images')->delete($article->image);
+        }
+
         $article->comments()->delete();
         $article->delete();
 
