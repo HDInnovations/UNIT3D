@@ -116,7 +116,7 @@ class ArticleController extends Controller
 
         $article->update([
             ...$request->toArray(),
-            'image' => $filename ?? null
+            'image' => $filename ?? $article->image
         ]);
 
         return to_route('staff.articles.index')
