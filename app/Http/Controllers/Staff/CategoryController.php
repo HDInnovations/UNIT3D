@@ -102,7 +102,7 @@ class CategoryController extends Controller
 
         $category->update([
             ...$request->toArray(),
-            'image' => $filename ?? null
+            'image' => $filename ?? $category->image
         ]);
 
         return to_route('staff.categories.index')

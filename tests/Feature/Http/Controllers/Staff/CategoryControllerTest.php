@@ -107,3 +107,20 @@ test('update returns an ok response', function (): void {
     ])
         ->assertRedirect(route('staff.categories.index'))->assertSessionHas('success', 'Category successfully modified');
 });
+
+test('update keeps the image when no new image is uploaded', function (): void {
+    $category = Category::factory()->create(['image' => 'category-image.png']);
+
+    $this->patch(route('staff.categories.update', [$category]), [
+        'name'     => $category->name,
+        'position' => $category->position,
+        'icon'     => $category->icon,
+        'meta'     => 'movie',
+    ])
+        ->assertRedirect(route('staff.categories.index'));
+
+    $this->assertDatabaseHas('categories', [
+        'id'    => $category->id,
+        'image' => 'category-image.png',
+    ]);
+});
