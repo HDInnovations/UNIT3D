@@ -38,10 +38,10 @@ class CategoryTypeSeeder extends Seeder
             ['category_id' => 2, 'type_id' => 5],
             ['category_id' => 2, 'type_id' => 6],
             // Games
-            ['category_id' => 3, 'type_id' => 13],
-            ['category_id' => 3, 'type_id' => 14],
-            ['category_id' => 3, 'type_id' => 15],
             ['category_id' => 3, 'type_id' => 16],
+            ['category_id' => 3, 'type_id' => 17],
+            ['category_id' => 3, 'type_id' => 18],
+            ['category_id' => 3, 'type_id' => 19],
             // Music
             ['category_id' => 4, 'type_id' => 7],
             ['category_id' => 4, 'type_id' => 8],
@@ -49,6 +49,9 @@ class CategoryTypeSeeder extends Seeder
             ['category_id' => 4, 'type_id' => 10],
             ['category_id' => 4, 'type_id' => 11],
             ['category_id' => 4, 'type_id' => 12],
+            ['category_id' => 4, 'type_id' => 13],
+            ['category_id' => 4, 'type_id' => 14],
+            ['category_id' => 4, 'type_id' => 15],
         ]);
     }
 }

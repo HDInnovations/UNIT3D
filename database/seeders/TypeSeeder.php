@@ -56,53 +56,68 @@ class TypeSeeder extends Seeder
             ],
             [
                 'id'       => 7,
-                'name'     => 'MP3',
+                'name'     => 'CD',
                 'position' => 7,
             ],
             [
                 'id'       => 8,
-                'name'     => 'FLAC',
+                'name'     => 'WEB',
                 'position' => 8,
             ],
             [
                 'id'       => 9,
-                'name'     => 'ALAC',
+                'name'     => 'Vinyl',
                 'position' => 9,
             ],
             [
                 'id'       => 10,
-                'name'     => 'AAC',
+                'name'     => 'DVD',
                 'position' => 10,
             ],
             [
                 'id'       => 11,
-                'name'     => 'AC3',
+                'name'     => 'Blu-ray',
                 'position' => 11,
             ],
             [
                 'id'       => 12,
-                'name'     => 'DTS',
+                'name'     => 'Soundboard',
                 'position' => 12,
             ],
             [
                 'id'       => 13,
-                'name'     => 'PC',
+                'name'     => 'SACD',
                 'position' => 13,
             ],
             [
                 'id'       => 14,
-                'name'     => 'Mac',
+                'name'     => 'DAT',
                 'position' => 14,
             ],
             [
                 'id'       => 15,
-                'name'     => 'PlayStation',
+                'name'     => 'Cassette',
                 'position' => 15,
             ],
             [
                 'id'       => 16,
-                'name'     => 'Xbox',
+                'name'     => 'PC',
                 'position' => 16,
+            ],
+            [
+                'id'       => 17,
+                'name'     => 'Mac',
+                'position' => 17,
+            ],
+            [
+                'id'       => 18,
+                'name'     => 'PlayStation',
+                'position' => 18,
+            ],
+            [
+                'id'       => 19,
+                'name'     => 'Xbox',
+                'position' => 19,
             ],
         ], ['id'], []);
     }
