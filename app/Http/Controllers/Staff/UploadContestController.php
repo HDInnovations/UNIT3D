@@ -81,6 +81,12 @@ class UploadContestController extends Controller
      */
     public function destroy(UploadContest $uploadContest): \Illuminate\Http\RedirectResponse
     {
+        if ($uploadContest->winners()->exists()) {
+            return to_route('staff.upload_contests.index')
+                ->withErrors('Cannot delete upload contest because users have won prizes. You can mark it as inactive instead.');
+        }
+
+        $uploadContest->prizes()->delete();
         $uploadContest->delete();
 
         return to_route('staff.upload_contests.index');

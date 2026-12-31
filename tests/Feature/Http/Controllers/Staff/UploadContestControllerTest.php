@@ -15,6 +15,8 @@ declare(strict_types=1);
  */
 
 use App\Models\UploadContest;
+use App\Models\UploadContestPrize;
+use App\Models\UploadContestWinner;
 
 test('index upload contests returns an ok response', function (): void {
     $uploadContests = UploadContest::factory()->times(3)->create();
@@ -66,4 +68,24 @@ test('destroy an upload contest returns an ok response', function (): void {
     $this->delete(route('staff.upload_contests.destroy', $uploadContest))
         ->assertRedirect(route('staff.upload_contests.index'));
     $this->assertModelMissing($uploadContest);
+});
+
+test('destroy deletes the upload contest prizes', function (): void {
+    $uploadContest = UploadContest::factory()->create();
+    $prize = UploadContestPrize::factory()->create(['upload_contest_id' => $uploadContest->id]);
+
+    $this->delete(route('staff.upload_contests.destroy', $uploadContest))
+        ->assertRedirect(route('staff.upload_contests.index'));
+    $this->assertModelMissing($uploadContest);
+    $this->assertModelMissing($prize);
+});
+
+test('destroy keeps an upload contest with winners', function (): void {
+    $uploadContest = UploadContest::factory()->create();
+    UploadContestWinner::factory()->create(['upload_contest_id' => $uploadContest->id]);
+
+    $this->delete(route('staff.upload_contests.destroy', $uploadContest))
+        ->assertRedirect(route('staff.upload_contests.index'))
+        ->assertSessionHasErrors();
+    $this->assertModelExists($uploadContest);
 });
