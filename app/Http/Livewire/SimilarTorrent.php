@@ -210,14 +210,9 @@ class SimilarTorrent extends Component
         $this->castLivewireProperties($field, $value);
     }
 
-    final public function updatedSelectPage(bool $value): void
+    final public function selectAll(): void
     {
-        $this->checked = $value ? collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->toArray() : [];
-    }
-
-    final public function updatedChecked(): void
-    {
-        $this->selectPage = false;
+        $this->checked = $this->selectPage ? collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->toArray() : [];
     }
 
     /**
