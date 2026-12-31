@@ -14,6 +14,7 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use App\Models\Ticket;
 use App\Models\TicketCategory;
 
 test('create returns an ok response', function (): void {
@@ -29,6 +30,16 @@ test('destroy returns an ok response', function (): void {
         ->assertRedirectToRoute('staff.ticket_categories.index')
         ->assertSessionHas('success', 'Ticket category successfully deleted');
     $this->assertModelMissing($ticketCategory);
+});
+
+test('destroy keeps a ticket category with tickets', function (): void {
+    $ticketCategory = TicketCategory::factory()->create();
+    Ticket::factory()->create(['category_id' => $ticketCategory->id]);
+
+    $this->delete(route('staff.ticket_categories.destroy', [$ticketCategory]))
+        ->assertRedirectToRoute('staff.ticket_categories.index')
+        ->assertSessionHasErrors();
+    $this->assertModelExists($ticketCategory);
 });
 
 test('edit returns an ok response', function (): void {
