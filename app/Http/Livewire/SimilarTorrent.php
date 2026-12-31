@@ -411,6 +411,14 @@ class SimilarTorrent extends Component
             return;
         }
 
+        $this->uncheckHiddenTorrents();
+
+        if ($this->checked === []) {
+            $this->dispatch('error', type: 'error', message: 'The selected torrents are hidden by the filters!');
+
+            return;
+        }
+
         $torrents = Torrent::query()->whereKey($this->checked)->pluck('name')->toArray();
         $names = $torrents;
         $this->dispatch(
@@ -429,6 +437,8 @@ class SimilarTorrent extends Component
 
             return;
         }
+
+        $this->uncheckHiddenTorrents();
 
         $torrents = Torrent::query()->whereKey($this->checked)->get();
         $users = [];
@@ -546,15 +556,9 @@ class SimilarTorrent extends Component
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
-        $similarTorrents = $this->torrents;
-
-        // Torrents hidden by the filters must not be deleted
-        $shownIds = collect($similarTorrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->all();
-        $this->checked = array_values(array_intersect($this->checked, $shownIds));
-
         return view('livewire.similar-torrent', [
             'user'               => auth()->user(),
-            'similarTorrents'    => $similarTorrents,
+            'similarTorrents'    => $this->torrents,
             'personalFreeleech'  => $this->personalFreeleech,
             'torrentRequests'    => $this->torrentRequests,
             'media'              => $this->work,
@@ -565,5 +569,15 @@ class SimilarTorrent extends Component
             'playlistCategories' => $this->playlistCategories,
             'collectionMovies'   => $this->collectionMovies,
         ]);
+    }
+
+    /**
+     * Torrents hidden by the filters must not be deleted.
+     */
+    private function uncheckHiddenTorrents(): void
+    {
+        $shownIds = collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->toArray();
+
+        $this->checked = array_values(array_intersect($this->checked, $shownIds));
     }
 }
