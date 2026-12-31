@@ -18,13 +18,11 @@ namespace App\Http\Livewire;
 
 use App\DTO\TorrentSearchFiltersDTO;
 use App\Models\Category;
-use App\Models\Distributor;
 use App\Models\History;
 use App\Models\IgdbGame;
 use App\Models\PersonalFreeleech;
 use App\Models\PlaylistCategory;
 use App\Models\TmdbMovie;
-use App\Models\Region;
 use App\Models\Resolution;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
@@ -513,28 +511,6 @@ class SimilarTorrent extends Component
         );
     }
 
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, Region>
-     */
-    final protected \Illuminate\Database\Eloquent\Collection $regions {
-        get => cache()->flexible(
-            'regions',
-            [3600, 3600 * 2],
-            fn () => Region::query()->orderBy('position')->get(),
-        );
-    }
-
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, Distributor>
-     */
-    final protected \Illuminate\Database\Eloquent\Collection $distributors {
-        get => cache()->flexible(
-            'distributors',
-            [3600, 3600 * 2],
-            fn () => Distributor::query()->orderBy('name')->get(),
-        );
-    }
-
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
         return view('livewire.similar-torrent', [
@@ -545,8 +521,6 @@ class SimilarTorrent extends Component
             'media'              => $this->work,
             'types'              => $this->types,
             'resolutions'        => $this->resolutions,
-            'regions'            => $this->regions,
-            'distributors'       => $this->distributors,
             'playlistCategories' => $this->playlistCategories,
             'collectionMovies'   => $this->collectionMovies,
         ]);
