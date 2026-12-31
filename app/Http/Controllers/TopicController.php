@@ -244,16 +244,16 @@ class TopicController extends Controller
             }
         } else {
             $lastRepliedTopic = $oldForum->lastRepliedTopicSlow;
-            $latestPost = $lastRepliedTopic->latestPostSlow;
-            $latestPoster = $latestPost->user;
+            $latestPost = $lastRepliedTopic?->latestPostSlow;
+            $latestPoster = $latestPost?->user;
 
             $oldForum->update([
                 'num_topic'            => $oldForum->topics()->count(),
                 'num_post'             => $oldForum->posts()->count(),
-                'last_topic_id'        => $lastRepliedTopic->id,
-                'last_post_id'         => $latestPost->id,
-                'last_post_user_id'    => $latestPoster->id,
-                'last_post_created_at' => $latestPost->created_at,
+                'last_topic_id'        => $lastRepliedTopic?->id,
+                'last_post_id'         => $latestPost?->id,
+                'last_post_user_id'    => $latestPoster?->id,
+                'last_post_created_at' => $latestPost?->created_at,
             ]);
 
             $lastRepliedTopic = $newForum->lastRepliedTopicSlow;
@@ -288,16 +288,16 @@ class TopicController extends Controller
 
         $forum = $topic->forum;
         $lastRepliedTopic = $forum->lastRepliedTopicSlow;
-        $latestPost = $lastRepliedTopic->latestPostSlow;
-        $latestPoster = $latestPost->user;
+        $latestPost = $lastRepliedTopic?->latestPostSlow;
+        $latestPoster = $latestPost?->user;
 
         $topic->forum()->update([
             'num_topic'            => $forum->topics()->count(),
             'num_post'             => $forum->posts()->count(),
-            'last_topic_id'        => $lastRepliedTopic->id,
-            'last_post_id'         => $latestPost->id,
-            'last_post_user_id'    => $latestPoster->id,
-            'last_post_created_at' => $latestPost->created_at,
+            'last_topic_id'        => $lastRepliedTopic?->id,
+            'last_post_id'         => $latestPost?->id,
+            'last_post_user_id'    => $latestPoster?->id,
+            'last_post_created_at' => $latestPost?->created_at,
         ]);
 
         return to_route('forums.show', ['id' => $forum->id])

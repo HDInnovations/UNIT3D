@@ -15,6 +15,9 @@ declare(strict_types=1);
  */
 
 use App\Models\Forum;
+use App\Models\ForumPermission;
+use App\Models\Group;
+use App\Models\Post;
 use App\Models\Subscription;
 use App\Models\Topic;
 use App\Models\User;
@@ -62,6 +65,26 @@ test('destroy returns an ok response', function (): void {
     $this->assertModelMissing($topic);
 
     // TODO: perform additional assertions
+});
+
+test('destroy resets the forum when deleting its only topic', function (): void {
+    $user = User::factory()->create(['group_id' => Group::factory()->create(['is_modo' => true])->id]);
+    $topic = Topic::factory()->create();
+    Post::factory()->create(['topic_id' => $topic->id]);
+
+    $this->actingAs($user)->delete(route('topics.destroy', ['id' => $topic->id]))
+        ->assertRedirectToRoute('forums.show', ['id' => $topic->forum_id]);
+
+    $this->assertModelMissing($topic);
+    $this->assertDatabaseHas('forums', [
+        'id'                   => $topic->forum_id,
+        'num_topic'            => 0,
+        'num_post'             => 0,
+        'last_topic_id'        => null,
+        'last_post_id'         => null,
+        'last_post_user_id'    => null,
+        'last_post_created_at' => null,
+    ]);
 });
 
 test('edit returns an ok response', function (): void {
@@ -200,6 +223,42 @@ test('update returns an ok response', function (): void {
     $response->assertOk();
 
     // TODO: perform additional assertions
+});
+
+test('update resets the old forum when moving its only topic', function (): void {
+    $group = Group::factory()->create(['is_modo' => true]);
+    $user = User::factory()->create(['group_id' => $group->id]);
+    $topic = Topic::factory()->create();
+    Post::factory()->create(['topic_id' => $topic->id]);
+    $newForum = Forum::factory()->create();
+
+    ForumPermission::factory()->create([
+        'forum_id'    => $topic->forum_id,
+        'group_id'    => $group->id,
+        'read_topic'  => true,
+        'reply_topic' => true,
+    ]);
+    ForumPermission::factory()->create([
+        'forum_id'    => $newForum->id,
+        'group_id'    => $group->id,
+        'start_topic' => true,
+    ]);
+
+    $this->actingAs($user)->patch(route('topics.update', ['id' => $topic->id]), [
+        'name'     => $topic->name,
+        'forum_id' => $newForum->id,
+    ])
+        ->assertRedirectToRoute('topics.show', ['id' => $topic->id]);
+
+    $this->assertDatabaseHas('forums', [
+        'id'                   => $topic->forum_id,
+        'num_topic'            => 0,
+        'num_post'             => 0,
+        'last_topic_id'        => null,
+        'last_post_id'         => null,
+        'last_post_user_id'    => null,
+        'last_post_created_at' => null,
+    ]);
 });
 
 test('update aborts with a 403', function (): void {
