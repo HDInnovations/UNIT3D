@@ -20,6 +20,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreCategoryRequest;
 use App\Http\Requests\Staff\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Models\Type;
 use Exception;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
@@ -44,7 +45,9 @@ class CategoryController extends Controller
      */
     public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
-        return view('Staff.category.create');
+        return view('Staff.category.create', [
+            'types' => Type::query()->orderBy('position')->get(),
+        ]);
     }
 
     /**
@@ -62,10 +65,12 @@ class CategoryController extends Controller
                 ->storeAs('', $filename, 'category-images');
         }
 
-        Category::query()->create([
+        $category = Category::query()->create([
             ...$request->toArray(),
             'image' => $filename ?? null
         ]);
+
+        $category->types()->sync($request->typeIds);
 
         return to_route('staff.categories.index')
             ->with('success', 'Category successfully added');
@@ -77,7 +82,8 @@ class CategoryController extends Controller
     public function edit(Category $category): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.category.edit', [
-            'category' => $category,
+            'category' => $category->load('types:id'),
+            'types'    => Type::query()->orderBy('position')->get(),
         ]);
     }
 
@@ -104,6 +110,8 @@ class CategoryController extends Controller
             ...$request->toArray(),
             'image' => $filename ?? null
         ]);
+
+        $category->types()->sync($request->typeIds);
 
         return to_route('staff.categories.index')
             ->with('success', 'Category successfully modified');

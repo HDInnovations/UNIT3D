@@ -16,14 +16,20 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Staff;
 
+use App\Models\Type;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MergeValidationRules;
 use Spatie\LaravelData\Attributes\Validation\Exclude;
+use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\File;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
 
+#[MergeValidationRules]
 class UpdateCategoryRequest extends Data
 {
     public bool $movieMeta {
@@ -54,6 +60,24 @@ class UpdateCategoryRequest extends Data
         public string $meta,
         #[File, Max(10240)]
         public ?UploadedFile $image,
+        /** @var list<int> */
+        #[Min(1), Hidden]
+        public array $typeIds,
     ) {
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, array<int, ValidationAttribute|string>>
+     */
+    public static function rules(): array
+    {
+        return [
+            'type_ids.*' => [
+                'integer',
+                new Exists(Type::class, 'id'),
+            ],
+        ];
     }
 }

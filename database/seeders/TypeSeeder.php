@@ -54,6 +54,71 @@ class TypeSeeder extends Seeder
                 'name'     => 'HDTV',
                 'position' => 6,
             ],
+            [
+                'id'       => 7,
+                'name'     => 'CD',
+                'position' => 7,
+            ],
+            [
+                'id'       => 8,
+                'name'     => 'WEB',
+                'position' => 8,
+            ],
+            [
+                'id'       => 9,
+                'name'     => 'Vinyl',
+                'position' => 9,
+            ],
+            [
+                'id'       => 10,
+                'name'     => 'DVD',
+                'position' => 10,
+            ],
+            [
+                'id'       => 11,
+                'name'     => 'Blu-ray',
+                'position' => 11,
+            ],
+            [
+                'id'       => 12,
+                'name'     => 'Soundboard',
+                'position' => 12,
+            ],
+            [
+                'id'       => 13,
+                'name'     => 'SACD',
+                'position' => 13,
+            ],
+            [
+                'id'       => 14,
+                'name'     => 'DAT',
+                'position' => 14,
+            ],
+            [
+                'id'       => 15,
+                'name'     => 'Cassette',
+                'position' => 15,
+            ],
+            [
+                'id'       => 16,
+                'name'     => 'PC',
+                'position' => 16,
+            ],
+            [
+                'id'       => 17,
+                'name'     => 'Mac',
+                'position' => 17,
+            ],
+            [
+                'id'       => 18,
+                'name'     => 'PlayStation',
+                'position' => 18,
+            ],
+            [
+                'id'       => 19,
+                'name'     => 'Xbox',
+                'position' => 19,
+            ],
         ], ['id'], []);
     }
 }

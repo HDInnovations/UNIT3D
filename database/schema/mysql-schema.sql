@@ -364,6 +364,18 @@ CREATE TABLE `categories` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `category_type`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `category_type` (
+  `category_id` smallint unsigned NOT NULL,
+  `type_id` smallint unsigned NOT NULL,
+  PRIMARY KEY (`category_id`,`type_id`),
+  KEY `category_type_type_id_index` (`type_id`),
+  CONSTRAINT `category_type_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `category_type_type_id_foreign` FOREIGN KEY (`type_id`) REFERENCES `types` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `chat_conversations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -3178,3 +3190,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (390,'2026_12_25_03
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (391,'2026_12_26_110159_add_bumped_at_created_at_index_to_torrents_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (392,'2026_12_26_142541_add_highspeed_indexes_to_peers_and_torrents_tables',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (393,'2026_12_26_182931_add_auditable_index_to_audits_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (394,'2026_12_27_144350_create_category_type_table',1);

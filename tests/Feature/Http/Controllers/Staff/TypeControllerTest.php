@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 
 use App\Enums\ModerationStatus;
+use App\Models\Category;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
 use App\Models\Type;
@@ -103,10 +104,12 @@ test('store returns an ok response', function (): void {
 
 test('update returns an ok response', function (): void {
     $type = Type::factory()->create();
+    $category = Category::factory()->create();
 
     $response = $this->patch(route('staff.types.update', ['type' => $type]), [
-        'name'     => 'test_name',
-        'position' => 999,
+        'name'         => 'test_name',
+        'position'     => 999,
+        'category_ids' => [$category->id],
     ]);
 
     $response->assertRedirect(route('staff.types.index'))->assertSessionHasNoErrors();
@@ -114,5 +117,10 @@ test('update returns an ok response', function (): void {
     assertDatabaseHas('types', [
         'name'     => 'test_name',
         'position' => 999,
+    ]);
+
+    assertDatabaseHas('category_type', [
+        'category_id' => $category->id,
+        'type_id'     => $type->id,
     ]);
 });

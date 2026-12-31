@@ -137,6 +137,7 @@ test('store returns an ok response', function (): void {
         'no_meta'    => false,
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($torrent->type_id);
 
     Storage::fake('torrent-files');
     Storage::fake('temporary-nfos');
@@ -223,6 +224,7 @@ test('staff store returns an ok response', function (): void {
         'no_meta'    => false,
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($torrent->type_id);
 
     Storage::fake('torrent-files');
     Storage::fake('temporary-nfos');
@@ -312,6 +314,7 @@ test('update returns an ok response', function (): void {
         'created_at' => now()->subHour(),
     ]);
     $newTorrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($newTorrent->type_id);
 
     Http::fake();
 
@@ -388,6 +391,7 @@ test('editor update returns an ok response', function (): void {
         'created_at' => now()->subHour(),
     ]);
     $newTorrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($newTorrent->type_id);
 
     Http::fake();
 
@@ -461,6 +465,7 @@ test('internal update returns an ok response', function (): void {
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->create();
     $newTorrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($newTorrent->type_id);
 
     Http::fake();
 
@@ -532,6 +537,7 @@ test('staff update returns an ok response', function (): void {
     ]);
     $torrent = Torrent::factory()->for($user)->for($category)->create();
     $newTorrent = Torrent::factory()->for($user)->for($category)->make();
+    $category->types()->attach($newTorrent->type_id);
 
     Http::fake();
 

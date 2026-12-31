@@ -355,17 +355,19 @@
                         <legend class="form__legend">{{ __('torrent.type') }}</legend>
                         <div class="form__fieldset-checkbox-container">
                             @foreach ($types as $type)
-                                <p class="form__group">
-                                    <label class="form__label">
-                                        <input
-                                            class="form__checkbox"
-                                            type="checkbox"
-                                            value="{{ $type->id }}"
-                                            wire:model.live="typeIds"
-                                        />
-                                        {{ $type->name }}
-                                    </label>
-                                </p>
+                                @if (blank($categoryIds) || $type->categories->whereIn('id', $categoryIds)->isNotEmpty() || in_array($type->id, $typeIds))
+                                    <p class="form__group">
+                                        <label class="form__label">
+                                            <input
+                                                class="form__checkbox"
+                                                type="checkbox"
+                                                value="{{ $type->id }}"
+                                                wire:model.live="typeIds"
+                                            />
+                                            {{ $type->name }}
+                                        </label>
+                                    </p>
+                                @endif
                             @endforeach
                         </div>
                     </fieldset>
