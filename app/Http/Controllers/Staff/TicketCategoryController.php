@@ -19,6 +19,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreTicketCategoryRequest;
 use App\Http\Requests\Staff\UpdateTicketCategoryRequest;
+use App\Models\Ticket;
 use App\Models\TicketCategory;
 use Exception;
 
@@ -84,6 +85,11 @@ class TicketCategoryController extends Controller
      */
     public function destroy(TicketCategory $ticketCategory): \Illuminate\Http\RedirectResponse
     {
+        if (Ticket::query()->whereBelongsTo($ticketCategory, 'category')->exists()) {
+            return to_route('staff.ticket_categories.index')
+                ->withErrors('Can\'t delete ticket category that is still used by tickets');
+        }
+
         $ticketCategory->delete();
 
         return to_route('staff.ticket_categories.index')
