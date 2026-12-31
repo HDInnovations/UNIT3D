@@ -1061,11 +1061,9 @@ th.similar-torrents__type {
     max-height: 30vh;
     margin: 12px 0.4em 0;
     padding: 8px 12px 8px 28px;
-    border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
-    background-color: color-mix(in srgb, currentcolor 6%, transparent);
+    border: var(--swal2-input-border);
     overflow-y: auto;
-    scrollbar-color: color-mix(in srgb, currentcolor 60%, transparent)
-        transparent;
+    scrollbar-color: var(--swal2-color) transparent;
     text-align: left;
     overflow-wrap: anywhere;
 }
