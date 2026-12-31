@@ -170,7 +170,7 @@
                                     </button>
                                 </li>
                                 <li class="data-table__action">
-                                    @if (config('torrent.download_check_page') == 1)
+                                    @if (config('torrent.download_check_page') === true)
                                         <a
                                             class="form__standard-icon-button"
                                             href="{{ route('download_check', ['id' => $bookmark->torrent_id]) }}"

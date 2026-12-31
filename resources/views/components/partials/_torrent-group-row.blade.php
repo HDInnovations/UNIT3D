@@ -58,7 +58,7 @@
     </button>
 </td>
 <td class="torrent-search--grouped__download">
-    @if (config('torrent.download_check_page') == 1)
+    @if (config('torrent.download_check_page') === true)
         <a
             href="{{ route('download_check', ['id' => $torrent->id]) }}"
             title="{{ __('common.download') }}"
