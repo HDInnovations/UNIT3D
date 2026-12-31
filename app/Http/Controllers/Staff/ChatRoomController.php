@@ -92,7 +92,7 @@ class ChatRoomController extends Controller
                 ->withErrors('Can\'t delete the system chatroom');
         }
 
-        User::query()->whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
+        User::query()->withoutGlobalScopes()->whereBelongsTo($chatroom)->update(['chatroom_id' => $default]);
 
         $chatroom->delete();
 

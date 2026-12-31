@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 
 use App\Models\Chatroom;
+use App\Models\User;
 use Database\Seeders\ChatroomSeeder;
 
 test('create returns an ok response', function (): void {
@@ -33,6 +34,21 @@ test('destroy returns an ok response', function (): void {
         ->assertSessionHas('success', 'Chatroom successfully deleted');
 
     $this->assertModelMissing($chatroom);
+});
+
+test('destroy moves deleted users to the system chatroom', function (): void {
+    $this->seed(ChatroomSeeder::class);
+
+    $chatroom = Chatroom::factory()->create();
+    $user = User::factory()->create(['chatroom_id' => $chatroom->id]);
+    $user->delete();
+
+    $this->delete(route('staff.chatrooms.destroy', [$chatroom]))
+        ->assertRedirect(route('staff.chatrooms.index'))
+        ->assertSessionHas('success', 'Chatroom successfully deleted');
+
+    $this->assertModelMissing($chatroom);
+    $this->assertDatabaseHas('users', ['id' => $user->id, 'chatroom_id' => Chatroom::systemChatroom()->id]);
 });
 
 test('destroy keeps the system chatroom', function (): void {
