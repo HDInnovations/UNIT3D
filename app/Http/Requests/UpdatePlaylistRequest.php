@@ -18,6 +18,7 @@ namespace App\Http\Requests;
 
 use App\Models\PlaylistCategory;
 use Illuminate\Http\UploadedFile;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\File;
 use Spatie\LaravelData\Attributes\Validation\Image;
@@ -37,7 +38,7 @@ class UpdatePlaylistRequest extends Data
         #[Max(65535)]
         public string $description,
         public bool $isPrivate,
-        #[File, Image]
+        #[File, Image, Hidden]
         public ?UploadedFile $coverImage,
     ) {
     }
