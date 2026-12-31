@@ -93,7 +93,7 @@ class DistributorController extends Controller
      */
     public function destroy(DestroyDistributorRequest $request, Distributor $distributor): \Illuminate\Http\RedirectResponse
     {
-        $distributor->torrents()->update($request->toArray());
+        $distributor->torrents()->withoutGlobalScopes()->update($request->toArray());
         $distributor->delete();
 
         return to_route('staff.distributors.index')
