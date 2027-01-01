@@ -22,6 +22,10 @@ class BookmarkController extends BaseController
 {
     final public function store(int $torrentId): bool
     {
+        if (auth()->user()->bookmarks()->where('torrent_id', '=', $torrentId)->exists()) {
+            return true;
+        }
+
         auth()->user()->bookmarks()->attach($torrentId);
 
         Torrent::query()->whereKey($torrentId)->searchable();
