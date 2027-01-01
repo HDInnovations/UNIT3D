@@ -22,7 +22,7 @@ use App\Models\User;
 
 test('store returns an ok response', function (): void {
     $user = User::factory()->create();
-    $playlist = Playlist::factory()->create();
+    $playlist = Playlist::factory()->create(['is_private' => false]);
     $torrent = Torrent::factory()->create();
 
     $response = $this->actingAs($user)->post(route('playlists.suggestions.store', [$playlist]), [
@@ -34,6 +34,22 @@ test('store returns an ok response', function (): void {
     $this->assertDatabaseHas('playlist_suggestions', [
         'torrent_id' => $torrent->id,
         'message'    => 'test',
+    ]);
+});
+
+test('store aborts with a 403 for another user\'s private playlist', function (): void {
+    $user = User::factory()->create();
+    $playlist = Playlist::factory()->create(['is_private' => true]);
+    $torrent = Torrent::factory()->create();
+
+    $this->actingAs($user)->post(route('playlists.suggestions.store', [$playlist]), [
+        'torrent_url' => route('torrents.show', [$torrent]),
+        'message'     => 'test',
+    ])
+        ->assertForbidden();
+
+    $this->assertDatabaseMissing('playlist_suggestions', [
+        'playlist_id' => $playlist->id,
     ]);
 });
 
