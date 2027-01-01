@@ -343,7 +343,7 @@ class Bbcode
                     return 'Broken comparison';
                 }
 
-                $validatedUrls = collect($urls)->map(fn ($url) => self::sanitizeUrl($url, isImage: true));
+                $validatedUrls = collect($urls)->map(fn ($url) => htmlspecialchars_decode(self::sanitizeUrl($url, isImage: true), ENT_QUOTES | ENT_HTML5));
                 $chunkedUrls = $validatedUrls->chunk(\count($comparates));
                 $html = view('partials.comparison', ['comparates' => $comparates, 'urls' => $chunkedUrls])->render();
                 $html = preg_replace('/\s+/', ' ', $html);
