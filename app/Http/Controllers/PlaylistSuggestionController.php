@@ -56,6 +56,14 @@ class PlaylistSuggestionController extends Controller
 
         switch ($request->status) {
             case ModerationStatus::APPROVED:
+                if ($playlist->torrents()->whereKey($playlistSuggestion->torrent_id)->exists()) {
+                    $playlistSuggestion->delete();
+
+                    return to_route('playlists.show', ['playlist' => $playlist])
+                        ->withFragment('#playlist_suggestions')
+                        ->withErrors('This torrent is already in this playlist.');
+                }
+
                 $playlistTorrent = PlaylistTorrent::query()->create([
                     'playlist_id' => $playlistSuggestion->playlist_id,
                     'torrent_id'  => $playlistSuggestion->torrent_id,
