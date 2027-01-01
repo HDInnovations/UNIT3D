@@ -68,3 +68,49 @@ test('store topic returns an ok response', function (): void {
         ->assertRedirectBack()
         ->assertSessionHasNoErrors();
 });
+
+test('store forum does not subscribe twice', function (): void {
+    $user = User::factory()->create();
+    $forum = Forum::factory()->create();
+    ForumPermission::factory()->create([
+        'group_id'   => $user->group_id,
+        'forum_id'   => $forum->id,
+        'read_topic' => true,
+    ]);
+    Subscription::factory()->create([
+        'user_id'  => $user->id,
+        'forum_id' => $forum->id,
+        'topic_id' => null,
+    ]);
+
+    $this->actingAs($user)->post(route('subscriptions.store'), [
+        'forum_id' => $forum->id,
+    ])
+        ->assertRedirectBack()
+        ->assertSessionHasErrors();
+
+    $this->assertDatabaseCount('subscriptions', 1);
+});
+
+test('store topic does not subscribe twice', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create();
+    ForumPermission::factory()->create([
+        'group_id'   => $user->group_id,
+        'forum_id'   => $topic->forum_id,
+        'read_topic' => true,
+    ]);
+    Subscription::factory()->create([
+        'user_id'  => $user->id,
+        'forum_id' => null,
+        'topic_id' => $topic->id,
+    ]);
+
+    $this->actingAs($user)->post(route('subscriptions.store'), [
+        'topic_id' => $topic->id,
+    ])
+        ->assertRedirectBack()
+        ->assertSessionHasErrors();
+
+    $this->assertDatabaseCount('subscriptions', 1);
+});
