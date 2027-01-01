@@ -30,7 +30,7 @@
 
                                 <img
                                     class="comparison__image"
-                                    src="{!! $url !!}"
+                                    src="{{ $url }}"
                                     loading="lazy"
                                     data-index="{{ $loop->iteration }}"
                                     x-bind="image"
