@@ -126,7 +126,7 @@
             </time>
         </div>
         <div class="torrent-card__right-footer">
-            @if (config('torrent.download_check_page'))
+            @if (config('torrent.download_check_page') === true)
                 <a
                     class="form__standard-icon-button"
                     href="{{ route('download_check', ['id' => $torrent->id]) }}"

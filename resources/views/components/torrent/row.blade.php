@@ -163,7 +163,7 @@
                 <i class="{{ config('other.font-awesome') }}" x-bind="icon"></i>
             </button>
 
-            @if (config('torrent.download_check_page'))
+            @if (config('torrent.download_check_page') === true)
                 <a
                     class="torrent-search--list__file form__standard-icon-button"
                     href="{{ route('download_check', ['id' => $torrent->id]) }}"
