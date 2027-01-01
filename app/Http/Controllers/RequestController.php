@@ -164,6 +164,22 @@ class RequestController extends Controller
      */
     public function edit(Request $request, TorrentRequest $torrentRequest): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
+        $user = $request->user();
+
+        abort_unless(
+            $user->group->is_modo
+            || (
+                $torrentRequest->user_id === $user->id
+                && TorrentRequest::query()
+                    ->whereDoesntHave('bounties', fn ($query) => $query->where('user_id', '!=', $user->id))
+                    ->whereDoesntHave('claim')
+                    ->whereNull('filled_by')
+                    ->whereKey($torrentRequest)
+                    ->exists()
+            ),
+            403
+        );
+
         return view('requests.edit', [
             'categories' => Category::query()
                 ->orderBy('position')
@@ -183,7 +199,7 @@ class RequestController extends Controller
                 ]),
             'types'          => Type::query()->orderBy('position')->get(),
             'resolutions'    => Resolution::query()->orderBy('position')->get(),
-            'user'           => $request->user(),
+            'user'           => $user,
             'torrentRequest' => $torrentRequest,
         ]);
     }
