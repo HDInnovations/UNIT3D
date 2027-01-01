@@ -18,6 +18,15 @@ use App\Models\UploadContest;
 use App\Models\Torrent;
 use App\Models\User;
 
+test('index upload contests returns an ok response', function (): void {
+    $uploadContest = UploadContest::factory()->create();
+
+    $this->actingAs(User::factory()->create())->get(route('upload_contests.index'))
+        ->assertOk()
+        ->assertViewIs('upload-contest.index')
+        ->assertSee(route('upload_contests.show', ['uploadContest' => $uploadContest]));
+});
+
 test('show an upload contest returns an ok response', function (): void {
     $user = User::factory()->create();
 

@@ -24,7 +24,9 @@
                     @foreach ($uploadContests as $uploadContest)
                         <tr>
                             <td>
-                                <a href="{{ route('events.show', ['event' => $uploadContest]) }}">
+                                <a
+                                    href="{{ route('upload_contests.show', ['uploadContest' => $uploadContest]) }}"
+                                >
                                     {{ $uploadContest->name }}
                                 </a>
                             </td>
