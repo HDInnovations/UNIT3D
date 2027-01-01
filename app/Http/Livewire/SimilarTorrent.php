@@ -406,8 +406,8 @@ class SimilarTorrent extends Component
             'swal:confirm',
             type: 'warning',
             message: 'Are you sure?',
-            body: 'If deleted, you will not be able to recover the following files!'.nl2br("\n")
-                        .nl2br(implode("\n", array_map(e(...), $names))),
+            body: 'If deleted, you will not be able to recover the following files!'
+                        .'<ul class="similar-torrents__deletion-list"><li>'.implode('</li><li>', array_map(e(...), $names)).'</li></ul>',
         );
     }
 

@@ -1179,6 +1179,7 @@
                 },
                 title: event.detail.message,
                 html: event.detail.body,
+                width: 'min(640px, 100%)',
                 icon: event.detail.type,
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
