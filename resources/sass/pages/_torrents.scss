@@ -961,6 +961,13 @@ td.torrent-search--grouped__age time {
     border-bottom: 0;
 }
 
+/* Not the whole row, as its background would also fill the type, which spans several rows */
+@media screen and (min-width: 901px) {
+    tr:has(> .similar-torrents__checkbox > :checked) > td {
+        background-color: var(--torrent-row-selected-bg);
+    }
+}
+
 .similar-torrents__torrents > thead > tr > th {
     padding: 7px;
     font-size: 12px;
@@ -1013,6 +1020,10 @@ th.similar-torrents__type {
             'type checkbox overview overview overview overview overview overview overview overview'
             'type . size age seeders leechers completed edit bookmark download';
         grid-template-columns: 13% 28px 1.5fr 1.5fr 1fr 1fr 1fr 7.5% 7.5% 7.5%;
+    }
+
+    tr:has(> .similar-torrents__checkbox > :checked) {
+        background-color: var(--torrent-row-selected-bg);
     }
 
     .similar-torrents__headers {
