@@ -34,7 +34,7 @@ return [
     'request-approvals' => 'Aprobaciones de solicitudes',
     'request-bounties' => 'Recompensas por solicitudes',
     'request-claims' => 'Reclamación de solicitud',
-    'request-fills' => 'Petición de solicitud completada',
+    'request-fills' => 'Petición de relleno',
     'request-rejections' => 'Rechazos de solicitudes',
     'request-unclaims' => 'Solicitudes dejadas de reclamar',
     'reseed-requests' => 'Petición de volver a compartir',
