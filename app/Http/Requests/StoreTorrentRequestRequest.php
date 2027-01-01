@@ -166,7 +166,7 @@ class StoreTorrentRequestRequest extends Data
                 ]),
             ],
             'bounty' => [
-                new Between(1000, (float) auth()->user()->seedbonus),
+                new Between(config('other.bon.min-bounty'), (float) auth()->user()->seedbonus),
             ]
         ];
     }

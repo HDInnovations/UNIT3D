@@ -79,7 +79,7 @@ return [
     'resolution' => 'Resolução',
     'resolutions' => 'Resoluções',
     'reward' => 'Recompensar',
-    'reward-desc' => 'Quantos pontos de bônus você gostaria de oferecer como recompensa? Mínimo de 100 BP',
+    'reward-desc' => 'Quantos pontos de bônus você gostaria de oferecer como recompensa? Mínimo de :min BP',
     'reward-from' => 'De',
     'title' => 'Título',
     'torrent-hash' => 'Hash do torrent',

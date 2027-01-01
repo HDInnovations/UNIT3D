@@ -137,7 +137,7 @@ test('store returns an ok response', function (): void {
             'type_id'              => $torrentRequest->type_id,
             'resolution_id'        => $torrentRequest->resolution_id,
             'description'          => $torrentRequest->description,
-            'bounty'               => 1000,
+            'bounty'               => config('other.bon.min-bounty'),
             'anon'                 => $torrentRequest->anon,
         ])
         ->assertRedirectToRoute('requests.index')
@@ -155,7 +155,7 @@ test('store returns an ok response', function (): void {
         'type_id'        => $torrentRequest->type_id,
         'resolution_id'  => $torrentRequest->resolution_id,
         'description'    => $torrentRequest->description,
-        'bounty'         => 1000,
+        'bounty'         => config('other.bon.min-bounty'),
         'anon'           => $torrentRequest->anon,
     ]);
 });

@@ -59,7 +59,7 @@ return [
     'reset-confirmation' => 'Segur que vols restablir aquesta sol·licitud',
     'reset-request' => 'Restableix aquesta sol·licitud',
     'reward' => 'Recompensa',
-    'reward-desc' => 'Quants punts de bonificació vols oferir com a recompensa? Mínim 100 BP',
+    'reward-desc' => 'Quants punts de bonificació vols oferir com a recompensa? Mínim :min BP',
     'reward-from' => 'De',
     'title' => 'Títol',
     'torrent-hash' => 'Hash del torrent',

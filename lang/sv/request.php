@@ -59,7 +59,7 @@ return [
     'reset-confirmation' => 'Vill du verkligen återställa den här begäran?',
     'reset-request' => 'Återställ den här begäran',
     'reward' => 'Pris',
-    'reward-desc' => 'Hur många bonuspoäng vill du ge i belöning? Minst 100 BP',
+    'reward-desc' => 'Hur många bonuspoäng vill du ge i belöning? Minst :min BP',
     'reward-from' => 'Från',
     'title' => 'Titel',
     'torrent-hash' => 'Torrenthash',
