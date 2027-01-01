@@ -50,6 +50,6 @@ class AutoRemoveExpiredBlockedIps extends Command
 
         cache()->forget('blocked-ips');
 
-        $this->info('Removed expired blocked ips in '.now()->diffInSeconds($start).' s.');
+        $this->info('Removed expired blocked ips in '.(int) now()->diffInSeconds($start, true).' s.');
     }
 }
