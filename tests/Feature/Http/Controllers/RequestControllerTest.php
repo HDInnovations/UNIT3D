@@ -15,6 +15,7 @@ declare(strict_types=1);
  */
 
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\Resolution;
 use App\Models\TorrentRequest;
 use App\Models\Type;
@@ -44,6 +45,18 @@ test('create returns an ok response', function (): void {
         ->assertViewHas('mal')
         ->assertViewHas('tvdb')
         ->assertViewHas('igdb');
+});
+
+test('destroy deletes the request comments', function (): void {
+    $torrentRequest = TorrentRequest::factory()->create();
+    $comment = Comment::factory()->for($torrentRequest, 'commentable')->create();
+    $user = User::factory()->moderator()->create();
+
+    $this->actingAs($user)->delete(route('requests.destroy', [$torrentRequest]))
+        ->assertRedirectToRoute('requests.index');
+
+    $this->assertModelMissing($torrentRequest);
+    $this->assertModelMissing($comment);
 });
 
 test('destroy returns an ok response', function (): void {

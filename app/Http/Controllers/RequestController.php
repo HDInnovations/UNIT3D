@@ -246,6 +246,7 @@ class RequestController extends Controller
         );
 
         $torrentRequest->bounties()->delete();
+        $torrentRequest->comments()->delete();
         $torrentRequest->delete();
 
         return to_route('requests.index')
