@@ -234,4 +234,5 @@ return [
     'trending' => 'Trendar',
     'wished' => 'Önskad',
     'test' => 'test',
+    'reports' => 'Rapporter',
 ];
