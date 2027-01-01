@@ -19,8 +19,10 @@ namespace App\Http\Livewire;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\User;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 class AttachmentUpload extends Component
@@ -29,12 +31,11 @@ class AttachmentUpload extends Component
 
     public ?User $user = null;
 
+    #[Locked]
     public ?int $ticket = null;
 
     #[Validate('image|max:1024')]
-    public $attachment;
-
-    public $storedImage;
+    public ?TemporaryUploadedFile $attachment = null;
 
     final public function mount(int $id): void
     {
@@ -46,11 +47,11 @@ class AttachmentUpload extends Component
     {
         $this->validate();
 
-        $ticket = Ticket::find($this->ticket);
+        $ticket = Ticket::query()->find($this->ticket);
 
         abort_unless($ticket->user_id === $this->user->id || $this->user->group->is_modo, 403);
 
-        $fileName = uniqid('', true).'.'.$this->attachment->getClientOriginalExtension();
+        $fileName = uniqid('', true).'.'.$this->attachment->extension();
 
         $this->attachment->storeAs('', $fileName, 'attachment-files');
 
@@ -70,7 +71,7 @@ class AttachmentUpload extends Component
      */
     protected \Illuminate\Database\Eloquent\Collection $attachments {
         get {
-            $ticket = Ticket::find($this->ticket);
+            $ticket = Ticket::query()->find($this->ticket);
 
             abort_unless($ticket->user_id === $this->user->id || $this->user->group->is_modo, 403);
 

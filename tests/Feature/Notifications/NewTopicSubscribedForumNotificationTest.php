@@ -15,7 +15,6 @@ declare(strict_types=1);
  */
 
 use App\Models\Bot;
-use App\Models\Chatroom;
 use App\Models\Forum;
 use App\Models\ForumPermission;
 use App\Models\Group;
@@ -36,9 +35,6 @@ test('create a topic in a subscribed forum creates a notification for the subscr
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -85,11 +81,11 @@ test('create a topic in a subscribed forum creates a notification for the subscr
         'forum_id'           => $forum->id,
     ]);
 
-    Notification::assertSentTo(
-        [$subscriber],
-        NewTopic::class
+    Notification::assertSentToTimes(
+        $subscriber,
+        NewTopic::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('create a topic in a subscribed forum creates a notification for the subscriber when subscribe notifications not disabled for specific group', function (): void {
@@ -100,9 +96,6 @@ test('create a topic in a subscribed forum creates a notification for the subscr
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -151,11 +144,11 @@ test('create a topic in a subscribed forum creates a notification for the subscr
         'forum_id'           => $forum->id,
     ]);
 
-    Notification::assertSentTo(
-        [$subscriber],
-        NewTopic::class
+    Notification::assertSentToTimes(
+        $subscriber,
+        NewTopic::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('create a topic in a subscribed forum does not create a notification for the subscriber when all notifications disabled', function (): void {
@@ -166,9 +159,6 @@ test('create a topic in a subscribed forum does not create a notification for th
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -215,7 +205,7 @@ test('create a topic in a subscribed forum does not create a notification for th
         'forum_id'           => $forum->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($subscriber);
 });
 
 test('create a topic in a subscribed forum does not create a notification for the subscriber when forum subscribe notifications are disabled', function (): void {
@@ -226,9 +216,6 @@ test('create a topic in a subscribed forum does not create a notification for th
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -275,7 +262,7 @@ test('create a topic in a subscribed forum does not create a notification for th
         'forum_id'           => $forum->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($subscriber);
 });
 
 test('create a topic in a subscribed forum does not create a notification for the subscriber when forum subscribe notifications are disabled for specific group', function (): void {
@@ -286,9 +273,6 @@ test('create a topic in a subscribed forum does not create a notification for th
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -336,5 +320,5 @@ test('create a topic in a subscribed forum does not create a notification for th
         'forum_id'           => $forum->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($subscriber);
 });

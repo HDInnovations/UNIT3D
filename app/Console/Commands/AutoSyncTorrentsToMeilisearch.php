@@ -19,7 +19,6 @@ namespace App\Console\Commands;
 use App\Models\Torrent;
 use Exception;
 use Illuminate\Console\Command;
-use Meilisearch\Client;
 
 class AutoSyncTorrentsToMeilisearch extends Command
 {
@@ -46,29 +45,20 @@ class AutoSyncTorrentsToMeilisearch extends Command
     {
         $start = now();
 
-        $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
-
-        $index = $client->getIndex(config('scout.prefix').'torrents');
-
-        $index->updatePagination([
-            'maxTotalHits' => max(1, Torrent::query()->count()) + 1000,
-        ]);
-
         if ($this->option('wipe')) {
             Torrent::removeAllFromSearch();
             Torrent::query()->selectRaw(Torrent::SEARCHABLE)->searchable();
         } else {
-            // Reindex torrents that were updated since the start of the most
-            // recently finished 15-minute period (since this cron job runs
-            // every 15 minutes, but might be delayed by a few seconds/minutes
-            // each time)
-            $since = now()->startOfHour()->addMinutes(15 * (intdiv((int) now()->diffInMinutes(now()->startOfHour(), true), 15) - 1));
+            // Reindex torrents updated since the last sync started, or every torrent if no sync has finished yet
+            $lastSyncedAt = cache()->get('meilisearch:torrents:last-synced-at');
 
             Torrent::query()
                 ->selectRaw(Torrent::SEARCHABLE)
-                ->where('updated_at', '>', $since)
+                ->when($lastSyncedAt !== null, fn ($query) => $query->where('updated_at', '>=', $lastSyncedAt))
                 ->searchable();
         }
+
+        cache()->forever('meilisearch:torrents:last-synced-at', $start);
 
         $this->comment('Synced all torrents to Meilisearch in '.((int) now()->diffInMilliseconds($start, true) / 1000).' seconds.');
     }

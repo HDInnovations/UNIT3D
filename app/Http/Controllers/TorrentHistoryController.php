@@ -29,13 +29,19 @@ class TorrentHistoryController extends Controller
     public function index(int $id, Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('torrent.history', [
-            'torrent'   => Torrent::withoutGlobalScope(ApprovedScope::class)->findOrFail($id),
+            'torrent'   => Torrent::query()->withoutGlobalScope(ApprovedScope::class)->findOrFail($id),
             'histories' => History::query()
                 ->with(['user.group'])
                 ->where('torrent_id', '=', $id)
                 ->orderByRaw('user_id = ? DESC', [$request->user()->id])
                 ->latest()
-                ->get(),
+                ->orderBy('user_id')
+                ->paginate(25),
+            'totals' => History::query()
+                ->where('torrent_id', '=', $id)
+                ->selectRaw('COALESCE(SUM(actual_uploaded), 0) as uploaded')
+                ->selectRaw('COALESCE(SUM(actual_downloaded), 0) as downloaded')
+                ->first(),
         ]);
     }
 }

@@ -30,15 +30,20 @@ use App\Achievements\UserMadeComment;
 use App\Achievements\UserMadeTenComments;
 use App\Enums\ModerationStatus;
 use App\Models\Article;
+use App\Models\Category;
+use App\Models\Chatroom;
+use App\Models\IgdbGame;
 use App\Models\TmdbCollection;
+use App\Models\TmdbMovie;
+use App\Models\TmdbTv;
 use App\Models\Playlist;
 use App\Models\Ticket;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
 use App\Models\User;
+use App\Notifications\Chatbox\CommentCreate;
 use App\Notifications\NewComment;
 use App\Notifications\NewCommentTag;
-use App\Repositories\ChatRepository;
 use App\Traits\CastLivewireProperties;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Attributes\Validate;
@@ -51,11 +56,11 @@ class Comments extends Component
 
     use WithPagination;
 
-    protected ChatRepository $chatRepository;
-
     public ?User $user;
 
-    public null|Article|TmdbCollection|Playlist|Ticket|Torrent|TorrentRequest $model;
+    public null|Article|IgdbGame|Playlist|Ticket|TmdbCollection|TmdbMovie|TmdbTv|Torrent|TorrentRequest $model;
+
+    public ?Category $category = null;
 
     public bool $anon = false;
 
@@ -77,11 +82,6 @@ class Comments extends Component
     protected $validationAttributes = [
         'newCommentState' => 'comment',
     ];
-
-    final public function boot(ChatRepository $chatRepository): void
-    {
-        $this->chatRepository = $chatRepository;
-    }
 
     final public function mount(): void
     {
@@ -129,51 +129,37 @@ class Comments extends Component
         switch ($this->model::class) {
             case Ticket::class:
                 // Notify assigned staff if needed
-                User::find($this->model->staff_id)?->notify(new NewComment($this->model, $comment));
+                if ($this->model->staff_id !== null) {
+                    $staff = User::query()->with('group')->find($this->model->staff_id);
+
+                    if ($staff !== null && $staff->group->is_modo) {
+                        $staff->notify(new NewComment($this->model, $comment));
+                    } else {
+                        // Staff has been demoted since ticket was assigned, do not notify
+                        $this->model->update(['staff_id' => null]);
+                    }
+                }
 
                 // Notify ticket creator if needed
-                User::find($this->model->user_id)?->notify(new NewComment($this->model, $comment));
+                User::query()->find($this->model->user_id)?->notify(new NewComment($this->model, $comment));
 
                 break;
             case Article::class:
             case Playlist::class:
             case TorrentRequest::class:
             case Torrent::class:
-                User::find($this->model->user_id)?->notify(new NewComment($this->model, $comment));
+                User::query()->find($this->model->user_id)?->notify(new NewComment($this->model, $comment));
 
                 break;
         }
 
         // User Tagged Notification
-        $users = User::whereIn('username', $this->taggedUsers())->get();
+        $users = User::query()->whereIn('username', $this->taggedUsers())->get();
         Notification::sendNow($users, new NewCommentTag($this->model, $comment));
 
         if (!$this->model instanceof Ticket) {
             // Auto Shout
-            $username = $comment->anon ? 'An anonymous user' : '[url='.href_profile($this->user).']'.$this->user->username.'[/url]';
-
-            switch ($this->model::class) {
-                case Article::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Article [url='.href_article($this->model).']'.$this->model->title.'[/url]');
-
-                    break;
-                case TmdbCollection::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Collection [url='.href_collection($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-                case Playlist::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Playlist [url='.href_playlist($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-                case TorrentRequest::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Torrent Request [url='.href_request($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-                case Torrent::class:
-                    $this->chatRepository->systemMessage($username.' has left a comment on Torrent [url='.href_torrent($this->model).']'.$this->model->name.'[/url]');
-
-                    break;
-            }
+            Chatroom::systemChatroom()->notify(new CommentCreate($comment, $this->category));
 
             // Achievements
             if (!$comment->anon) {

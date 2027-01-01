@@ -16,8 +16,10 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Notification;
+use Override;
 
 /** @extends Factory<Notification> */
 class NotificationFactory extends Factory
@@ -30,13 +32,14 @@ class NotificationFactory extends Factory
     /**
      * Define the model's default state.
      */
+    #[Override]
     public function definition(): array
     {
         return [
-            'id'              => $this->faker->unique()->word(),
+            'id'              => $this->faker->uuid(),
             'type'            => $this->faker->word(),
-            'notifiable_id'   => $this->faker->randomDigitNotNull(),
-            'notifiable_type' => $this->faker->word(),
+            'notifiable_id'   => User::factory(),
+            'notifiable_type' => User::class,
             'data'            => $this->faker->text(),
             'read_at'         => $this->faker->dateTime(),
         ];

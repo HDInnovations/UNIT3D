@@ -16,11 +16,11 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Models\Scopes\ApprovedScope;
 use App\Models\Torrent;
 use App\Services\Unit3dAnnounce;
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -47,7 +47,7 @@ class AutoRemoveTimedTorrentBuffs extends Command
      */
     final public function handle(): void
     {
-        $flTorrents = Torrent::whereNotNull('fl_until')->where('fl_until', '<', Carbon::now())->get();
+        $flTorrents = Torrent::query()->whereNotNull('fl_until')->where('fl_until', '<', now())->get();
 
         foreach ($flTorrents as $torrent) {
             $torrent->update([
@@ -59,7 +59,7 @@ class AutoRemoveTimedTorrentBuffs extends Command
             Unit3dAnnounce::addTorrent($torrent);
         }
 
-        $duTorrents = Torrent::whereNotNull('du_until')->where('du_until', '<', Carbon::now())->get();
+        $duTorrents = Torrent::query()->whereNotNull('du_until')->where('du_until', '<', now())->get();
 
         foreach ($duTorrents as $torrent) {
             $torrent->update([
@@ -71,13 +71,21 @@ class AutoRemoveTimedTorrentBuffs extends Command
             Unit3dAnnounce::addTorrent($torrent);
         }
 
-        Torrent::query()
-            ->whereNotNull('bumped_at')
-            ->where('bumped_at', '<', now()->subWeek())
-            ->whereColumn('bumped_at', '!=', 'created_at')
+        // Find the expired bumps from the bumped_at and created_at index alone, so only those torrents are read and locked
+        DB::transaction(fn () => Torrent::query()
+            ->joinSub(
+                Torrent::query()
+                    ->withoutGlobalScope(ApprovedScope::class)
+                    ->select('id')
+                    ->whereNotNull('bumped_at')
+                    ->where('bumped_at', '<', now()->subWeek())
+                    ->whereColumn('bumped_at', '!=', 'created_at'),
+                'expired_bumps',
+                fn ($join) => $join->on('expired_bumps.id', '=', 'torrents.id')
+            )
             ->update([
-                'bumped_at' => DB::raw('created_at'),
-            ]);
+                'torrents.bumped_at' => DB::raw('torrents.created_at'),
+            ]), 5);
 
         $this->comment('Automated removal of expired torrent buffs command complete');
     }

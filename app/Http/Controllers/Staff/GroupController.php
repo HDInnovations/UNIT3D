@@ -23,7 +23,6 @@ use App\Models\ForumCategory;
 use App\Models\Group;
 use App\Services\Unit3dAnnounce;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Str;
 
 /**
  * @see \Tests\Feature\Http\Controllers\Staff\GroupControllerTest
@@ -36,7 +35,7 @@ class GroupController extends Controller
     public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.group.index', [
-            'groups' => Group::orderBy('position')->get(),
+            'groups' => Group::query()->orderBy('position')->get(),
         ]);
     }
 
@@ -60,9 +59,9 @@ class GroupController extends Controller
      */
     public function store(StoreGroupRequest $request): \Illuminate\Http\RedirectResponse
     {
-        $group = Group::create(['slug' => Str::slug($request->validated('group.name'))] + $request->validated('group'));
+        $group = Group::query()->create($request->group->toArray());
 
-        $group->permissions()->upsert($request->validated('permissions'), ['forum_id', 'group_id']);
+        $group->permissions()->upsert($request->permissions->toArray(), ['forum_id', 'group_id']);
 
         Unit3dAnnounce::addGroup($group);
 
@@ -91,9 +90,9 @@ class GroupController extends Controller
      */
     public function update(UpdateGroupRequest $request, Group $group): \Illuminate\Http\RedirectResponse
     {
-        $group->update(['slug' => Str::slug($request->validated('group.name'))] + $request->validated('group'));
+        $group->update($request->group->toArray());
 
-        $group->permissions()->upsert($request->validated('permissions'), ['forum_id', 'group_id']);
+        $group->permissions()->upsert($request->permissions->toArray(), ['forum_id', 'group_id']);
 
         cache()->forget('group:'.$group->id);
 
@@ -113,7 +112,7 @@ class GroupController extends Controller
                 ->with('error', 'Cannot delete system required group: '.$group->name);
         }
 
-        if ($group->users()->exists()) {
+        if ($group->users()->withoutGlobalScopes()->exists()) {
             $userIds = $group->users()->pluck('id')->toArray();
 
             $defaultGroup = Group::query()
@@ -126,9 +125,11 @@ class GroupController extends Controller
                     ->with('error', 'Cannot find default User group to reassign users.');
             }
 
-            $group->users()->update(['group_id' => $defaultGroup->id]);
+            $group->users()->withoutGlobalScopes()->update(['group_id' => $defaultGroup->id]);
 
-            Artisan::call('auto:group', ['user_ids' => $userIds]);
+            if ($userIds !== []) {
+                Artisan::call('auto:group', ['user_ids' => $userIds]);
+            }
         }
 
         Unit3dAnnounce::removeGroup($group);

@@ -186,7 +186,7 @@ class Bbcode
                 'openBbcode'  => '/^\[code\]/i',
                 'closeBbcode' => '[/code]',
                 'openHtml'    => '<div class="bbcode-rendered__clipboard" x-data="clipboardButton"><pre><code>',
-                'closeHtml'   => '</code></pre><div class="bbcode-rendered__clipboard-container"><button class="bbcode-rendered__clipboard-button" x-bind="button"><i class="fa fa-clone"></i></button></div></div>',
+                'closeHtml'   => '</code></pre><div class="bbcode-rendered__clipboard-container"><button type="button" class="bbcode-rendered__clipboard-button" x-bind="button"><i class="fa fa-clone"></i></button></div></div>',
                 'block'       => true,
             ],
             'pre' => [
@@ -336,7 +336,7 @@ class Bbcode
         $source = preg_replace_callback(
             '/\[comparison=(.*?)]\s*(.*?)\s*\[\/comparison]/is',
             function ($matches) {
-                $comparates = preg_split('/\s*,\s*/', $matches[1]);
+                $comparates = preg_split('/\s*,\s*/', htmlspecialchars_decode($matches[1], ENT_QUOTES | ENT_HTML5));
                 $urls = preg_split('/\s*(?:,|\s)\s*/', $matches[2]);
 
                 if ($comparates === false || $urls === false) {

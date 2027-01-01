@@ -22,6 +22,7 @@ use App\Models\Group;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
+use Override;
 use Str;
 
 /** @extends Factory<User> */
@@ -35,6 +36,7 @@ class UserFactory extends Factory
     /**
      * Define the model's default state.
      */
+    #[Override]
     public function definition(): array
     {
         return [
@@ -56,30 +58,34 @@ class UserFactory extends Factory
             'hitandruns'        => $this->faker->randomNumber(),
             'rsskey'            => md5(random_bytes(60)),
             'chatroom_id'       => Chatroom::factory(),
-            'read_rules'        => $this->faker->boolean(),
-            'can_chat'          => $this->faker->boolean(),
-            'can_comment'       => $this->faker->boolean(),
-            'can_download'      => $this->faker->boolean(),
-            'can_request'       => $this->faker->boolean(),
-            'can_invite'        => $this->faker->boolean(),
-            'can_upload'        => $this->faker->boolean(),
+            'read_rules'        => true,
+            'can_chat'          => null,
+            'can_comment'       => null,
+            'can_download'      => true,
+            'can_request'       => null,
+            'can_invite'        => null,
+            'can_upload'        => null,
             'remember_token'    => Str::random(10),
-            'api_token'         => $this->faker->uuid(),
             'last_login'        => $this->faker->dateTime(),
             'last_action'       => $this->faker->dateTime(),
             //'disabled_at'         => $this->faker->dateTime(),
             //'deleted_by'          => \App\Models\User::factory(),
             'chat_status_id' => ChatStatus::factory(),
-            'own_flushes'    => $this->faker->boolean(),
+            'own_flushes'    => 2,
         ];
     }
 
     public function system(): self
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $_attributes) => [
             'id'       => User::SYSTEM_USER_ID,
             'email'    => config('unit3d.default-owner-email'),
             'group_id' => 9,
         ]);
+    }
+
+    public function moderator(): static
+    {
+        return $this->for(Group::factory()->moderator());
     }
 }

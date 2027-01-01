@@ -18,6 +18,7 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\TmdbTv;
+use Override;
 
 /** @extends Factory<TmdbTv> */
 class TmdbTvFactory extends Factory
@@ -30,6 +31,7 @@ class TmdbTvFactory extends Factory
     /**
      * Define the model's default state.
      */
+    #[Override]
     public function definition(): array
     {
         return [
@@ -45,12 +47,12 @@ class TmdbTvFactory extends Factory
             'count_total_episodes'    => $this->faker->randomNumber(),
             'number_of_seasons'       => $this->faker->randomNumber(),
             'episode_run_time'        => $this->faker->word(),
-            'first_air_date'          => $this->faker->word(),
+            'first_air_date'          => $this->faker->date(),
             'status'                  => $this->faker->word(),
             'homepage'                => $this->faker->word(),
             'in_production'           => $this->faker->boolean(),
-            'last_air_date'           => $this->faker->word(),
-            'next_episode_to_air'     => $this->faker->word(),
+            'last_air_date'           => $this->faker->date(),
+            'next_episode_to_air'     => $this->faker->date(),
             'origin_country'          => $this->faker->word(),
             'original_language'       => $this->faker->word(),
             'original_name'           => $this->faker->word(),

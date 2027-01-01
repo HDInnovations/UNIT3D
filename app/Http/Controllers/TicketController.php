@@ -18,9 +18,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTicketRequest;
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use App\Models\TicketCategory;
 use App\Models\TicketPriority;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller
 {
@@ -38,8 +40,8 @@ class TicketController extends Controller
     final public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         return view('ticket.create', [
-            'categories' => TicketCategory::orderBy('position')->get(),
-            'priorities' => TicketPriority::orderBy('position')->get(),
+            'categories' => TicketCategory::query()->orderBy('position')->get(),
+            'priorities' => TicketPriority::query()->orderBy('position')->get(),
         ]);
     }
 
@@ -48,10 +50,19 @@ class TicketController extends Controller
      */
     final public function store(StoreTicketRequest $request): \Illuminate\Http\RedirectResponse
     {
-        $ticket = Ticket::create(['user_id' => $request->user()->id] + $request->validated());
+        $ticket = Ticket::query()->create($request->except('attachments')->toArray());
 
-        if ($request->hasFile('attachments')) {
-            TicketAttachmentController::storeTicketAttachments($request, $ticket, $request->user());
+        foreach ($request->attachments as $file) {
+            $fileName = uniqid('', true).'.'.$file->extension();
+            $file->storeAs('', $fileName, 'attachment-files');
+
+            TicketAttachment::create([
+                'user_id'        => $request->userId,
+                'ticket_id'      => $ticket->id,
+                'file_name'      => $fileName,
+                'file_size'      => $file->getSize(),
+                'file_extension' => $file->getMimeType(),
+            ]);
         }
 
         return to_route('tickets.show', ['ticket' => $ticket])
@@ -94,6 +105,7 @@ class TicketController extends Controller
 
         $ticket->notes()->delete();
         $ticket->comments()->delete();
+        Storage::disk('attachment-files')->delete($ticket->attachments()->pluck('file_name')->all());
         $ticket->attachments()->delete();
         $ticket->delete();
 
@@ -122,6 +134,6 @@ class TicketController extends Controller
         ]);
 
         return to_route('tickets.show', ['ticket' => $ticket])
-            ->with('success', trans('ticket.reopened-success'));
+            ->with('success', trans('ticket.reopen-success'));
     }
 }

@@ -38,6 +38,9 @@ class TorrentDownloadSearch extends Component
     public string $torrentName = '';
 
     #[Url(history: true)]
+    public string $torrentId = '';
+
+    #[Url(history: true)]
     public string $username = '';
 
     #[Url(history: true)]
@@ -90,6 +93,7 @@ class TorrentDownloadSearch extends Component
                 'torrent:id,name'
             ])
             ->when($this->torrentName !== '', fn ($query) => $query->whereRelation('torrent', 'name', 'LIKE', '%'.$this->torrentName.'%'))
+            ->when($this->torrentId !== '', fn ($query) => $query->where('torrent_id', '=', $this->torrentId))
             ->when($this->username !== '', fn ($query) => $query->whereRelation('user', 'username', '=', $this->username))
             ->when($this->torrentDownloadType !== '', fn ($query) => $query->where('type', 'LIKE', '%'.$this->torrentDownloadType.'%'))
             ->when($this->sortField !== '', fn ($query) => $query->orderBy($this->sortField, $this->sortDirection))
@@ -110,7 +114,7 @@ class TorrentDownloadSearch extends Component
                         'created_at_max' => 'datetime',
                     ])
             )
-            ->paginate($this->perPage);
+            ->paginate(min($this->perPage, 100));
     }
 
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application

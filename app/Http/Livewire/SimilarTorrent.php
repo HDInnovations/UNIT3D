@@ -18,12 +18,11 @@ namespace App\Http\Livewire;
 
 use App\DTO\TorrentSearchFiltersDTO;
 use App\Models\Category;
-use App\Models\Distributor;
 use App\Models\History;
 use App\Models\IgdbGame;
+use App\Models\PersonalFreeleech;
 use App\Models\PlaylistCategory;
 use App\Models\TmdbMovie;
-use App\Models\Region;
 use App\Models\Resolution;
 use App\Models\Torrent;
 use App\Models\TorrentRequest;
@@ -35,7 +34,9 @@ use App\Services\Unit3dAnnounce;
 use App\Traits\CastLivewireProperties;
 use App\Traits\LivewireSort;
 use App\Traits\TorrentMeta;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -49,11 +50,11 @@ class SimilarTorrent extends Component
 
     public TmdbMovie|TmdbTv|IgdbGame $work;
 
+    #[Locked]
     public ?int $tmdbId;
 
+    #[Locked]
     public ?int $igdbId;
-
-    public string $reason;
 
     #[Url(history: true)]
     public string $name = '';
@@ -181,7 +182,7 @@ class SimilarTorrent extends Component
     #TODO: Update URL attributes once Livewire 3 fixes upstream bug. See: https://github.com/livewire/livewire/discussions/7746
 
     /**
-     * @var array<int, bool>
+     * @var array<mixed>
      */
     public array $checked = [];
 
@@ -194,13 +195,6 @@ class SimilarTorrent extends Component
 
     #[Url(history: true)]
     public string $sortDirection = 'desc';
-
-    /**
-     * @var array<string>
-     */
-    protected $listeners = [
-        'destroy' => 'deleteRecords'
-    ];
 
     final public function boot(): void
     {
@@ -218,7 +212,7 @@ class SimilarTorrent extends Component
 
     final public function updatedSelectPage(bool $value): void
     {
-        $this->checked = $value ? collect($this->torrents)->flatten()->pluck('id')->toArray() : [];
+        $this->checked = $value ? collect($this->torrents)->flatten()->whereInstanceOf(Torrent::class)->pluck('id')->toArray() : [];
     }
 
     final public function updatedChecked(): void
@@ -294,7 +288,7 @@ class SimilarTorrent extends Component
                     name: $this->name,
                     description: $this->description,
                     mediainfo: $this->mediainfo,
-                    keywords: $this->keywords ? array_map('trim', explode(',', $this->keywords)) : [],
+                    keywords: $this->keywords ? array_map(trim(...), explode(',', $this->keywords)) : [],
                     uploader: $this->uploader,
                     episodeNumber: $this->episodeNumber,
                     seasonNumber: $this->seasonNumber,
@@ -348,7 +342,8 @@ class SimilarTorrent extends Component
      * @var \Illuminate\Database\Eloquent\Collection<int, TorrentRequest>
      */
     final protected \Illuminate\Database\Eloquent\Collection $torrentRequests {
-        get => TorrentRequest::with(['user:id,username,group_id', 'user.group', 'category', 'type', 'resolution'])
+        get => TorrentRequest::query()
+            ->with(['user:id,username,group_id', 'user.group', 'category', 'type', 'resolution'])
             ->withCount(['comments'])
             ->withExists('claim')
             ->when($this->category->movie_meta, fn ($query) => $query->where('tmdb_movie_id', '=', $this->tmdbId))
@@ -391,7 +386,7 @@ class SimilarTorrent extends Component
     }
 
     /**
-     * @var ?\Illuminate\Database\Eloquent\Collection<int, TmdbMovie>
+     * @var ?\Illuminate\Database\Eloquent\Collection<int, TmdbMovie&object{pivot: \Illuminate\Database\Eloquent\Relations\Pivot}>
      */
     final protected ?\Illuminate\Database\Eloquent\Collection $collectionMovies {
         get => $this->work instanceof TmdbMovie ? $this->work->collections()->first()?->movies()->get() : null;
@@ -405,18 +400,18 @@ class SimilarTorrent extends Component
             return;
         }
 
-        $torrents = Torrent::whereKey($this->checked)->pluck('name')->toArray();
+        $torrents = Torrent::query()->whereKey($this->checked)->pluck('name')->toArray();
         $names = $torrents;
         $this->dispatch(
             'swal:confirm',
             type: 'warning',
             message: 'Are you sure?',
             body: 'If deleted, you will not be able to recover the following files!'.nl2br("\n")
-                        .nl2br(implode("\n", $names)),
+                        .nl2br(implode("\n", array_map(e(...), $names))),
         );
     }
 
-    final public function deleteRecords(): void
+    final public function deleteRecords(string $reason): void
     {
         if (!auth()->user()->group->is_modo) {
             $this->dispatch('error', type: 'error', message: 'Permission denied!');
@@ -424,17 +419,17 @@ class SimilarTorrent extends Component
             return;
         }
 
-        $torrents = Torrent::whereKey($this->checked)->get();
+        $torrents = Torrent::query()->whereKey($this->checked)->get();
         $users = [];
         $title = match (true) {
-            $this->category->movie_meta => ($movie = TmdbMovie::find($this->tmdbId))->title.($movie->release_date === null ? '' : ' ('.$movie->release_date->format('Y').')'),
-            $this->category->tv_meta    => ($tv = TmdbTv::find($this->tmdbId))->name.($tv->first_air_date === null ? '' : ' ('.$tv->first_air_date->format('Y').')'),
-            $this->category->game_meta  => ($game = IgdbGame::find($this->igdbId))->name.($game->first_release_date === null ? '' : ' ('.$game->first_release_date->format('Y').')'),
+            $this->category->movie_meta => ($movie = TmdbMovie::query()->find($this->tmdbId))->title.($movie->release_date === null ? '' : ' ('.$movie->release_date->format('Y').')'),
+            $this->category->tv_meta    => ($tv = TmdbTv::query()->find($this->tmdbId))->name.($tv->first_air_date === null ? '' : ' ('.$tv->first_air_date->format('Y').')'),
+            $this->category->game_meta  => ($game = IgdbGame::query()->find($this->igdbId))->name.($game->first_release_date === null ? '' : ' ('.$game->first_release_date->format('Y').')'),
             default                     => $torrents->pluck('name')->join(', '),
         };
 
         foreach ($torrents as $torrent) {
-            foreach (History::where('torrent_id', '=', $torrent->id)->get() as $pm) {
+            foreach (History::query()->where('torrent_id', '=', $torrent->id)->get() as $pm) {
                 if (!\in_array($pm->user_id, $users)) {
                     $users[] = $pm->user_id;
                 }
@@ -449,14 +444,15 @@ class SimilarTorrent extends Component
             cache()->forget(\sprintf('torrent:%s', $torrent->info_hash));
 
             $torrent->comments()->delete();
-            $torrent->peers()->delete();
-            $torrent->history()->delete();
+            DB::transaction(fn () => $torrent->peers()->delete(), 5);
+            DB::transaction(fn () => $torrent->history()->delete(), 5);
             $torrent->warnings()->delete();
             $torrent->files()->delete();
             $torrent->playlists()->detach();
             $torrent->subtitles()->delete();
             $torrent->resurrections()->delete();
             $torrent->featured()->delete();
+            $torrent->reseeds()->delete();
 
             $freeleechTokens = $torrent->freeleechTokens();
 
@@ -475,7 +471,7 @@ class SimilarTorrent extends Component
 
         Notification::send(
             array_map(fn ($userId) => new User(['id' => $userId]), $users),
-            new TorrentsDeleted($torrents, $title, $this->reason)
+            new TorrentsDeleted($torrents, $title, $reason)
         );
 
         $this->checked = [];
@@ -490,7 +486,7 @@ class SimilarTorrent extends Component
     }
 
     final protected bool $personalFreeleech {
-        get => cache()->get('personal_freeleech:'.auth()->id()) ?? false;
+        get => PersonalFreeleech::query()->where('user_id', '=', auth()->id())->exists();
     }
 
     /**
@@ -515,28 +511,6 @@ class SimilarTorrent extends Component
         );
     }
 
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, Region>
-     */
-    final protected \Illuminate\Database\Eloquent\Collection $regions {
-        get => cache()->flexible(
-            'regions',
-            [3600, 3600 * 2],
-            fn () => Region::query()->orderBy('position')->get(),
-        );
-    }
-
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, Distributor>
-     */
-    final protected \Illuminate\Database\Eloquent\Collection $distributors {
-        get => cache()->flexible(
-            'distributors',
-            [3600, 3600 * 2],
-            fn () => Distributor::query()->orderBy('name')->get(),
-        );
-    }
-
     final public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Contracts\Foundation\Application
     {
         return view('livewire.similar-torrent', [
@@ -547,8 +521,6 @@ class SimilarTorrent extends Component
             'media'              => $this->work,
             'types'              => $this->types,
             'resolutions'        => $this->resolutions,
-            'regions'            => $this->regions,
-            'distributors'       => $this->distributors,
             'playlistCategories' => $this->playlistCategories,
             'collectionMovies'   => $this->collectionMovies,
         ]);

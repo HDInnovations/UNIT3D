@@ -17,9 +17,9 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\History;
+use App\Models\User;
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -46,13 +46,11 @@ class AutoRefundDownload extends Command
      */
     final public function handle(): void
     {
-        $now = Carbon::now();
         $MIN_SEEDTIME = config('hitrun.seedtime');
         $FULL_REFUND_SEEDTIME = 12 * 30 * 24 * 60 * 60 + $MIN_SEEDTIME;
         $COMMAND_RUN_PERIOD = 24 * 60 * 60; // This command is run every 24 hours
 
-        History::query()
-            ->selectRaw('LEAST(1, history.seedtime / ?) * torrents.size - history.refunded_download as refunded_download_delta', [$FULL_REFUND_SEEDTIME])
+        $refundableHistories = History::query()
             ->join('torrents', 'torrents.id', '=', 'history.torrent_id')
             ->join('users', 'users.id', '=', 'history.user_id')
             ->join('groups', 'groups.id', '=', 'users.group_id')
@@ -60,18 +58,51 @@ class AutoRefundDownload extends Command
             ->where('history.seeder', '=', 1)
             ->where('history.seedtime', '>=', $MIN_SEEDTIME)
             ->where('history.seedtime', '<=', $FULL_REFUND_SEEDTIME + $MIN_SEEDTIME + $COMMAND_RUN_PERIOD)
-            ->where('history.created_at', '<=', $now->copy()->subSeconds($MIN_SEEDTIME))
+            ->where('history.created_at', '<=', now()->subSeconds($MIN_SEEDTIME))
             ->whereColumn('torrents.user_id', '!=', 'history.user_id')
             ->when(!config('other.refundable'), fn ($query) => $query->where(
                 fn ($query) => $query
                     ->where('groups.is_refundable', '=', true)
                     ->orWhere('torrents.refundable', '=', true)
-            ))
-            ->update([
-                'history.refunded_download' => DB::raw('history.refunded_download + (@delta := LEAST(1, history.seedtime / '.(int) $FULL_REFUND_SEEDTIME.') * torrents.size - history.refunded_download)'),
-                'users.downloaded'          => DB::raw('GREATEST(0, users.downloaded - @delta)'),
-                'history.updated_at'        => DB::raw('history.updated_at'),
-            ]);
+            ));
+
+        $refundedDownloadDelta = 'LEAST(history.downloaded, LEAST(1, history.seedtime / '.(int) $FULL_REFUND_SEEDTIME.') * torrents.size) - history.refunded_download';
+
+        // Batched by user so each transaction only briefly locks the rows the announce also writes
+        $refundableHistories->clone()
+            ->distinct()
+            ->orderBy('history.user_id')
+            ->pluck('history.user_id')
+            ->chunk(1000)
+            ->each(fn ($userIds) => DB::transaction(function () use ($refundableHistories, $refundedDownloadDelta, $userIds): void {
+                $histories = $refundableHistories->clone()->whereIn('history.user_id', $userIds);
+
+                // Refund each user the sum of all their torrents. A joined update only
+                // updates each user once, so it would refund just one of their torrents.
+                User::withoutTimestamps(
+                    fn () => User::query()
+                        ->joinSub(
+                            $histories->clone()
+                                ->select('history.user_id')
+                                /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
+                                ->selectRaw('SUM('.$refundedDownloadDelta.') AS refunded_download_delta')
+                                ->groupBy('history.user_id'),
+                            'refunds',
+                            fn ($join) => $join->on('refunds.user_id', '=', 'users.id'),
+                        )
+                        ->update([
+                            'users.downloaded' => DB::raw('GREATEST(0, users.downloaded - refunds.refunded_download_delta)'),
+                        ])
+                );
+
+                History::withoutTimestamps(
+                    fn () => $histories->clone()
+                        ->update([
+                            /** @phpstan-ignore argument.type (Raw bindings are fine because we cast it to an integer first before concatenating with string literals) */
+                            'history.refunded_download' => DB::raw('history.refunded_download + ('.$refundedDownloadDelta.')'),
+                        ])
+                );
+            }, 5));
 
         $this->comment('Automated download refund command complete');
     }

@@ -20,6 +20,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Peer;
+use Override;
 
 /** @extends Factory<Peer> */
 class PeerFactory extends Factory
@@ -32,12 +33,13 @@ class PeerFactory extends Factory
     /**
      * Define the model's default state.
      */
+    #[Override]
     public function definition(): array
     {
         return [
-            'peer_id'     => $this->faker->unique()->randomDigitNotNull(),
-            'ip'          => $this->faker->word(),
-            'port'        => $this->faker->randomNumber(),
+            'peer_id'     => random_bytes(20),
+            'ip'          => inet_pton($this->faker->ipv4()),
+            'port'        => $this->faker->numberBetween(1, 65535),
             'agent'       => $this->faker->word(),
             'uploaded'    => $this->faker->randomNumber(),
             'downloaded'  => $this->faker->randomNumber(),
@@ -46,7 +48,8 @@ class PeerFactory extends Factory
             'torrent_id'  => Torrent::factory(),
             'user_id'     => User::factory(),
             'connectable' => $this->faker->boolean(),
-            'torrents.id' => Torrent::factory(),
+            'active'      => true,
+            'visible'     => true,
         ];
     }
 }

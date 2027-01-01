@@ -11,7 +11,7 @@ return [
  * @author     HDVinnie <hdinnovations@protonmail.com>
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
-    'add-request' => 'Lisa taotlus',
+    'add-request' => 'Lisa päring',
     'age' => 'Vanus',
     'all-requests' => 'Kõik taotlused',
     'approve' => 'Kinnita',
@@ -31,7 +31,7 @@ return [
     'description' => 'Kirjeldus',
     'dont-have-bps' => 'Sul ei ole piisavalt boonust',
     'edit-request' => 'Muuda taotlust',
-    'enter-bp' => 'Sisestage boonuspunktid (vähemalt 100)',
+    'enter-bp' => 'Sisestage boonuspunktid (vähemalt :min)',
     'enter-hash' => 'Sisestage üleslaaditud Torrenti ID',
     'fill' => 'Täitke',
     'fill-request' => 'Täitke see taotlus',
@@ -59,7 +59,7 @@ return [
     'reset-confirmation' => 'Kas olete kindel, et soovite selle päringu taastada',
     'reset-request' => 'Taotluse lähtestamine',
     'reward' => 'Auhind',
-    'reward-desc' => 'Kui palju boonuspunkti soovid premeerida? Vähemalt 100 BP',
+    'reward-desc' => 'Kui palju boonuspunkti soovid premeerida? Vähemalt :min BP',
     'reward-from' => 'Alates',
     'title' => 'Pealkiri',
     'torrent-hash' => 'Torrent Hash',
@@ -74,4 +74,6 @@ return [
     'voters' => 'Valijad',
     'votes' => 'Hääled',
     'yes' => 'Jah',
+    'access-error' => 'Sul ei ole luba selle päringu heaks kiitmiseks',
+    'access-delete-error' => 'Sul puudub luba seda päringut kustutada.',
 ];

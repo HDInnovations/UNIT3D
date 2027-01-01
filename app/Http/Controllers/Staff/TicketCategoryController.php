@@ -19,6 +19,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreTicketCategoryRequest;
 use App\Http\Requests\Staff\UpdateTicketCategoryRequest;
+use App\Models\Ticket;
 use App\Models\TicketCategory;
 use Exception;
 
@@ -33,7 +34,7 @@ class TicketCategoryController extends Controller
     public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.ticket-category.index', [
-            'ticketCategories' => TicketCategory::orderBy('position')->get(),
+            'ticketCategories' => TicketCategory::query()->orderBy('position')->get(),
         ]);
     }
 
@@ -50,7 +51,7 @@ class TicketCategoryController extends Controller
      */
     public function store(StoreTicketCategoryRequest $request): \Illuminate\Http\RedirectResponse
     {
-        TicketCategory::create($request->validated());
+        TicketCategory::query()->create($request->toArray());
 
         return to_route('staff.ticket_categories.index')
             ->with('success', 'Ticket category successfully added');
@@ -71,7 +72,7 @@ class TicketCategoryController extends Controller
      */
     public function update(UpdateTicketCategoryRequest $request, TicketCategory $ticketCategory): \Illuminate\Http\RedirectResponse
     {
-        $ticketCategory->update($request->validated());
+        $ticketCategory->update($request->toArray());
 
         return to_route('staff.ticket_categories.index')
             ->with('success', 'Ticket category successfully modified');
@@ -84,6 +85,11 @@ class TicketCategoryController extends Controller
      */
     public function destroy(TicketCategory $ticketCategory): \Illuminate\Http\RedirectResponse
     {
+        if (Ticket::query()->whereBelongsTo($ticketCategory, 'category')->exists()) {
+            return to_route('staff.ticket_categories.index')
+                ->withErrors('Can\'t delete ticket category that is still used by tickets');
+        }
+
         $ticketCategory->delete();
 
         return to_route('staff.ticket_categories.index')

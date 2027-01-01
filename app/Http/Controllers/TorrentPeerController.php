@@ -28,7 +28,7 @@ class TorrentPeerController extends Controller
      */
     public function index(int $id, Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
-        $torrent = Torrent::withoutGlobalScope(ApprovedScope::class)->findOrFail($id);
+        $torrent = Torrent::query()->withoutGlobalScope(ApprovedScope::class)->findOrFail($id);
 
         return view('torrent.peers', [
             'torrent' => $torrent,
@@ -40,8 +40,10 @@ class TorrentPeerController extends Controller
                 ->orderByRaw('user_id = ? DESC', [$request->user()->id])
                 ->orderByDesc('active')
                 ->orderByDesc('seeder')
-                ->get()
-                ->map(function ($peer) use ($torrent) {
+                ->orderBy('user_id')
+                ->orderBy('peer_id')
+                ->paginate(25)
+                ->through(function ($peer) use ($torrent) {
                     $progress = 100 * (1 - $peer->left / $torrent->size);
                     $peer['progress'] = match (true) {
                         0 < $progress && $progress < 1    => 1,

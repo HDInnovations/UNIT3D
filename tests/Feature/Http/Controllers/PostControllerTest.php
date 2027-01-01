@@ -14,6 +14,8 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
+use App\Models\ForumPermission;
+use App\Models\Group;
 use App\Models\Post;
 use App\Models\Topic;
 use App\Models\User;
@@ -30,6 +32,33 @@ test('destroy returns an ok response', function (): void {
     $this->assertModelMissing($post);
 
     // TODO: perform additional assertions
+});
+
+test('destroy resets the forum when deleting the last post of its only topic', function (): void {
+    $group = Group::factory()->create(['is_modo' => true]);
+    $user = User::factory()->create(['group_id' => $group->id]);
+    $post = Post::factory()->create();
+    $topic = $post->topic;
+
+    ForumPermission::factory()->create([
+        'forum_id'    => $topic->forum_id,
+        'group_id'    => $group->id,
+        'reply_topic' => true,
+    ]);
+
+    $this->actingAs($user)->delete(route('posts.destroy', ['id' => $post->id]))
+        ->assertRedirectToRoute('forums.show', ['id' => $topic->forum_id]);
+
+    $this->assertModelMissing($topic);
+    $this->assertDatabaseHas('forums', [
+        'id'                   => $topic->forum_id,
+        'num_topic'            => 0,
+        'num_post'             => 0,
+        'last_topic_id'        => null,
+        'last_post_id'         => null,
+        'last_post_user_id'    => null,
+        'last_post_created_at' => null,
+    ]);
 });
 
 test('destroy aborts with a 403', function (): void {

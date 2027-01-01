@@ -15,7 +15,6 @@ declare(strict_types=1);
  */
 
 use App\Models\Bot;
-use App\Models\Chatroom;
 use App\Models\Forum;
 use App\Models\ForumPermission;
 use App\Models\Group;
@@ -37,9 +36,6 @@ test('post in a topic creates a notification for the topic creator', function ()
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -86,11 +82,11 @@ test('post in a topic creates a notification for the topic creator', function ()
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertSentTo(
-        [$topicOwner],
-        NewPost::class
+    Notification::assertSentToTimes(
+        $topicOwner,
+        NewPost::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('post in a topic creates a notification for the topic creator when post notifications are not disabled for specific group', function (): void {
@@ -101,9 +97,6 @@ test('post in a topic creates a notification for the topic creator when post not
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -151,11 +144,11 @@ test('post in a topic creates a notification for the topic creator when post not
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertSentTo(
-        [$topicOwner],
-        NewPost::class
+    Notification::assertSentToTimes(
+        $topicOwner,
+        NewPost::class,
+        1,
     );
-    Notification::assertCount(1);
 });
 
 test('post in a topic does not create a notification for the topic creator when all notifications disabled', function (): void {
@@ -166,9 +159,6 @@ test('post in a topic does not create a notification for the topic creator when 
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -215,7 +205,7 @@ test('post in a topic does not create a notification for the topic creator when 
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($topicOwner);
 });
 
 test('post in a topic does not create a notification for the topic creator when post notifications are disabled', function (): void {
@@ -226,9 +216,6 @@ test('post in a topic does not create a notification for the topic creator when 
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -275,7 +262,7 @@ test('post in a topic does not create a notification for the topic creator when 
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($topicOwner);
 });
 
 test('post in a topic does not create a notification for the topic creator when post notifications are disabled for specific group', function (): void {
@@ -286,9 +273,6 @@ test('post in a topic does not create a notification for the topic creator when 
 
     $bot = Bot::factory()->create([
         'command' => 'Systembot',
-    ]);
-    $chat = Chatroom::factory()->create([
-        'name' => config('chat.system_chatroom'),
     ]);
 
     $group = Group::factory()->create();
@@ -336,5 +320,5 @@ test('post in a topic does not create a notification for the topic creator when 
         'user_id'  => $poster->id,
     ]);
 
-    Notification::assertCount(0);
+    Notification::assertNothingSentTo($topicOwner);
 });

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use DateTime;
 use Exception;
+use Throwable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 
@@ -241,6 +242,7 @@ class Movie
 
     /**
      * @throws \Illuminate\Http\Client\ConnectionException
+     * @throws MetaFetchNotFoundException
      */
     public function __construct(int $id)
     {
@@ -251,7 +253,7 @@ class Movie
         $response = Http::acceptJson()
             ->retry(
                 [1000, 5000, 15000],
-                when: fn (Exception $exception) => !($exception instanceof RequestException && $exception->response->notFound()),
+                when: fn (Throwable $exception) => !($exception instanceof RequestException && $exception->response->notFound()),
                 throw: false
             )
             ->withUrlParameters(['id' => $id])
@@ -364,16 +366,13 @@ class Movie
     }
 
     /**
-     * @return array<
-     *     int<0, max>,
-     *     array{
-     *         tmdb_movie_id: ?int,
-     *         tmdb_person_id: ?int,
-     *         occupation_id: value-of<Occupation>,
-     *         character: ?string,
-     *         order: ?int,
-     *     },
-     * >
+     * @return list<array{
+     *     tmdb_movie_id: ?int,
+     *     tmdb_person_id: ?int,
+     *     occupation_id: value-of<Occupation>,
+     *     character: ?string,
+     *     order: ?int,
+     * }>
      */
     public function getCredits(): array
     {
@@ -390,7 +389,7 @@ class Movie
         }
 
         foreach ($this->data['credits']['crew'] ?? [] as $person) {
-            if (!\array_key_exists('job', $person) || $person['job'] === null) {
+            if (!isset($person['job'])) {
                 continue;
             }
 

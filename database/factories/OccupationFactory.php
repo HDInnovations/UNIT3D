@@ -18,6 +18,7 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Occupation;
+use Override;
 
 /** @extends Factory<Occupation> */
 class OccupationFactory extends Factory
@@ -30,10 +31,11 @@ class OccupationFactory extends Factory
     /**
      * Define the model's default state.
      */
+    #[Override]
     public function definition(): array
     {
         return [
-            'position' => $this->faker->randomNumber(),
+            'position' => $this->faker->numberBetween(0, 32767),
             'name'     => $this->faker->name(),
         ];
     }

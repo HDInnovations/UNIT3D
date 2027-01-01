@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Enums\AuthProvider;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,6 +27,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Auth::provider('cache-user', fn () => resolve(CacheUserProvider::class));
+        Auth::provider(AuthProvider::CACHE_USER->value, fn () => app(CacheUserProvider::class));
     }
 }

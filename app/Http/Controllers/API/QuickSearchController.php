@@ -19,6 +19,7 @@ namespace App\Http\Controllers\API;
 use App\Enums\ModerationStatus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Meilisearch\Client;
 use Meilisearch\Contracts\MultiSearchFederation;
 use Meilisearch\Contracts\SearchQuery;
@@ -27,7 +28,11 @@ class QuickSearchController extends Controller
 {
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
-        $query = $request->input('query', '');
+        $query = $request->input('query');
+
+        if ($query === null || $query === '') {
+            return response()->json(['results' => []]);
+        }
 
         $filters = [
             'deleted_at IS NULL',
@@ -134,7 +139,7 @@ class QuickSearchController extends Controller
                     'id'    => $hit['id'],
                     'name'  => $hit['name'],
                     'year'  => $hit['birthday'],
-                    'image' => $hit['still'] ? tmdb_image('poster_small', $hit['still']) : mb_substr($hit['name'], 0, 1).mb_substr(str($hit['name'])->explode(' ')->last() ?? '', 0, 1),
+                    'image' => $hit['still'] ? tmdb_image('poster_small', $hit['still']) : mb_substr($hit['name'], 0, 1).mb_substr(Str::afterLast($hit['name'], ' '), 0, 1),
                     'url'   => route('mediahub.persons.show', ['id' => $hit['id']]),
                     'type'  => 'Person',
                 ];

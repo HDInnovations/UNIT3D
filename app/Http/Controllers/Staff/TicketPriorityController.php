@@ -19,6 +19,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\StoreTicketPriorityRequest;
 use App\Http\Requests\Staff\UpdateTicketPriorityRequest;
+use App\Models\Ticket;
 use App\Models\TicketPriority;
 use Exception;
 
@@ -33,7 +34,7 @@ class TicketPriorityController extends Controller
     public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
         return view('Staff.ticket-priority.index', [
-            'ticketPriorities' => TicketPriority::orderBy('position')->get(),
+            'ticketPriorities' => TicketPriority::query()->orderBy('position')->get(),
         ]);
     }
 
@@ -50,7 +51,7 @@ class TicketPriorityController extends Controller
      */
     public function store(StoreTicketPriorityRequest $request): \Illuminate\Http\RedirectResponse
     {
-        TicketPriority::create($request->validated());
+        TicketPriority::query()->create($request->toArray());
 
         return to_route('staff.ticket_priorities.index')
             ->with('success', 'Ticket priority successfully added');
@@ -71,7 +72,7 @@ class TicketPriorityController extends Controller
      */
     public function update(UpdateTicketPriorityRequest $request, TicketPriority $ticketPriority): \Illuminate\Http\RedirectResponse
     {
-        $ticketPriority->update($request->validated());
+        $ticketPriority->update($request->toArray());
 
         return to_route('staff.ticket_priorities.index')
             ->with('success', 'Ticket priority successfully modified');
@@ -84,6 +85,11 @@ class TicketPriorityController extends Controller
      */
     public function destroy(TicketPriority $ticketPriority): \Illuminate\Http\RedirectResponse
     {
+        if (Ticket::query()->whereBelongsTo($ticketPriority, 'priority')->exists()) {
+            return to_route('staff.ticket_priorities.index')
+                ->withErrors('Can\'t delete ticket priority that is still used by tickets');
+        }
+
         $ticketPriority->delete();
 
         return to_route('staff.ticket_priorities.index')

@@ -50,7 +50,7 @@ class ChatStatusController extends Controller
      */
     public function store(StoreChatStatusRequest $request): \Illuminate\Http\RedirectResponse
     {
-        ChatStatus::create($request->validated());
+        ChatStatus::query()->create($request->toArray());
 
         return to_route('staff.statuses.index')
             ->with('success', 'Chat status successfully added');
@@ -71,7 +71,7 @@ class ChatStatusController extends Controller
      */
     public function update(UpdateChatStatusRequest $request, ChatStatus $chatStatus): \Illuminate\Http\RedirectResponse
     {
-        $chatStatus->update($request->validated());
+        $chatStatus->update($request->toArray());
 
         return to_route('staff.statuses.index')
             ->with('success', 'Chat status successfully modified');
@@ -84,6 +84,11 @@ class ChatStatusController extends Controller
      */
     public function destroy(ChatStatus $chatStatus): \Illuminate\Http\RedirectResponse
     {
+        if ($chatStatus->users()->withoutGlobalScopes()->exists()) {
+            return to_route('staff.statuses.index')
+                ->withErrors('Can\'t delete chat status that is still used by users');
+        }
+
         $chatStatus->delete();
 
         return to_route('staff.statuses.index')

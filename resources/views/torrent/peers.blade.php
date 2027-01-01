@@ -160,5 +160,6 @@
                 </tbody>
             </table>
         </div>
+        {{ $peers->links('partials.pagination') }}
     </section>
 @endsection

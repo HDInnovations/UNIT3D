@@ -53,7 +53,7 @@
                         inputmode="numeric"
                         name="position"
                         pattern="[0-9]*"
-                        placeholder=" "
+                        required
                         type="text"
                         value="{{ $rss->position }}"
                     />
@@ -72,19 +72,6 @@
                     />
                     <label class="form__label form__label--floating" for="search">
                         {{ __('torrent.torrent') }} {{ __('torrent.name') }}
-                    </label>
-                </p>
-                <p class="form__group">
-                    <input
-                        id="description"
-                        type="text"
-                        class="form__text"
-                        name="description"
-                        placeholder=" "
-                        value="{{ $rss->object_torrent->description }}"
-                    />
-                    <label class="form__label form__label--floating" for="description">
-                        {{ __('torrent.torrent') }} {{ __('torrent.description') }}
                     </label>
                 </p>
                 <p class="form__group">
@@ -177,7 +164,7 @@
                                                 name="categories[]"
                                                 type="checkbox"
                                                 value="{{ $category->id }}"
-                                                @checked(is_array($rss->object_torrent->categories) && in_array((string)$category->id, $rss->object_torrent->categories, true))
+                                                @checked(is_array($rss->object_torrent->categories) && in_array($category->id, $rss->object_torrent->categories, false))
                                             />
                                             {{ $category->name }}
                                         </label>
@@ -199,7 +186,7 @@
                                                 name="types[]"
                                                 type="checkbox"
                                                 value="{{ $type->id }}"
-                                                @checked(is_array($rss->object_torrent->types) && in_array((string)$type->id, $rss->object_torrent->types, true))
+                                                @checked(is_array($rss->object_torrent->types) && in_array($type->id, $rss->object_torrent->types, false))
                                             />
                                             {{ $type->name }}
                                         </label>
@@ -221,7 +208,7 @@
                                                 name="resolutions[]"
                                                 type="checkbox"
                                                 value="{{ $resolution->id }}"
-                                                @checked(is_array($rss->object_torrent->resolutions) && in_array((string)$resolution->id, $rss->object_torrent->resolutions, true))
+                                                @checked(is_array($rss->object_torrent->resolutions) && in_array($resolution->id, $rss->object_torrent->resolutions, false))
                                             />
                                             {{ $resolution->name }}
                                         </label>
@@ -243,7 +230,7 @@
                                                 name="genres[]"
                                                 type="checkbox"
                                                 value="{{ $genre->id }}"
-                                                @checked(is_array($rss->object_torrent->genres) && in_array((string)$genre->id, $rss->object_torrent->genres, true))
+                                                @checked(is_array($rss->object_torrent->genres) && in_array($genre->id, $rss->object_torrent->genres, false))
                                             />
                                             {{ $genre->name }}
                                         </label>

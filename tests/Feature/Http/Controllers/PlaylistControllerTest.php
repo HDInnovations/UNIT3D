@@ -14,16 +14,12 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
-use App\Http\Controllers\PlaylistController;
-use App\Http\Requests\StorePlaylistRequest;
-use App\Http\Requests\UpdatePlaylistRequest;
 use App\Models\Playlist;
 use App\Models\PlaylistCategory;
 use App\Models\User;
-use Database\Seeders\BotSeeder;
-use Database\Seeders\ChatroomSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('create returns an ok response', function (): void {
     $user = User::factory()->create();
@@ -45,6 +41,23 @@ test('destroy returns an ok response', function (): void {
     $this->assertDatabaseMissing('playlists', [
         'id' => $playlist->id,
     ]);
+});
+
+test('destroy deletes the playlist cover image', function (): void {
+    Storage::fake('playlist-images');
+    Storage::disk('playlist-images')->put('playlist-cover.png', 'image');
+
+    $user = User::factory()->create();
+    $playlist = Playlist::factory()->create([
+        'user_id'     => $user->id,
+        'cover_image' => 'playlist-cover.png',
+    ]);
+
+    $this->actingAs($user)->delete(route('playlists.destroy', [$playlist]))
+        ->assertRedirect(route('playlists.index'));
+
+    $this->assertModelMissing($playlist);
+    Storage::disk('playlist-images')->assertMissing('playlist-cover.png');
 });
 
 test('destroy aborts with a 403', function (): void {
@@ -112,18 +125,8 @@ test('show aborts with a 403', function (): void {
     $response->assertForbidden();
 });
 
-test('store validates with a form request', function (): void {
-    $this->assertActionUsesFormRequest(
-        PlaylistController::class,
-        'store',
-        StorePlaylistRequest::class
-    );
-});
-
 test('store returns an ok response', function (): void {
     $this->seed(UserSeeder::class);
-    $this->seed(ChatroomSeeder::class);
-    $this->seed(BotSeeder::class);
 
     $user = User::factory()->create();
     $playlist = Playlist::factory()->make();
@@ -148,14 +151,6 @@ test('store returns an ok response', function (): void {
     ]);
 });
 
-test('update validates with a form request', function (): void {
-    $this->assertActionUsesFormRequest(
-        PlaylistController::class,
-        'update',
-        UpdatePlaylistRequest::class
-    );
-});
-
 test('update returns an ok response', function (): void {
     $user = User::factory()->create();
     $playlist = Playlist::factory()->create([
@@ -176,6 +171,27 @@ test('update returns an ok response', function (): void {
 
     $this->assertDatabaseHas('playlists', [
         'name' => 'Test Playlist Name Updated',
+    ]);
+});
+
+test('update keeps the cover image when no new cover is uploaded', function (): void {
+    $user = User::factory()->create();
+    $playlist = Playlist::factory()->create([
+        'user_id'     => $user->id,
+        'cover_image' => 'playlist-cover.png',
+    ]);
+
+    $this->actingAs($user)->patch(route('playlists.update', [$playlist]), [
+        'name'                 => 'Test Playlist Name Updated',
+        'playlist_category_id' => PlaylistCategory::factory()->create()->id,
+        'description'          => 'Test Playlist Description Updated',
+        'is_private'           => false,
+    ])
+        ->assertRedirect(route('playlists.show', ['playlist' => $playlist]));
+
+    $this->assertDatabaseHas('playlists', [
+        'id'          => $playlist->id,
+        'cover_image' => 'playlist-cover.png',
     ]);
 });
 

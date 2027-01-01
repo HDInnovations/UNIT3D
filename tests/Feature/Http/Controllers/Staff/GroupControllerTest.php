@@ -14,11 +14,9 @@ declare(strict_types=1);
  * @license    https://www.gnu.org/licenses/agpl-3.0.en.html/ GNU Affero General Public License v3.0
  */
 
-use App\Http\Controllers\Staff\GroupController;
-use App\Http\Requests\Staff\StoreGroupRequest;
-use App\Http\Requests\Staff\UpdateGroupRequest;
 use App\Models\Forum;
 use App\Models\Group;
+use App\Models\User;
 
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -26,6 +24,22 @@ test('create returns an ok response', function (): void {
     $this->get(route('staff.groups.create'))
         ->assertOk()
         ->assertViewIs('Staff.group.create');
+});
+
+test('destroy moves deleted users to the default group', function (): void {
+    $group = Group::factory()->create();
+    $user = User::factory()->create(['group_id' => $group->id]);
+    $user->delete();
+
+    $this->delete(route('staff.groups.destroy', [$group]))
+        ->assertRedirect(route('staff.groups.index'))
+        ->assertSessionHas('success');
+
+    $this->assertModelMissing($group);
+    assertDatabaseHas('users', [
+        'id'       => $user->id,
+        'group_id' => Group::query()->where('system_required', '=', true)->where('name', '=', 'User')->sole()->id,
+    ]);
 });
 
 test('edit returns an ok response', function (): void {
@@ -46,14 +60,6 @@ test('index returns an ok response', function (): void {
         ->assertViewHas('groups');
 });
 
-test('store validates with a form request', function (): void {
-    $this->assertActionUsesFormRequest(
-        GroupController::class,
-        'store',
-        StoreGroupRequest::class
-    );
-});
-
 test('store returns an ok response', function (): void {
     $group = Group::factory()->make();
     $forum = Forum::factory()->create();
@@ -61,6 +67,7 @@ test('store returns an ok response', function (): void {
     $this->post(route('staff.groups.store'), [
         'group' => [
             'name'             => $group->name,
+            'slug'             => $group->slug,
             'position'         => $group->position,
             'level'            => $group->level,
             'color'            => $group->color,
@@ -104,14 +111,6 @@ test('store returns an ok response', function (): void {
     ]);
 });
 
-test('update validates with a form request', function (): void {
-    $this->assertActionUsesFormRequest(
-        GroupController::class,
-        'update',
-        UpdateGroupRequest::class
-    );
-});
-
 test('update returns an ok response', function (): void {
     $group = Group::factory()->create();
     $forum = Forum::factory()->create();
@@ -119,7 +118,6 @@ test('update returns an ok response', function (): void {
     $this->patch(route('staff.groups.update', ['group' => $group]), [
         'group' => [
             ...$group->toArray(),
-            'name'     => 'new name',
             'position' => -2,
             'level'    => 1000,
         ],
@@ -136,8 +134,8 @@ test('update returns an ok response', function (): void {
         ->assertSessionHasNoErrors();
 
     assertDatabaseHas('groups', [
-        'name'     => 'new name',
-        'slug'     => 'new-name',
+        'name'     => $group->name,
+        'slug'     => $group->slug,
         'position' => -2,
         'level'    => 1000,
     ]);

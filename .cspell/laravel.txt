@@ -1,8 +1,10 @@
 arrayable
+assertable
 assertdontseetext
 dispatchable
 doesntcontain
 doesntexist
+doesntExpectOutput
 dontbroadcasttocurrentuser
 dontflash
 dontrelease
@@ -10,11 +12,13 @@ dontreport
 ehlo
 encryptable
 encrypter
+findsole
 mimetypes
 mysql
 ordoesnthave
 pgsql
 queueable
+renderable
 sasl
 sslmode
 sqlite

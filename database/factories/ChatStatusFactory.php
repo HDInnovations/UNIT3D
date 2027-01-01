@@ -18,6 +18,7 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\ChatStatus;
+use Override;
 
 /** @extends Factory<ChatStatus> */
 class ChatStatusFactory extends Factory
@@ -30,11 +31,12 @@ class ChatStatusFactory extends Factory
     /**
      * Define the model's default state.
      */
+    #[Override]
     public function definition(): array
     {
         return [
             'name'  => $this->faker->unique()->name(),
-            'color' => $this->faker->unique()->word(),
+            'color' => $this->faker->unique()->hexColor(),
             'icon'  => $this->faker->word(),
         ];
     }

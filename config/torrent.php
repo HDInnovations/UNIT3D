@@ -23,7 +23,7 @@ return [
     |
     */
 
-    'download_check_page' => 0,
+    'download_check_page' => false,
 
     /*
     |--------------------------------------------------------------------------
@@ -68,5 +68,5 @@ return [
     |
     */
 
-    'magnet' => 0,
+    'magnet' => false,
 ];

@@ -77,15 +77,23 @@ class LaravelLogViewer extends Component
 
             $entries = collect();
 
-            if (preg_match_all($entryPattern, $logString, $entryMatches, PREG_SET_ORDER) !== false) {
-                $stacktraces = preg_split($entryPattern, $logString);
+            if (
+                preg_match_all($entryPattern, $logString, $entryMatches, PREG_SET_ORDER) !== false
+                && ($stacktraces = preg_split($entryPattern, $logString)) !== false
+            ) {
                 // Delete the empty first entry
                 array_shift($stacktraces);
                 $numEntries = \count($entryMatches);
 
                 for ($i = 0; $i < $numEntries; $i++) {
                     // The context is the portion before the first stack trace
-                    $context = preg_split('/^\[stacktrace\]|Stack trace\:/ms', (string) $stacktraces[$i])[0];
+                    $contextParts = preg_split('/^\[stacktrace\]|Stack trace\:/ms', (string) $stacktraces[$i]);
+
+                    if ($contextParts === false) {
+                        continue;
+                    }
+
+                    $context = $contextParts[0];
                     // The `context` consists of a message, an exception, a filename, and a line count
                     preg_match($contextPattern, $context, $contextMatches);
 

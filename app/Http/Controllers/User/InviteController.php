@@ -57,14 +57,9 @@ class InviteController extends Controller
                 ->withErrors(trans('user.invites-disabled'));
         }
 
-        if (!($user->can_invite ?? $user->group->can_invite)) {
+        if (!($user->can_invite ?? ($user->is_donor || $user->group->can_invite))) {
             return to_route('home.index')
                 ->withErrors(trans('user.invites-banned'));
-        }
-
-        if (!$user->is_donor && config('other.invites_restriced') && !\in_array($user->group->name, config('other.invite_groups'), true)) {
-            return to_route('home.index')
-                ->withErrors(trans('user.invites-disabled-group'));
         }
 
         $minHours = config('other.hours-until-invite-after-2fa');
@@ -84,12 +79,7 @@ class InviteController extends Controller
      */
     public function store(Request $request, User $user): \Illuminate\Http\RedirectResponse
     {
-        abort_unless($request->user()->is($user) && ($user->can_invite ?? $user->group->can_invite), 403);
-
-        if (!$user->is_donor && config('other.invites_restriced') && !\in_array($user->group->name, config('other.invite_groups'), true)) {
-            return to_route('home.index')
-                ->withErrors(trans('user.invites-disabled-group'));
-        }
+        abort_unless($request->user()->is($user) && ($user->can_invite ?? ($user->is_donor || $user->group->can_invite)), 403);
 
         if ($user->invites <= 0) {
             return to_route('users.invites.create', ['user' => $user])
@@ -121,7 +111,7 @@ class InviteController extends Controller
 
         $user->decrement('invites');
 
-        $invite = Invite::create([
+        $invite = Invite::query()->create([
             'user_id'       => $user->id,
             'email'         => $request->input('email'),
             'code'          => Uuid::uuid4()->toString(),
@@ -141,7 +131,7 @@ class InviteController extends Controller
      */
     public function destroy(Request $request, User $user, Invite $sentInvite): \Illuminate\Http\RedirectResponse
     {
-        abort_unless($request->user()->group->is_modo || ($request->user()->is($user) && ($user->can_invite ?? $user->group->can_invite)), 403);
+        abort_unless($request->user()->group->is_modo || ($request->user()->is($user) && ($user->can_invite ?? ($user->is_donor || $user->group->can_invite))), 403);
 
         if ($sentInvite->accepted_by !== null) {
             return to_route('users.invites.index', ['user' => $user])
@@ -164,7 +154,7 @@ class InviteController extends Controller
      */
     public function send(Request $request, User $user, Invite $sentInvite): \Illuminate\Http\RedirectResponse
     {
-        abort_unless($request->user()->group->is_modo || ($request->user()->is($user) && ($user->can_invite ?? $user->group->can_invite)), 403);
+        abort_unless($request->user()->group->is_modo || ($request->user()->is($user) && ($user->can_invite ?? ($user->is_donor || $user->group->can_invite))), 403);
 
         if ($sentInvite->accepted_by !== null) {
             return to_route('users.invites.index', ['user' => $user])
