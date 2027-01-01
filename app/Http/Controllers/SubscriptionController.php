@@ -51,6 +51,11 @@ class SubscriptionController extends Controller
                         ->exists(),
                     403
                 );
+
+                if ($currentUser->subscribedForums()->whereKey($request->forumId)->exists()) {
+                    return back()->withErrors('You are already subscribed to this forum.');
+                }
+
                 $currentUser->subscribedForums()->attach($request->forumId);
 
                 return back()
@@ -64,6 +69,10 @@ class SubscriptionController extends Controller
                         ->exists(),
                     403
                 );
+
+                if ($currentUser->subscribedTopics()->whereKey($request->topicId)->exists()) {
+                    return back()->withErrors('You are already subscribed to this topic.');
+                }
 
                 $currentUser->subscribedTopics()->attach($request->topicId);
 
