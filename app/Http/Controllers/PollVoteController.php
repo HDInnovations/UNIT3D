@@ -40,6 +40,11 @@ class PollVoteController extends Controller
                 ->withErrors(trans('poll.already-voted-error'));
         }
 
+        if ($poll->expires_at?->isPast()) {
+            return to_route('polls.votes.index', ['poll' => $poll])
+                ->withErrors(trans('poll.expired-voted-result'));
+        }
+
         Option::query()->whereIn('id', $request->options)->increment('votes');
 
         $poll->users()->attach($currentUser);

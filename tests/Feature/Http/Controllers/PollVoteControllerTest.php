@@ -47,4 +47,23 @@ test('store returns an ok response', function (): void {
     ]);
 });
 
+test('store rejects votes on expired polls', function (): void {
+    $this->seed(UserSeeder::class);
+    $poll = Poll::factory()->hasOptions(3)->create(['expires_at' => now()->subDay()]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('polls.votes.store', [$poll]), [
+        'options' => [
+            $poll->options->value('id'),
+        ],
+    ])
+        ->assertRedirectToRoute('polls.votes.index', [$poll])
+        ->assertSessionHasErrors();
+
+    $this->assertDatabaseMissing('voters', [
+        'poll_id' => $poll->id,
+        'user_id' => $user->id,
+    ]);
+});
+
 // test cases...
