@@ -65,6 +65,6 @@ class AutoRecordUserSeedSizeHistory extends Command
                 ->groupBy('user_id'),
         ), 5);
 
-        $this->comment('Automated record user seed size history command complete in '.$start->diffInSeconds(now()).'s.');
+        $this->comment('Automated record user seed size history command complete in '.(int) now()->diffInSeconds($start, true).'s.');
     }
 }
