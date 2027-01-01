@@ -82,7 +82,7 @@ return [
     'resolution'          => 'Resolution',
     'resolutions'         => 'Resolutions',
     'reward'              => 'Reward',
-    'reward-desc'         => 'How many bonus points would you like to reward? Minimum 100 BP',
+    'reward-desc'         => 'How many bonus points would you like to reward? Minimum :min BP',
     'reward-from'         => 'From',
     'title'               => 'Title',
     'torrent-hash'        => 'Torrent hash',

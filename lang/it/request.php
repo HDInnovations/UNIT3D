@@ -59,7 +59,7 @@ return [
     'reset-confirmation' => 'Sei sicuro di voler resettare questa richiesta',
     'reset-request' => 'Resetta questa richiesta',
     'reward' => 'Ricompensa',
-    'reward-desc' => 'Quanto bonus ti piacerebbe premiare? Minimo 100 BP',
+    'reward-desc' => 'Quanto bonus ti piacerebbe premiare? Minimo :min BP',
     'reward-from' => 'A partire dal',
     'title' => 'Titolo',
     'torrent-hash' => 'Torrent Hash',

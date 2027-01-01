@@ -370,12 +370,14 @@
                             class="form__text"
                             name="bounty"
                             type="text"
-                            pattern="[0-9]*?[1-9][0-9]{2,}"
-                            value="100"
+                            inputmode="numeric"
+                            pattern="[0-9]+"
+                            value="{{ config('other.bon.min-bounty') }}"
                             required
                         />
                         <label class="form__label form__label--floating" for="bounty">
-                            {{ __('request.reward') }} ({{ __('request.reward-desc') }})
+                            {{ __('request.reward') }}
+                            ({{ __('request.reward-desc', ['min' => config('other.bon.min-bounty')]) }})
                         </label>
                     </p>
                     <p class="form__group">

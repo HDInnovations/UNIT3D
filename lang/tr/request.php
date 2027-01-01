@@ -59,7 +59,7 @@ return [
     'reset-confirmation' => 'Bu isteği sıfırlamak istediğinizden emin misiniz',
     'reset-request' => 'Bu isteği sıfırla',
     'reward' => 'Ödül',
-    'reward-desc' => 'Ne kadar bonus puan ödüllendirmek istersiniz? En az 100 BP',
+    'reward-desc' => 'Ne kadar bonus puan ödüllendirmek istersiniz? En az :min BP',
     'reward-from' => 'Tarafından',
     'title' => 'Başlık',
     'torrent-hash' => 'Torrent hash',
