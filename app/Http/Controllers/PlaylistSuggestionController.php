@@ -32,8 +32,10 @@ class PlaylistSuggestionController extends Controller
     /**
      * Store a new playlist.
      */
-    public function store(StorePlaylistSuggestionRequest $request, Playlist $playlist): \Illuminate\Http\RedirectResponse
+    public function store(StorePlaylistSuggestionRequest $request, Playlist $playlist, #[CurrentUser] User $currentUser): \Illuminate\Http\RedirectResponse
     {
+        abort_if($playlist->is_private && $playlist->user_id !== $currentUser->id && !$currentUser->group->is_modo, 403, trans('playlist.private-error'));
+
         $playlistSuggestion = $playlist->suggestions()->create($request->toArray());
 
         $playlist->user->notify(new PlaylistSuggestionCreated($playlistSuggestion));
