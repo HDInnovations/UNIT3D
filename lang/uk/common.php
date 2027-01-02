@@ -187,7 +187,7 @@ return [
     'title' => 'Назва',
     'top-bountied' => 'Топ Скруджів',
     'top-10' => 'Топ 10',
-    'topics' => 'Обговорення',
+    'topics' => 'Теми',
     'tracker-codes' => 'Коди трекера',
     'type' => 'Тип',
     'type-verb' => 'Тип',
