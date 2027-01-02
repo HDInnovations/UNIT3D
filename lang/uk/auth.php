@@ -86,4 +86,5 @@ return [
     'totp-code' => 'Код TOTP',
     'apply' => 'Застосувати',
     'two-factor-confirm-desc' => 'Підтвердіть свій двофакторний код, перш ніж продовжити.',
+    'two-factor-confirmation' => 'Двофакторне підтвердження',
 ];
